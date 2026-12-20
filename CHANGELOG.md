@@ -2,6 +2,28 @@
 
 本项目使用语义化版本。公共仓库从独立 Git 历史开始，不包含任何私人健康记录或私人仓库历史。
 
+## [1.15.0] - 2026-12-20
+
+### Added
+
+- 新增「洞察」页：30 天数据体检日历、数据新鲜度、待补录行动、近 7 天周报、目标阶段、训练进步、睡眠规律、餐次营养、围度提醒、本地快照与评分审计。
+- 新增 `goals.mjs` / `goals.json` 与 `day_context.mjs` / `day_context.json`：目标阶段按日期生效且禁止重叠；每日称重条件、情境标签与异常称重排除均重。
+- 新增 `insights.mjs` 与 `snapshots.mjs`：只读派生分析、SHA-256 快照、`pre-restore` 安全快照和损坏拒绝。
+- 历史明细新增日期、状态、字段分组筛选与当前筛选 CSV 导出。
+- 新增同源接口 `POST /api/goals`、`POST /api/day-context`、`POST /api/backup`、`GET /api/snapshots`、`POST /api/snapshots/restore`、`GET /api/export.csv`。
+- AI 评分新增规则版本、模型、变化原因与证据指纹；评分后数据变更提示「待重算」。
+- 餐次营养新增 `mealBreakdown`，按已确认餐次估算蛋白、热量、纤维与钠，覆盖不足标记 `partial`。
+
+### Changed
+
+- 总览新增目标阶段、数据体检、7 日均重与围度摘要卡；评分卡显示审计信息和待重算提示。
+- 录入页新增今日情境面板；历史筛选不再受旧输入宽度规则影响。
+- 合成演示数据新增 `goals.json` 与 `day_context.json`，并生成带审计字段的评分。
+
+### Verification
+
+- 公共版 43 项 Node 回归通过，`scripts/check-public.mjs` 通过；演示数据均由合成脚本生成。
+
 ## [1.14.0] - 2026-12-20
 
 ### Added

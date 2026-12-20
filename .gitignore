@@ -5,6 +5,7 @@ profile.json
 .demo-data/
 backups/
 outputs/
+snapshots/
 node_modules/
 *.lock
 *.tmp

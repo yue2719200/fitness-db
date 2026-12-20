@@ -19,6 +19,8 @@ energy_balance  nutrition   sleep_sessions  activity_hourly  watch_workouts
                  │
                  ▼
           daily_scores.json（AI 分析层）
+          goals.json / day_context.json（目标与情境）
+          snapshots/（本地快照）
 ```
 
 - `health_metrics.csv` 是健康指标的唯一主表，固定 47 列，日期 `YYYY-MM-DD` 为主键。
@@ -37,7 +39,11 @@ energy_balance  nutrition   sleep_sessions  activity_hourly  watch_workouts
 | `nutrition.mjs` | 按食材记录估算纤维和钠；人工覆盖与复核失效 |
 | `sleep_sessions.mjs` | 同日多段睡眠校验、汇总与主表回写 |
 | `activity_hourly.mjs` | 读取分时活动分布 CSV |
-| `scores.mjs` | 每日 AI 评分校验、加权、原子保存 |
+| `scores.mjs` | 每日 AI 评分校验、加权、审计指纹与原子保存 |
+| `goals.mjs` | 目标阶段日期不重叠、减载周与乐观锁 |
+| `day_context.mjs` | 称重条件、情境标签与均重排除 |
+| `insights.mjs` | 只读洞察分析：数据体检、周报、训练进步、睡眠、餐次与围度提醒 |
+| `snapshots.mjs` | 本地快照、SHA-256 清单、恢复前安全快照与损坏拒绝 |
 | `watch_workouts.mjs` | 手表训练场次校验与保存 |
 | `reconcile_xunji_body.mjs` | 训记身体数据只读核对，映射体重/体脂/腰围 |
 
@@ -128,7 +134,23 @@ energy_balance  nutrition   sleep_sessions  activity_hourly  watch_workouts
 
 缺失分项不按 0 分处理，综合分按剩余权重重新归一化。`scores.mjs` 校验分数为 0–100 整数、文本长度、置信度和时间格式，并覆盖 AI 传入的总分。
 
-## 10. 隐私边界
+评分记录可包含 `rubricVersion`、`model` 与 `deltaReasons`，保存时自动生成 `evidenceHash`，覆盖当天主表行、收支原始行、营养、多段睡眠、手表训练与情境标签。读取时若指纹不匹配标 `stale=true`；旧评分无指纹时兼容为 `legacy` 且 `stale=null`。
+
+## 10. 洞察、目标阶段、情境与快照
+
+`goals.json` 保存按日期生效的目标阶段，字段包含类型、起止日期、体重/体脂/腰围目标、蛋白质、训练日/休息日热量区间、每周力量/网球次数、减载周与备注。阶段日期不得重叠；保存采用 `.lock`、临时文件、`.bak` 和 `revision` 乐观锁，冲突返回 409。减载周从所给日期起连续 7 天。
+
+`day_context.json` 按日期保存称重条件、标签、异常称重排除与备注。称重条件与标签枚举固定，清空全部字段时删除当天记录，按日版本号防止并发覆盖。总览均重计算跳过 `excludeWeight=true` 的日期。
+
+`insights.mjs` 是纯函数只读分析层，不写文件。输出 30 天数据体检、7 天周报对比、训练进步、睡眠规律、餐次营养与 14 天围度提醒。推拉腿平衡直接读取近 28 天收支训练明细，腹肌等核心动作单独归类；辅助引体按辅助重量下降、自重按总次数判断；`buildInsights` 不包含随时间变化的生成时间，避免自动刷新误判。
+
+`nutrition.mjs` 的 `mealBreakdown(row)` 按已确认餐次拆分基础营养，纤维与钠仅用通用参考值估算，覆盖不足标记 `partial`，不写入 `nutrition.json`。
+
+`snapshots.mjs` 在 `snapshots/` 保存健康主表与运行时数据文件，附带 `manifest.json` 和 SHA-256。恢复前自动创建 `pre-restore` 快照并校验大小、哈希与 JSON；检测到 `.lock` 时拒绝。快照不包含 `profile.json`、源码、缓存、旧备份和截图。
+
+新增同源接口：`POST /api/goals`、`POST /api/day-context`、`POST /api/backup`、`GET /api/snapshots`、`POST /api/snapshots/restore`、`GET /api/export.csv`。导出只输出健康主表字段，虚拟列只在界面显示。
+
+## 11. 隐私边界
 
 - 公共仓库只保留源码、通用配置、合成演示数据和开源文档。
 - 真实健康数据、`profile.json`、备份、截图、导出和密钥留在本地，均被 `.gitignore` 排除。

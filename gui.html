@@ -204,7 +204,7 @@ tbody tr{cursor:pointer}
 tbody tr:is(:hover,:focus){background:var(--soft)}
 tbody tr.selected{background:var(--tint)}
 td.note-cell{max-width:250px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
-#history input{width:min(230px,50%)}
+#history #filter{width:min(230px,50%)}
 #history .tbl-wrap{max-height:65vh}
 #history th{position:sticky;top:0}
 dialog{color:var(--text);width:min(440px,94%);box-shadow:0 16px 80px #14253530}
@@ -743,6 +743,176 @@ section.enter .fade{animation:fadeIn .6s ease both}
   .watch-zone{grid-template-columns:94px minmax(0,1fr) 42px;gap:6px}
   .watch-item{padding:11px}
 }
+
+/* v1.15.0 洞察、情境、目标阶段与历史筛选 */
+.mast nav{max-width:100%}
+#overviewSummary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin-bottom:var(--gap)}
+.summary-card{display:grid;gap:8px;align-content:space-between;min-width:0}
+.summary-card .summary-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.summary-card h3{margin:0;font-size:14px;font-weight:650}
+.summary-card .summary-value{font-size:23px;line-height:1.25;font-weight:700;letter-spacing:-.4px}
+.summary-card .summary-sub{font-size:12px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+.summary-card button{justify-self:start;border:0;background:var(--tint);color:var(--accent);padding:7px 10px;border-radius:10px;font-size:12px;font-weight:650}
+.summary-card button:hover{background:color-mix(in srgb,var(--tint) 80%,var(--teal));color:var(--accent)}
+.summary-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:20px;background:var(--soft);color:var(--muted);font-size:11px;font-weight:600}
+.summary-pill.good{color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,var(--surface))}
+.summary-pill.warn{color:var(--orange);background:color-mix(in srgb,var(--orange) 11%,var(--surface))}
+.summary-pill.bad{color:var(--err);background:color-mix(in srgb,var(--err) 10%,var(--surface))}
+#insights>*+*{margin-top:var(--gap)}
+.insights-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.insights-tools h2{display:flex;align-items:center;gap:7px}
+.insights-tools .actions{flex-wrap:wrap}
+.insights-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.insight-kpi{display:grid;gap:5px;padding:16px 17px;border:1px solid var(--line);border-radius:16px;background:var(--surface);min-width:0}
+.insight-kpi span{color:var(--muted);font-size:12px}
+.insight-kpi strong{font-size:24px;line-height:1.2;letter-spacing:-.5px}
+.insight-kpi small{color:var(--muted);font-size:11.5px;line-height:1.45}
+.insight-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:var(--gap);align-items:start}
+.insight-section-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.insight-section-title h2{display:flex;align-items:center;gap:7px}
+.audit-calendar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.audit-day{position:relative;display:grid;gap:2px;align-content:start;min-height:68px;padding:8px 7px;border:1px solid var(--line);border-radius:11px;background:var(--soft);text-align:left;white-space:normal;overflow:hidden}
+.audit-day:hover{border-color:var(--teal);background:var(--surface);color:var(--text)}
+.audit-day b{font-size:11px;color:var(--text)}
+.audit-day small{font-size:10px;color:var(--muted);line-height:1.3}
+.audit-day[data-level=complete]{background:color-mix(in srgb,var(--teal) 11%,var(--surface));border-color:color-mix(in srgb,var(--teal) 30%,var(--line))}
+.audit-day[data-level=partial]{background:color-mix(in srgb,var(--orange) 10%,var(--surface));border-color:color-mix(in srgb,var(--orange) 28%,var(--line))}
+.audit-day[data-level=rest]{background:color-mix(in srgb,var(--violet) 10%,var(--surface));border-color:color-mix(in srgb,var(--violet) 25%,var(--line))}
+.audit-day[data-level=missing]{background:var(--surface);border-style:dashed}
+.audit-day[data-level=na]{opacity:.55;background:var(--soft)}
+.audit-day .audit-tags{position:absolute;right:5px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--violet)}
+.audit-legend{display:flex;gap:9px 14px;flex-wrap:wrap;margin-top:11px;color:var(--muted);font-size:11.5px}
+.audit-legend span{display:inline-flex;align-items:center;gap:5px}
+.audit-legend i{width:9px;height:9px;border-radius:3px;background:var(--soft);border:1px solid var(--line)}
+.audit-legend i.complete{background:color-mix(in srgb,var(--teal) 45%,var(--surface));border-color:var(--teal)}
+.audit-legend i.partial{background:color-mix(in srgb,var(--orange) 45%,var(--surface));border-color:var(--orange)}
+.audit-legend i.rest{background:color-mix(in srgb,var(--violet) 45%,var(--surface));border-color:var(--violet)}
+.audit-legend i.missing{background:var(--surface);border-style:dashed}
+.insight-side{display:grid;gap:var(--gap)}
+.fresh-list,.action-list,.insight-list,.snapshot-list{display:grid;gap:7px;margin-top:10px}
+.fresh-row,.action-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:var(--soft);font-size:12px}
+.fresh-row span:first-child{font-weight:600}
+.fresh-row small,.action-row small{color:var(--muted)}
+.action-row button,.snapshot-row button,.goal-phase button,.exercise-card button{border:0;background:var(--surface);color:var(--accent);font-size:11.5px;font-weight:650;padding:5px 8px;border-radius:8px;border:1px solid var(--line)}
+.action-row button:hover,.snapshot-row button:hover,.goal-phase button:hover,.exercise-card button:hover{background:var(--tint)}
+.metric-compare{display:grid;gap:6px;margin-top:10px}
+.metric-compare-row{display:grid;grid-template-columns:minmax(90px,1fr) repeat(3,minmax(58px,.55fr));gap:6px;align-items:center;padding:8px 9px;border-bottom:1px solid var(--line);font-size:12px}
+.metric-compare-row:first-child{color:var(--muted);font-weight:600;border-bottom:1px solid var(--line)}
+.metric-compare-row strong{text-align:right;font-weight:600}
+.metric-compare-row span{text-align:right;color:var(--muted)}
+.metric-compare-row span.up{color:var(--ok)}
+.metric-compare-row span.down{color:var(--orange)}
+.insight-note{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:10px}
+.goal-timeline{display:grid;gap:10px;margin-top:12px}
+.goal-phase{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 13px;border:1px solid var(--line);border-radius:13px;background:var(--soft)}
+.goal-phase.active{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 8%,var(--surface))}
+.goal-phase h3{font-size:14px;margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.goal-phase p{margin:4px 0 0;font-size:11.5px;color:var(--muted);line-height:1.55}
+.goal-phase .goal-actions{display:flex;align-items:flex-start;gap:5px}
+.phase-type{padding:2px 7px;border-radius:20px;background:var(--surface);color:var(--accent);font-size:10.5px;font-weight:650}
+.goal-metrics{display:flex;gap:5px 11px;flex-wrap:wrap;margin-top:7px;font-size:11.5px;color:var(--text)}
+.training-insight-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.exercise-card{display:grid;gap:7px;padding:12px 13px;border:1px solid var(--line);border-radius:13px;background:var(--soft);min-width:0}
+.exercise-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.exercise-card-head strong{font-size:14px}
+.exercise-card-meta{display:flex;gap:6px 12px;flex-wrap:wrap;color:var(--muted);font-size:11.5px}
+.exercise-card p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5}
+.pr-badge,.stall-badge,.mode-badge{display:inline-flex;padding:2px 7px;border-radius:20px;font-size:10.5px;font-weight:650}
+.pr-badge{background:color-mix(in srgb,var(--teal) 14%,var(--surface));color:var(--accent)}
+.stall-badge{background:color-mix(in srgb,var(--orange) 14%,var(--surface));color:var(--orange)}
+.mode-badge{background:var(--surface);color:var(--muted);border:1px solid var(--line)}
+.balance-bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:12px 0}
+.balance-item{display:grid;gap:5px;font-size:11px;color:var(--muted)}
+.balance-item .progressRail{height:12px}
+.balance-item b{color:var(--text);font-size:13px}
+.insight-table{width:100%;border-collapse:collapse;font-size:12px}
+.insight-table th,.insight-table td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.insight-table th{color:var(--muted);font-weight:550}
+.meal-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:12px}
+.meal-card{padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--soft);min-width:0}
+.meal-card strong{display:block;font-size:13px}
+.meal-card span{display:block;font-size:11px;color:var(--muted);line-height:1.55}
+.measure-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin-top:12px}
+.insight-side .measure-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.measure-card{padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--soft);min-width:0}
+.measure-card[data-status=due],.measure-card[data-status=missing]{border-color:color-mix(in srgb,var(--orange) 42%,var(--line));background:color-mix(in srgb,var(--orange) 7%,var(--surface))}
+.measure-card strong{display:block;font-size:13px}
+.measure-card span{display:block;font-size:11px;color:var(--muted);line-height:1.5}
+.measure-card button{margin-top:8px;border:0;background:var(--surface);border:1px solid var(--line);color:var(--accent);font-size:11px;padding:5px 8px;border-radius:8px}
+.snapshot-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.snapshot-row strong{font-size:12.5px}
+.snapshot-row small{display:block;color:var(--muted);font-size:11px;margin-top:2px;line-height:1.45}
+.snapshot-controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.snapshot-controls input{border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:8px 10px;min-width:170px;flex:1}
+.score-stale{margin-top:8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--orange) 12%,var(--surface));color:var(--orange);font-size:11.5px;line-height:1.5}
+.score-audit-list{display:grid;gap:7px;margin-top:10px}
+.score-audit-row{display:grid;grid-template-columns:78px 48px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--soft);font-size:11.5px}
+.score-audit-row strong{font-size:13px}
+.score-audit-row small{color:var(--muted);overflow-wrap:anywhere;line-height:1.4}
+.score-audit-row[data-stale=true]{border-color:color-mix(in srgb,var(--orange) 40%,var(--line))}
+#contextCard summary .ctx-count{color:var(--accent);font-weight:650}
+.context-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}
+.context-grid .full{grid-column:1/-1}
+.tag-picker{display:flex;gap:6px;flex-wrap:wrap}
+.tag-picker label{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border:1px solid var(--line);border-radius:20px;background:var(--soft);font-size:12px;cursor:pointer;user-select:none}
+.tag-picker input{accent-color:var(--accent);margin:0}
+.tag-picker label:has(input:checked){border-color:var(--teal);background:var(--tint);color:var(--accent);font-weight:650}
+.context-status{display:flex;gap:7px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:11.5px}
+.context-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:20px;background:var(--soft);border:1px solid var(--line);font-size:10.5px;color:var(--muted);white-space:nowrap}
+.context-chip.exclude{border-color:color-mix(in srgb,var(--orange) 40%,var(--line));color:var(--orange)}
+.history-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.history-tools label{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}
+.history-tools input,.history-tools select{border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:8px 9px;color:var(--text);min-width:0}
+.history-tools input[type=date]{width:auto}
+.history-tools select{max-width:170px}
+#historyHead th{position:sticky;top:0;z-index:2}
+#history .tbl-wrap{max-height:65vh}
+#historyBody td[data-nutrition]{color:var(--accent);font-weight:600}
+.history-tags{display:flex;gap:4px;flex-wrap:wrap;max-width:210px;white-space:normal}
+.history-tags .context-chip{font-size:10px;padding:2px 6px}
+#goalDialog{width:min(720px,96vw);max-height:94dvh;overflow:auto}
+#goalDialog .grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+#goalDialog .span-3{grid-column:1/-1}
+#goalDialog textarea{width:100%;border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:9px 10px;min-height:70px;resize:vertical}
+#goalDialog .actions{justify-content:flex-end;margin-top:15px;flex-wrap:wrap}
+#goalDialog .goal-error{color:var(--err);min-height:1.4em;margin:8px 0 0;font-size:12px}
+#goalDialog .check-line{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;margin-top:12px}
+#goalDialog .check-line input{accent-color:var(--accent)}
+@media(max-width:1120px){
+  #overviewSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .insights-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .measure-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  .insight-grid{grid-template-columns:minmax(0,1fr)}
+  .training-insight-grid{grid-template-columns:minmax(0,1fr)}
+  .meal-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .context-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .audit-calendar{grid-template-columns:repeat(7,minmax(0,1fr))}
+}
+@media(max-width:740px){
+  .mast nav{justify-content:flex-start;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+  .mast nav::-webkit-scrollbar{display:none}
+  .mast nav button{flex:1 0 auto;padding-inline:8px}
+  #overviewSummary,.insights-overview{grid-template-columns:minmax(0,1fr)}
+  .audit-calendar{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .audit-day{min-height:62px;padding:7px 6px}
+  .measure-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .context-grid{grid-template-columns:minmax(0,1fr)}
+  .context-grid .full{grid-column:auto}
+  #goalDialog .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .score-audit-row{grid-template-columns:64px 42px minmax(0,1fr);gap:6px}
+  .score-audit-row .score-audit-flag{grid-column:1/-1}
+  .metric-compare-row{grid-template-columns:minmax(78px,1fr) repeat(3,minmax(48px,.55fr));font-size:11px;padding-inline:6px}
+}
+@media(max-width:460px){
+  .audit-calendar{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .meal-cards,.measure-grid,.insight-side .measure-grid{grid-template-columns:minmax(0,1fr)}
+  #goalDialog .grid{grid-template-columns:minmax(0,1fr)}
+  .snapshot-row{grid-template-columns:minmax(0,1fr)}
+  .history-tools input[type=date]{width:calc(50% - 25px)}
+  .history-tools select{max-width:100%;width:100%}
+}
 </style>
 </head>
 <body>
@@ -756,6 +926,7 @@ section.enter .fade{animation:fadeIn .6s ease both}
       <button data-page="overview"><i data-icon="dashboard"></i>趋势总览</button>
       <button data-page="energy"><i data-icon="energy"></i>热量收支</button>
       <button data-page="review"><i data-icon="trend"></i>复盘</button>
+      <button data-page="insights"><i data-icon="spark"></i>洞察</button>
       <button data-page="entry"><i data-icon="edit"></i>数据录入<span id="dirtyDot" hidden></span></button>
       <button data-page="history"><i data-icon="history"></i>历史明细</button>
     </nav>
@@ -784,6 +955,7 @@ section.enter .fade{animation:fadeIn .6s ease both}
   <div id="extraTip" hidden></div>
   <section id="overview" hidden>
     <section class="card score-hero" id="scoreCard" aria-label="每日 AI 评分"></section>
+    <div id="overviewSummary"></div>
     <div id="pulse">
       <section class="card" id="weekBalance">
         <div class="card-title"><h2><i data-icon="energy"></i><span id="balanceCaption"></span></h2><button id="openEnergy">热量收支<i data-icon="right"></i></button></div>
@@ -997,6 +1169,48 @@ section.enter .fade{animation:fadeIn .6s ease both}
     <section class="card"><h2 id="reviewSummary"></h2><div class="tbl-wrap" id="reviewTable"></div></section>
     <section class="card"><h2 id="weekTitle"></h2><div class="tbl-wrap" id="weekTable"></div></section>
   </section>
+  <section id="insights" hidden>
+    <div class="card insights-tools">
+      <div>
+        <h2><i data-icon="spark"></i>洞察与数据体检</h2>
+        <span class="small" id="insightScope"></span>
+      </div>
+      <div class="actions">
+        <button id="insightRefresh"><i data-icon="refresh"></i>重新计算</button>
+        <button id="goalAdd" class="primary"><i data-icon="plus"></i>新增目标阶段</button>
+      </div>
+    </div>
+    <nav class="section-nav" id="insightNav" aria-label="洞察页内导航">
+      <span>跳至</span>
+      <a href="#auditCard">数据体检</a>
+      <a href="#weeklyCard">周报</a>
+      <a href="#goalCard">目标阶段</a>
+      <a href="#trainingInsightCard">训练进步</a>
+      <a href="#sleepInsightCard">睡眠规律</a>
+      <a href="#mealInsightCard">餐次营养</a>
+      <a href="#measureCard">围度提醒</a>
+      <a href="#snapshotCard">本地快照</a>
+      <a href="#scoreAuditCard">评分审计</a>
+    </nav>
+    <div id="insightHeadline" class="insights-overview"></div>
+    <div class="insight-grid">
+      <section class="card" id="auditCard"><div id="auditBody"></div></section>
+      <div class="insight-side">
+        <section class="card" id="weeklyCard"><div id="weeklyBody"></div></section>
+        <section class="card" id="measureCard"><div id="measureBody"></div></section>
+      </div>
+    </div>
+    <section class="card" id="goalCard"><div id="goalBody"></div></section>
+    <section class="card" id="trainingInsightCard"><div id="trainingInsightBody"></div></section>
+    <div class="pair">
+      <section class="card" id="sleepInsightCard"><div id="sleepInsightBody"></div></section>
+      <section class="card" id="mealInsightCard"><div id="mealInsightBody"></div></section>
+    </div>
+    <div class="pair">
+      <section class="card" id="snapshotCard"><div id="snapshotBody"></div></section>
+      <section class="card" id="scoreAuditCard"><div id="scoreAuditBody"></div></section>
+    </div>
+  </section>
   <section id="entry" hidden>
     <div class="toolbar">
       <div class="actions date-actions">
@@ -1017,6 +1231,34 @@ section.enter .fade{animation:fadeIn .6s ease both}
     </div>
     <div class="edit-layout">
       <div id="mainFields">
+        <details class="card" id="contextCard" open>
+          <summary><i data-icon="info"></i>今日情境与称重条件<span id="cntContext"></span><i data-icon="down"></i></summary>
+          <div class="card-body">
+            <p>独立保存，只用于解释趋势、数据体检和评分，不写入 47 列健康主表。</p>
+            <div class="grid context-grid">
+              <div class="field">
+                <label for="ctxWeighing">称重条件</label>
+                <select id="ctxWeighing"></select>
+              </div>
+              <div class="field">
+                <label>趋势处理</label>
+                <label class="check-row"><input type="checkbox" id="ctxExclude"> 不纳入 7 日均重</label>
+              </div>
+              <div class="field full">
+                <label>情境标签</label>
+                <div class="tag-picker" id="ctxTags"></div>
+              </div>
+              <div class="field full">
+                <label for="ctxNote">情境备注</label>
+                <input id="ctxNote" type="text" maxlength="200" placeholder="如：天气冷穿了长裤称重、聚餐、减载周">
+              </div>
+            </div>
+            <div class="actions" style="justify-content:space-between;margin-top:14px;gap:10px;flex-wrap:wrap">
+              <span id="ctxStatus" class="context-status"></span>
+              <button type="button" id="ctxSave"><i data-icon="save"></i>保存情境</button>
+            </div>
+          </div>
+        </details>
         <details class="card" open>
           <summary><i data-icon="edit"></i>每日速填<span id="cntQuick"></span><i data-icon="down"></i></summary>
           <div class="card-body">
@@ -1093,10 +1335,32 @@ section.enter .fade{animation:fadeIn .6s ease both}
       <h2><i data-icon="history"></i>记录明细</h2>
       <input id="filter" type="search" aria-label="按日期或备注搜索" placeholder="搜索日期或备注">
     </div>
+    <div class="history-tools" aria-label="历史筛选">
+      <label>从 <input id="historyFrom" type="date" min="2000-01-01" max="2100-12-31"></label>
+      <label>到 <input id="historyTo" type="date" min="2000-01-01" max="2100-12-31"></label>
+      <select id="historyStatus" aria-label="记录状态筛选">
+        <option value="all">全部状态</option>
+        <option value="missing_core">仅缺核心项</option>
+        <option value="prefill">仅预填/待核对</option>
+        <option value="tagged">仅有情境标签</option>
+        <option value="stale">仅评分待复核</option>
+        <option value="scored">仅有 AI 评分</option>
+      </select>
+      <select id="historyFields" aria-label="字段显示分组">
+        <option value="core">核心字段</option>
+        <option value="body">身体与围度</option>
+        <option value="sleep">睡眠</option>
+        <option value="activity">活动与恢复</option>
+        <option value="diet">饮食与营养</option>
+        <option value="s400">体脂秤</option>
+        <option value="all">全部主表字段</option>
+      </select>
+      <button id="historyExport"><i data-icon="save"></i>导出当前筛选 CSV</button>
+    </div>
     <p id="tblHint"></p>
     <div class="tbl-wrap">
       <table>
-        <thead><tr><th>日期</th><th>晨重</th><th>体脂率</th><th>步数</th><th>活动 (分)</th><th>纤维 (g)</th><th>钠 (mg)</th><th>实睡</th><th>评分</th><th>精力</th><th>饥饿</th><th>腰围</th><th>完整度</th><th>备注</th></tr></thead>
+        <thead id="historyHead"></thead>
         <tbody id="historyBody"></tbody>
       </table>
     </div>
@@ -1216,6 +1480,41 @@ section.enter .fade{animation:fadeIn .6s ease both}
   <div class="card-title"><h2><i data-icon="database"></i>最近备份</h2><button aria-label="关闭" id="closeDialog"><i data-icon="close"></i></button></div>
   <div id="backupList"></div>
 </dialog>
+<dialog id="goalDialog" aria-labelledby="goalDialogTitle">
+  <form id="goalForm">
+    <div class="card-title">
+      <h2 id="goalDialogTitle"><i data-icon="spark"></i>目标阶段</h2>
+      <button type="button" class="square" id="goalClose" aria-label="关闭"><i data-icon="close"></i></button>
+    </div>
+    <p>阶段按开始日期生效，日期不能重叠。留空表示沿用档案默认值；减载周从所列日期起连续 7 天。</p>
+    <input type="hidden" id="goalId">
+    <div class="grid">
+      <div class="field"><label for="goalName">阶段名称</label><input id="goalName" required maxlength="40" placeholder="如：减脂二阶段"></div>
+      <div class="field"><label for="goalType">类型</label><select id="goalType"></select></div>
+      <div class="field"><label for="goalStart">开始日期</label><input id="goalStart" type="date" required></div>
+      <div class="field"><label for="goalEnd">结束日期</label><input id="goalEnd" type="date"></div>
+      <div class="field"><label for="goalWeight">目标体重 <span class="unit">kg</span></label><input id="goalWeight" type="number" step="0.1" min="30" max="250"></div>
+      <div class="field"><label for="goalBodyfat">目标体脂率 <span class="unit">%</span></label><input id="goalBodyfat" type="number" step="0.1" min="3" max="60"></div>
+      <div class="field"><label for="goalWaist">目标腰围 <span class="unit">cm</span></label><input id="goalWaist" type="number" step="0.1" min="40" max="200"></div>
+      <div class="field"><label for="goalRangeLow">评估区间下限 <span class="unit">kg</span></label><input id="goalRangeLow" type="number" step="0.1" min="30" max="250"></div>
+      <div class="field"><label for="goalRangeHigh">评估区间上限 <span class="unit">kg</span></label><input id="goalRangeHigh" type="number" step="0.1" min="30" max="250"></div>
+      <div class="field"><label for="goalProtein">蛋白质目标 <span class="unit">g</span></label><input id="goalProtein" type="number" step="1" min="0" max="500"></div>
+      <div class="field"><label for="goalTrainDays">每周力量训练 <span class="unit">天</span></label><input id="goalTrainDays" type="number" step="1" min="0" max="14"></div>
+      <div class="field"><label for="goalTennisDays">每周网球 <span class="unit">天</span></label><input id="goalTennisDays" type="number" step="1" min="0" max="14"></div>
+      <div class="field"><label for="goalTrainLow">训练日热量下限 <span class="unit">kcal</span></label><input id="goalTrainLow" type="number" step="1" min="0" max="20000"></div>
+      <div class="field"><label for="goalTrainHigh">训练日热量上限 <span class="unit">kcal</span></label><input id="goalTrainHigh" type="number" step="1" min="0" max="20000"></div>
+      <div class="field"><label for="goalRestLow">休息日热量下限 <span class="unit">kcal</span></label><input id="goalRestLow" type="number" step="1" min="0" max="20000"></div>
+      <div class="field"><label for="goalRestHigh">休息日热量上限 <span class="unit">kcal</span></label><input id="goalRestHigh" type="number" step="1" min="0" max="20000"></div>
+      <div class="field span-3"><label for="goalDeload">减载周开始日期 <span class="unit">每行或逗号分隔 YYYY-MM-DD</span></label><textarea id="goalDeload" placeholder="2025-06-10"></textarea></div>
+      <div class="field span-3"><label for="goalNotes">备注</label><textarea id="goalNotes" maxlength="300"></textarea></div>
+    </div>
+    <p id="goalError" class="goal-error" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="goalCancel">取消</button>
+      <button type="submit" class="primary" id="goalSubmit">保存阶段</button>
+    </div>
+  </form>
+</dialog>
 <script type="module">
 const MEASURE_FIELDS = ["waist_navel_cm", "shoulder_cm", "chest_cm", "arm_flexed_cm", "thigh_cm"];
 const SLEEP_FIELDS = [
@@ -1237,9 +1536,28 @@ const SEG_LABELS = {
   hunger_subjective: ["无感", "微饿", "正常", "明显", "强烈"],
 };
 const SLEEP_KIND_LABELS = { night: "主睡", nap: "午睡", other: "其他补觉" };
+const WEIGHING_OPTIONS = [
+  ["", "未标记"], ["standard", "标准晨起"], ["clothed", "穿衣服"],
+  ["post_meal", "餐后/饮水后"], ["different_scale", "不同秤"],
+  ["travel", "旅行环境"], ["unknown", "条件不明"],
+];
+const CONTEXT_TAGS = [
+  ["deload", "减载"], ["illness", "生病"], ["travel", "旅行"],
+  ["eating_out", "外食"], ["high_sodium", "高钠"], ["poor_sleep", "睡眠差"],
+  ["tennis_match", "网球比赛"], ["rest_day", "计划休息"], ["missed_log", "漏记"],
+  ["stress", "高压力"], ["supplement", "补剂"], ["other", "其他"],
+];
+const PHASE_TYPES = [
+  ["cut", "减脂"], ["maintain", "维持"], ["gain", "增肌"],
+  ["recomp", "重组"], ["deload", "减载"], ["custom", "自定义"],
+];
 let sleepSessions = { days: {} };
 let scores = { version: 1, updated: null, days: {} };
 let watchWorkouts = { version: 1, updated: null, days: {} };
+let goals = { version: 1, revision: 0, updated: null, phases: [] };
+let dayContext = { version: 1, updated: null, days: {} };
+let insights = {};
+let dataSnapshots = [];
 let sleepEditingId = null;
 let sleepEditingSource = "manual";
 let sleepSaving = false;
@@ -1358,6 +1676,7 @@ function buildFormOnce() {
   mountGrid("gridActivity", ACTIVITY_FIELDS);
   mountGrid("gridS400", S400_FIELDS);
   setupSleepEditor();
+  setupContextEditor();
 
   $("f_prev_day_steps").addEventListener("input", () => {
     updatePrevStepsHint();
@@ -1739,6 +2058,8 @@ function readSleepDialog() {
 
 function applySleepSave(data, date) {
   sleepSessions = data.sleepSessions ?? sleepSessions;
+  if (data.scores) scores = data.scores;
+  if (data.insights) insights = data.insights;
   if (Array.isArray(data.rows)) {
     state.rowsByDate = new Map(data.rows.map((row) => [row.date, row]));
     const saved = state.rowsByDate.get(date);
@@ -1749,6 +2070,118 @@ function applySleepSave(data, date) {
   renderSleepEditor();
   updateSectionCounts(state.originalRow);
   updateDirtyState();
+}
+
+function contextOn(date) {
+  return dayContext?.days?.[date] ?? null;
+}
+
+function meanWeight(list) {
+  return mean(list.filter((row) => !contextOn(row.date)?.excludeWeight), "weight_kg");
+}
+
+function weighingLabel(key) {
+  return WEIGHING_OPTIONS.find(([value]) => value === key)?.[1] || "未标记";
+}
+
+function contextTagLabel(key) {
+  return CONTEXT_TAGS.find(([value]) => value === key)?.[1] || key;
+}
+
+function contextPlainText(date) {
+  const ctx = contextOn(date);
+  if (!ctx) return "";
+  const parts = [];
+  if (ctx.weighing) parts.push("称重：" + weighingLabel(ctx.weighing));
+  if (ctx.tags?.length) parts.push("标签：" + ctx.tags.map(contextTagLabel).join("、"));
+  if (ctx.excludeWeight) parts.push("不纳入 7 日均重");
+  if (ctx.note) parts.push("备注：" + ctx.note);
+  return parts.join("；");
+}
+
+function contextChipHtml(date, empty = "") {
+  const ctx = contextOn(date);
+  if (!ctx) return empty;
+  const chips = [];
+  if (ctx.weighing) chips.push(`<span class="context-chip">${escapeHtml(weighingLabel(ctx.weighing))}</span>`);
+  for (const tag of ctx.tags ?? []) {
+    chips.push(`<span class="context-chip">${escapeHtml(contextTagLabel(tag))}</span>`);
+  }
+  if (ctx.excludeWeight) chips.push('<span class="context-chip exclude">不入均重</span>');
+  if (ctx.note) chips.push(`<span class="context-chip" title="${escapeHtml(ctx.note)}">有备注</span>`);
+  return chips.join("") || empty;
+}
+
+function setupContextEditor() {
+  const select = $("ctxWeighing");
+  if (!select || select.options.length) return;
+  select.innerHTML = WEIGHING_OPTIONS.map(([value, label]) => `<option value="${value}">${label}</option>`).join("");
+  $("ctxTags").innerHTML = CONTEXT_TAGS.map(([value, label]) =>
+    `<label><input type="checkbox" value="${value}">${label}</label>`).join("");
+  $("ctxSave").onclick = saveContextFromEditor;
+  for (const id of ["ctxWeighing", "ctxExclude", "ctxNote"]) {
+    $(id).addEventListener("input", markContextDirty);
+    $(id).addEventListener("change", markContextDirty);
+  }
+  $("ctxTags").addEventListener("change", markContextDirty);
+}
+
+function markContextDirty() {
+  if ($("ctxStatus")) $("ctxStatus").textContent = "有未保存的情境修改";
+}
+
+function renderDayContextEditor() {
+  setupContextEditor();
+  if (!state.currentDate || !$("ctxWeighing")) return;
+  const ctx = contextOn(state.currentDate) || {};
+  const tags = new Set(ctx.tags ?? []);
+  $("ctxWeighing").value = ctx.weighing || "";
+  $("ctxExclude").checked = Boolean(ctx.excludeWeight);
+  $("ctxNote").value = ctx.note || "";
+  for (const input of document.querySelectorAll("#ctxTags input")) input.checked = tags.has(input.value);
+  const active = (ctx.weighing ? 1 : 0) + (ctx.tags?.length ?? 0) + (ctx.excludeWeight ? 1 : 0) + (ctx.note ? 1 : 0);
+  $("cntContext").textContent = active ? `${active} 项标记` : "未标记";
+  $("ctxStatus").innerHTML = ctx.version
+    ? `<span class="context-chip">已保存第 ${ctx.version} 版</span>${contextChipHtml(state.currentDate)}`
+    : '<span class="context-chip">尚无情境记录</span>';
+}
+
+async function saveContextFromEditor() {
+  if (!state.currentDate) return;
+  const date = state.currentDate;
+  const version = contextOn(date)?.version ?? 0;
+  const payload = {
+    date,
+    version,
+    weighing: $("ctxWeighing").value,
+    tags: [...document.querySelectorAll("#ctxTags input:checked")].map((input) => input.value),
+    excludeWeight: $("ctxExclude").checked,
+    note: $("ctxNote").value.trim(),
+  };
+  $("ctxSave").disabled = true;
+  try {
+    const response = await fetch("/api/day-context", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw Error(data.error || "情境保存失败");
+    dayContext = data.dayContext ?? dayContext;
+    if (data.scores) scores = data.scores;
+    if (data.insights) insights = data.insights;
+    renderDayContextEditor();
+    renderScores();
+    renderOverviewSummary();
+    renderPlots();
+    if (activePage === "review") renderReview();
+    if (activePage === "insights") renderInsights();
+    showBanner("ok", `${date} 的情境已保存，趋势解释与数据体检已更新。`);
+  } catch (error) {
+    showBanner("err", "情境保存失败：" + error.message);
+  } finally {
+    $("ctxSave").disabled = false;
+  }
 }
 
 async function saveSleepRequest(date, version, sessions) {
@@ -1915,6 +2348,7 @@ function selectDate(dateStr, { force = false } = {}) {
   updateSectionCounts(state.originalRow);
   updatePrevStepsHint();
   renderSleepEditor();
+  renderDayContextEditor();
   updateDirtyState();
   renderHistory();
   if (activePage === "entry") drawBody("editMap");
@@ -1934,6 +2368,10 @@ function applyLocalData(data,keepDate){
   sleepSessions=data.sleepSessions??{days:{}};
   scores=data.scores??{version:1,updated:null,days:{}};
   watchWorkouts=data.watchWorkouts??{version:1,updated:null,days:{}};
+  goals=data.goals??{version:1,revision:0,updated:null,phases:[]};
+  dayContext=data.dayContext??{version:1,updated:null,days:{}};
+  insights=data.insights??{};
+  dataSnapshots=data.snapshots??[];
   state.schemaVersion = data.schemaVersion;
   state.today = data.today;
   energyData=data.energy??{rows:[],error:'请重启本地服务以加载收支'};
@@ -1992,6 +2430,8 @@ async function submitForm(dryRun) {
 
     if (!dryRun) {
       energyData=data.energy??energyData;
+      if(data.scores) scores=data.scores;
+      if(data.insights) insights=data.insights;
       state.rowsByDate = new Map(data.rows.map((row) => [row.date, row]));
       updateHeaderStats(data.backupCount);
       selectDate(state.currentDate, { force: true });
@@ -2814,7 +3254,7 @@ function ring(value,goal,coverage=false){
 }
 function renderKPIs(){
   const week=rows.filter(r=>r.date>=shiftDate(state.today,-6)&&r.date<=state.today);
-  const weightMean=mean(week,'weight_kg'), sleep=mean(week,'sleep_actual_min'), steps=mean(week,'steps');
+  const weightMean=meanWeight(week), sleep=mean(week,'sleep_actual_min'), steps=mean(week,'steps');
   const weights=rows.filter(r=>numeric(r.weight_kg)!==null);
   const weight=numeric(weights.at(-1)?.weight_kg);
   const diff=weights.length>1?weight-Number(weights.at(-2).weight_kg):null;
@@ -2952,6 +3392,15 @@ function rangePlot(id,data,start,end,series,body=false){
     svg+=`<rect x="42" y="${topBand}" width="${width-42-right}" height="${bottomBand-topBand}" fill="var(--teal)" opacity=".065"/>`;
     for(const level of [topBand,bottomBand]) svg+=line(42,level,width-right,level,'style="stroke:var(--teal);opacity:.5" stroke-dasharray="5 5"');
   }
+  if(body){
+    for(const row of shown){
+      const ctx=contextOn(row.date);
+      if(!ctx||!(ctx.tags?.length||ctx.weighing||ctx.excludeWeight))continue;
+      const color=ctx.excludeWeight?'var(--orange)':'var(--violet)';
+      svg+=`<rect x="${x(row)-5}" y="${top}" width="10" height="${bottom-top}" fill="${color}" opacity=".07"/>`;
+      svg+=`<circle cx="${x(row)}" cy="${top-8}" r="2.8" fill="${color}"/>`;
+    }
+  }
   for(const s of visible){
     const scale=s.field==='bodyfat_pct'?rightScale:primary;
     const paths=pointsPath(shown,s.field,r=>[x(r),y(+r[s.field],scale)]);
@@ -2986,11 +3435,14 @@ function rangePlot(id,data,start,end,series,body=false){
     }
   }
   const tipSeries=body?massSeries:visible;
-  const tips=shown.map(r=>({x:x(r),text:[r.date,...tipSeries.map(s=>{
-    const v=numeric(r[s.field]);
-    const n=s.field==='average'&&v!==null?'（'+r.samples+' 天）':'';
-    return s.label+'   '+(v===null?'—':dec(v)+' '+s.unit+n);
-  })].join('\n')}));
+  const tips=shown.map(r=>{
+    const ctx=contextPlainText(r.date);
+    return {x:x(r),text:[r.date,...tipSeries.map(s=>{
+      const v=numeric(r[s.field]);
+      const n=s.field==='average'&&v!==null?'（'+r.samples+' 天）':'';
+      return s.label+'   '+(v===null?'—':dec(v)+' '+s.unit+n);
+    }),...(body&&ctx?[ctx]:[])].join('\n')};
+  });
   chartFrame(box,height,svg+bottomLabels,tips);
 }
 const stages=[
@@ -3111,7 +3563,7 @@ function renderPlots(){
   const data=rows.filter(r=>r.date>=start&&r.date<=end).map(r=>{
     if(numeric(r.weight_kg)===null)return r;
     const windowRows=Array.from({length:7},(_,i)=>state.rowsByDate.get(shiftDate(r.date,-i))).filter(Boolean);
-    const avg=mean(windowRows,'weight_kg');
+    const avg=meanWeight(windowRows);
     return {...r,average:avg.n>=2?avg.value:null,samples:avg.n};
   });
   const count=field=>data.filter(r=>numeric(r[field])!==null).length;
@@ -3186,7 +3638,7 @@ function energyWindow(size,offset,strict=false){
       distance:numeric(health?.active_km),activeCalories:numeric(health?.watch_active_kcal)};
     const included=row.gap!=null&&(!strict||row.steps!=null);
     if(included)sum+=row.gap;
-    const weights=mean(rows.filter(r=>r.date<=date&&r.date>=shiftDate(date,-6)),'weight_kg');
+    const weights=meanWeight(rows.filter(r=>r.date<=date&&r.date>=shiftDate(date,-6)));
     return {...row,included,total:included?sum:null,rolling:weights.n>=4?weights.value:null};
   });
   const valid=days.filter(r=>r.included);
@@ -3230,7 +3682,7 @@ function renderEnergyBrief(){
     ?Math.round(mean(diet,'intake').value-mean(previous,'intake').value):null;
   const comparison=change==null?'':'<small>日均摄入较前周 '+(change>0?'+':'')+change+' kcal</small>';
   const protein=mean(diet,'protein');
-  const proteinTarget=profile.nutrition.proteinTargetG;
+  const proteinTarget=goalOnDate(state.today).proteinTargetG;
   const sessions=days.flatMap(r=>r.strength??[]);
   const count=workSets(sessions).length;
   $('balanceCaption').textContent='近 7 天 · 估算'+(sum==null?'热量差':sum<0?'热量盈余':sum===0?'热量平衡':'热量缺口');
@@ -3318,6 +3770,8 @@ function renderScores(){
   const watch=(latest.watchouts??[]).filter(Boolean).slice(0,3)
     .map(text=>`<div class="score-chip watch">${escapeHtml(text)}</div>`).join('');
   const gaps=(latest.dataGaps??[]).filter(Boolean);
+  const staleNotice=latest.stale===true?'<div class="score-stale">评分生成后本地数据又有更新，当前分数可能已过时，建议在下一次复盘时重算。</div>':'';
+  const deltaReasons=(latest.deltaReasons??[]).filter(Boolean);
   const history=records.slice(-7).map(record=>{
     const height=Math.max(3,Math.round(record.overall*.3));
     return `<div class="score-history-day" data-band="${scoreBand(record.overall).key}" title="${record.date} · 综合 ${record.overall} 分">
@@ -3330,7 +3784,7 @@ function renderScores(){
         <span class="score-kicker">${icon('spark')} AI DAILY REVIEW</span>
         <h2>${icon('spark')}每日综合评分</h2>
       </div>
-      <div class="score-meta">评分对象 ${latest.date} · ${confidence}${generated?' · 生成于 '+generated:''}</div>
+      <div class="score-meta">评分对象 ${latest.date} · ${confidence}${generated?' · 生成于 '+generated:''}<br>规则 ${escapeHtml(latest.rubricVersion||'legacy')} · 模型 ${escapeHtml(latest.model||'—')}</div>
     </div>
     <div class="score-grid">
       <div class="score-gauge-wrap">
@@ -3348,14 +3802,691 @@ function renderScores(){
         <div class="score-summary">${escapeHtml(latest.summary||'')}</div>
         ${good||watch?`<div class="score-chips">${good}${watch}</div>`:''}
         ${gaps.length?`<div class="score-gaps">${icon('info')}<div>数据缺口：${escapeHtml(gaps.join('；'))}</div></div>`:''}
+        ${deltaReasons.length?`<div class="score-gaps">${icon('trend')}<div>变化原因：${escapeHtml(deltaReasons.join('；'))}</div></div>`:''}
+        ${staleNotice}
       </div>
       <div class="score-dims">${dimensions}</div>
     </div>
     <div class="score-foot">
       <div class="score-history" aria-label="最近评分趋势">${history}</div>
-      <div class="score-foot-note">综合分按饮食 35% · 训练 25% · 恢复 25% · 活动 15% 加权，缺失分项不按 0 分处理。点击分项可查看依据。</div>
+      <div class="score-foot-note">综合分按饮食 35% · 训练 25% · 恢复 25% · 活动 15% 加权，缺失分项不按 0 分处理。点击分项可查看依据；评分后数据变化会提示待重算。</div>
     </div>`;
 }
+function goalOnDate(date) {
+  const phases = [...(goals.phases ?? [])].sort((a, b) => a.start.localeCompare(b.start));
+  const phase = phases.find((item) => item.start <= date && (!item.end || date <= item.end)) || null;
+  return {
+    id: phase?.id ?? null,
+    name: phase?.name ?? "档案默认",
+    type: phase?.type ?? "maintain",
+    start: phase?.start ?? null,
+    end: phase?.end ?? null,
+    targetWeightKg: phase?.targetWeightKg ?? null,
+    targetWeightRangeKg: phase?.targetWeightRangeKg ?? profile.body?.assessmentRangeKg ?? [60, 80],
+    targetBodyfatPct: phase?.targetBodyfatPct ?? null,
+    targetWaistCm: phase?.targetWaistCm ?? null,
+    proteinTargetG: phase?.proteinTargetG ?? profile.nutrition?.proteinTargetG ?? 120,
+    trainingDayCalories: phase?.trainingDayCalories ?? profile.nutrition?.trainingDayCalories ?? [2200, 2400],
+    restDayCalories: phase?.restDayCalories ?? profile.nutrition?.restDayCalories ?? [1900, 2100],
+    trainingDaysPerWeek: phase?.trainingDaysPerWeek ?? null,
+    tennisDaysPerWeek: phase?.tennisDaysPerWeek ?? null,
+    deloadStartDates: phase?.deloadStartDates ?? [],
+    notes: phase?.notes ?? "",
+    isDefault: !phase,
+  };
+}
+
+function goalTypeLabel(type) {
+  return PHASE_TYPES.find(([key]) => key === type)?.[1] || type || "自定义";
+}
+
+function rangeText(range, unit = "") {
+  if (!Array.isArray(range) || range.length !== 2) return "—";
+  return `${dec(range[0])}–${dec(range[1])}${unit}`;
+}
+
+function goalRangeLabel(goal) {
+  if (goal.targetWeightRangeKg) return rangeText(goal.targetWeightRangeKg, " kg");
+  if (goal.targetWeightKg) return dec(goal.targetWeightKg) + " kg";
+  return "—";
+}
+
+function insightMinutes(value) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "—";
+  const rounded = Math.round(Number(value));
+  return `${Math.floor(rounded / 60)}h${String(rounded % 60).padStart(2, "0")}m`;
+}
+
+function auditLevel(day) {
+  const core = ["weight", "sleep", "steps", "diet", "training"];
+  const states = core.map((key) => day.statuses[key]);
+  if (states.every((value) => value === "na")) return "na";
+  if (states.every((value) => value === "complete" || value === "rest")) {
+    return day.statuses.training === "rest" ? "rest" : "complete";
+  }
+  if (states.some((value) => value === "complete" || value === "rest")) return "partial";
+  return "missing";
+}
+
+function jumpInsight(target) {
+  showPage("insights");
+  window.setTimeout(() => {
+    const el = $(target);
+    if (el) el.scrollIntoView({ block: "start", behavior: reducedMotion.matches ? "auto" : "smooth" });
+  }, 60);
+}
+
+function renderOverviewSummary() {
+  const box = $("overviewSummary");
+  if (!box) return;
+  if (!insights?.audit) {
+    box.innerHTML = "";
+    return;
+  }
+  const goal = goalOnDate(state.today);
+  const audit = insights.audit;
+  const week = insights.weekly;
+  const measures = insights.measurements;
+  const weight = week?.metrics?.find((item) => item.key === "weight");
+  const dueText = measures?.dueCount
+    ? measures.items.filter((item) => item.status !== "ok").map((item) => item.label).slice(0, 3).join("、")
+    : "全部在 14 天周期内";
+  box.innerHTML = `
+    <section class="card summary-card">
+      <div>
+        <div class="summary-top"><h3>${icon("spark")}当前阶段</h3><span class="summary-pill">${escapeHtml(goalTypeLabel(goal.type))}</span></div>
+        <div class="summary-value">${escapeHtml(goal.name)}</div>
+        <div class="summary-sub">目标区间 ${escapeHtml(goalRangeLabel(goal))} · 蛋白 ${dec(goal.proteinTargetG)} g<br>训练日 ${rangeText(goal.trainingDayCalories)} · 休息日 ${rangeText(goal.restDayCalories)} kcal</div>
+      </div>
+      <button type="button" data-overview-jump="goalCard">管理目标阶段 ${icon("right")}</button>
+    </section>
+    <section class="card summary-card">
+      <div>
+        <div class="summary-top"><h3>${icon("check")}近 30 天数据体检</h3><span class="summary-pill ${audit.completeness.percent >= 90 ? "good" : audit.completeness.percent >= 70 ? "" : "warn"}">${audit.completeness.percent}%</span></div>
+        <div class="summary-value">${audit.completeness.completed}/${audit.completeness.expected}</div>
+        <div class="summary-sub">${escapeHtml(audit.summary)}</div>
+      </div>
+      <button type="button" data-overview-jump="auditCard">查看缺项与行动 ${icon("right")}</button>
+    </section>
+    <section class="card summary-card">
+      <div>
+        <div class="summary-top"><h3>${icon("ruler")}周报与围度</h3><span class="summary-pill ${measures?.dueCount ? "warn" : "good"}">${measures?.dueCount ? measures.dueCount + " 项待测" : "周期正常"}</span></div>
+        <div class="summary-value">${weight?.current != null ? dec(weight.current) + " kg" : "—"}</div>
+        <div class="summary-sub">${weight?.n ? "近 7 日均重 · " + weight.n + " 次称重" : "近 7 天暂无均重"}<br>围度：${escapeHtml(dueText)}</div>
+      </div>
+      <button type="button" data-overview-jump="weeklyCard">打开周报与恢复分析 ${icon("right")}</button>
+    </section>`;
+  box.querySelectorAll("[data-overview-jump]").forEach((button) => {
+    button.onclick = () => jumpInsight(button.dataset.overviewJump);
+  });
+}
+
+function metricDisplay(metric, value) {
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "—";
+  const number = Number(value);
+  if (metric.key === "weight") return dec(number);
+  if (metric.key === "protein") return dec(number);
+  if (metric.key === "sleep") return Math.round(number) + "m";
+  if (metric.key === "steps") return comma(number);
+  if (metric.key === "gap" || metric.key === "intake" || metric.key === "sodium") return comma(number);
+  if (metric.key === "fiber") return dec(number);
+  return String(number);
+}
+
+function deltaDisplay(metric) {
+  if (metric.change === null || metric.change === undefined || !Number.isFinite(Number(metric.change))) return '<span>—</span>';
+  const number = Number(metric.change);
+  if (number === 0) return '<span>持平</span>';
+  const positive = number > 0;
+  const text = (positive ? "+" : "") + (metric.key === "steps" || metric.key === "gap" || metric.key === "intake" || metric.key === "sodium" ? comma(number) : dec(number));
+  return `<span class="${positive ? "up" : "down"}">${text}</span>`;
+}
+
+function renderAudit() {
+  const audit = insights.audit;
+  const body = $("auditBody");
+  if (!audit) {
+    body.innerHTML = empty("数据体检暂不可用");
+    return;
+  }
+  const calendar = audit.calendar.map((day) => {
+    const level = auditLevel(day);
+    const titles = [
+      day.date,
+      level === "complete" ? "核心项齐全" : level === "rest" ? "核心项齐全 · 计划休息" : level === "na" ? "标记为漏记/不适用" : "缺 " + (day.missing.join("、") || "记录"),
+      day.tags.length ? "情境：" + day.tags.map(contextTagLabel).join("、") : "",
+      day.weighing ? "称重：" + weighingLabel(day.weighing) : "",
+      day.deload ? "减载周" : "",
+    ].filter(Boolean).join("\n");
+    return `<button type="button" class="audit-day" data-audit-date="${day.date}" data-level="${level}" title="${escapeHtml(titles)}">
+      <b>${day.date.slice(5)}</b>
+      <small>${level === "complete" ? "齐全" : level === "rest" ? "休息" : level === "na" ? "不适用" : day.missing.length ? "缺 " + day.missing.length + " 项" : "完整"}</small>
+      ${day.tags.length || day.deload ? '<i class="audit-tags"></i>' : ""}
+    </button>`;
+  }).join("");
+  const freshness = audit.freshness.map((item) => {
+    const status = item.status === "fresh" ? "最新" : item.status === "recent" ? "较近" : item.status === "stale" ? "偏旧" : "无记录";
+    const detail = item.date ? `${md(item.date)} · ${item.daysAgo === 0 ? "今天" : item.daysAgo + " 天前"}` : "暂无记录";
+    return `<div class="fresh-row"><span>${escapeHtml(item.label)}</span><small class="${item.status === "fresh" ? "ok" : item.status === "missing" || item.status === "stale" ? "warn" : ""}">${escapeHtml(detail)} · ${status}</small></div>`;
+  }).join("");
+  const actions = audit.actions.slice(0, 10).map((action) => `
+    <div class="action-row">
+      <div><span>${escapeHtml(action.label)}</span><br><small>${action.status === "partial" ? "部分记录" : "缺失"}</small></div>
+      <button type="button" data-insight-action="${escapeHtml(action.page)}" data-date="${action.date}" data-field="${escapeHtml(action.field)}">前往</button>
+    </div>`).join("");
+  body.innerHTML = `
+    <div class="insight-section-title">
+      <h2>${icon("check")}近 30 天数据体检</h2>
+      <span class="small">${escapeHtml(audit.summary)}</span>
+    </div>
+    <div class="audit-calendar">${calendar}</div>
+    <div class="audit-legend">
+      <span><i class="complete"></i>齐全</span><span><i class="rest"></i>计划休息</span>
+      <span><i class="partial"></i>部分/待确认</span><span><i class="missing"></i>缺失</span>
+      <span>紫点：情境标签或减载周</span>
+    </div>
+    <div class="pair" style="margin-top:15px">
+      <div><h3 style="font-size:13px;margin:0 0 8px">数据新鲜度</h3><div class="fresh-list">${freshness}</div></div>
+      <div><h3 style="font-size:13px;margin:0 0 8px">待补录行动 · ${audit.actions.length}</h3><div class="action-list">${actions || '<div class="small">近期核心记录没有明显缺口。</div>'}</div></div>
+    </div>`;
+  body.querySelectorAll("[data-audit-date]").forEach((button) => {
+    button.onclick = () => editDate(button.dataset.auditDate);
+  });
+  body.querySelectorAll("[data-insight-action]").forEach((button) => {
+    button.onclick = () => {
+      const { insightAction: page, date, field } = button.dataset;
+      if (page === "energy") {
+        $("foodDate").value = date;
+        showPage("energy");
+        if (field === "fiber" || field === "sodium") openNutrition(date);
+        else window.setTimeout(() => $("energyDetail")?.scrollIntoView({ block: "start" }), 50);
+        return;
+      }
+      editDate(date);
+      window.setTimeout(() => {
+        const target = field === "weight" ? $("f_weight_kg") : field === "steps" ? $("f_steps") : null;
+        if (!target) return;
+        const details = target.closest("details");
+        if (details) details.open = true;
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "center", behavior: "smooth" });
+      }, 120);
+    };
+  });
+}
+
+function renderWeekly() {
+  const week = insights.weekly;
+  const body = $("weeklyBody");
+  if (!week) {
+    body.innerHTML = empty("周报暂不可用");
+    return;
+  }
+  const rows = week.metrics.map((metric) => `
+    <div class="metric-compare-row">
+      <span>${escapeHtml(metric.label)} <small>${escapeHtml(metric.unit)}</small></span>
+      <strong>${metricDisplay(metric, metric.current)}</strong>
+      ${deltaDisplay(metric)}
+      <span>${metricDisplay(metric, metric.previous)}</span>
+    </div>`).join("");
+  const actions = week.actions.map((text) => `<div class="action-row"><span>${escapeHtml(text)}</span></div>`).join("");
+  body.innerHTML = `
+    <div class="insight-section-title">
+      <h2>${icon("trend")}最近 7 天周报</h2>
+      <span class="small">${week.start} 至 ${week.end}</span>
+    </div>
+    <div class="metric-compare-row"><span>指标</span><strong>本期</strong><span>变化</span><span>上期</span></div>
+    <div class="metric-compare">${rows}</div>
+    ${week.deloadDays ? `<p class="insight-note">本周包含 ${week.deloadDays} 天减载标记。</p>` : ""}
+    <div class="insight-section-title" style="margin-top:14px"><h3 style="font-size:13px;margin:0">本周行动提示</h3></div>
+    <div class="insight-list">${actions}</div>
+    <p class="insight-note">均值只计已确认完整日或有效记录日；缺测不按 0 处理。蛋白目标按当天生效的阶段目标判断。</p>`;
+}
+
+function renderMeasurements() {
+  const data = insights.measurements;
+  const body = $("measureBody");
+  if (!data) {
+    body.innerHTML = empty("围度提醒暂不可用");
+    return;
+  }
+  const cards = data.items.map((item) => {
+    const stateText = item.status === "missing" ? "尚无记录" : item.status === "due" ? "已到期" : "周期内";
+    const detail = item.lastDate ? `${md(item.lastDate)} · ${item.daysAgo} 天前` : "等待首次测量";
+    return `<div class="measure-card" data-status="${item.status}">
+      <strong>${escapeHtml(item.label)}</strong>
+      <span>${item.lastValue !== null ? dec(item.lastValue) + " cm" : "—"}<br>${detail} · ${stateText}</span>
+      <button type="button" data-measure-field="${item.field}">${item.status === "ok" ? "复测记录" : "去补测"}</button>
+    </div>`;
+  }).join("");
+  body.innerHTML = `
+    <div class="insight-section-title">
+      <h2>${icon("ruler")}围度复测提醒</h2>
+      <span class="small">${escapeHtml(data.summary)}</span>
+    </div>
+    <div class="measure-grid">${cards}</div>`;
+  body.querySelectorAll("[data-measure-field]").forEach((button) => {
+    button.onclick = () => focusMeasurement(button.dataset.measureField);
+  });
+}
+
+function focusMeasurement(field) {
+  if (!field) return;
+  editDate(state.today);
+  window.setTimeout(() => {
+    const target = $("f_" + field);
+    if (!target) return;
+    $("measureDetails").open = true;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "center", behavior: reducedMotion.matches ? "auto" : "smooth" });
+  }, 120);
+}
+
+function renderGoals() {
+  const body = $("goalBody");
+  if (!body) return;
+  const current = goalOnDate(state.today);
+  const phases = [...(goals.phases ?? [])].sort((a, b) => a.start.localeCompare(b.start));
+  const phaseCards = phases.map((phase) => {
+    const active = phase.id === current.id;
+    const metrics = [];
+    if (phase.targetWeightRangeKg) metrics.push("目标 " + rangeText(phase.targetWeightRangeKg, " kg"));
+    else if (phase.targetWeightKg) metrics.push("目标 " + dec(phase.targetWeightKg) + " kg");
+    if (phase.targetBodyfatPct) metrics.push("体脂 " + dec(phase.targetBodyfatPct) + "%");
+    if (phase.targetWaistCm) metrics.push("腰围 " + dec(phase.targetWaistCm) + " cm");
+    if (phase.proteinTargetG) metrics.push("蛋白 " + dec(phase.proteinTargetG) + " g");
+    if (phase.trainingDayCalories) metrics.push("训练日 " + rangeText(phase.trainingDayCalories));
+    if (phase.restDayCalories) metrics.push("休息日 " + rangeText(phase.restDayCalories));
+    if (phase.trainingDaysPerWeek !== null) metrics.push("力量 " + phase.trainingDaysPerWeek + " 天/周");
+    if (phase.tennisDaysPerWeek !== null) metrics.push("网球 " + phase.tennisDaysPerWeek + " 天/周");
+    return `<article class="goal-phase ${active ? "active" : ""}">
+      <div>
+        <h3>${escapeHtml(phase.name)}<span class="phase-type">${escapeHtml(goalTypeLabel(phase.type))}</span>${active ? '<span class="summary-pill good">当前生效</span>' : ""}</h3>
+        <p>${phase.start} 至 ${phase.end || "长期"} · 修订 ${goals.revision}</p>
+        ${metrics.length ? `<div class="goal-metrics">${metrics.map((item) => `<span>${escapeHtml(item)}</span>`).join("")}</div>` : ""}
+        ${phase.notes ? `<p>${escapeHtml(phase.notes)}</p>` : ""}
+      </div>
+      <div class="goal-actions">
+        <button type="button" data-goal-edit="${escapeHtml(phase.id)}">编辑</button>
+        <button type="button" data-goal-delete="${escapeHtml(phase.id)}">删除</button>
+      </div>
+    </article>`;
+  }).join("");
+  body.innerHTML = `
+    <div class="insight-section-title">
+      <h2>${icon("spark")}目标阶段</h2>
+      <span class="small">当前：${escapeHtml(current.name)} · ${escapeHtml(goalTypeLabel(current.type))}</span>
+    </div>
+    <p class="small">未命中任何阶段时回退档案默认目标。每个阶段可单独设置减载周、热量区间和蛋白目标。</p>
+    <div class="goal-timeline">${phaseCards || empty("还没有分阶段目标，当前使用档案默认值。")}</div>`;
+  body.querySelectorAll("[data-goal-edit]").forEach((button) => {
+    button.onclick = () => openGoalDialog(phases.find((item) => item.id === button.dataset.goalEdit));
+  });
+  body.querySelectorAll("[data-goal-delete]").forEach((button) => {
+    button.onclick = () => deleteGoalPhase(button.dataset.goalDelete);
+  });
+}
+
+function metricNumber(value) {
+  if (value === null || value === undefined || String(value).trim() === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function openGoalDialog(phase = null) {
+  const form = $("goalForm");
+  form.reset();
+  $("goalError").textContent = "";
+  $("goalType").innerHTML = PHASE_TYPES.map(([value, label]) => `<option value="${value}">${label}</option>`).join("");
+  $("goalId").value = phase?.id || "";
+  $("goalDialogTitle").innerHTML = `${icon("spark")}${phase ? "编辑目标阶段" : "新增目标阶段"}`;
+  $("goalName").value = phase?.name || "";
+  $("goalType").value = phase?.type || "cut";
+  $("goalStart").value = phase?.start || state.today;
+  $("goalEnd").value = phase?.end || "";
+  $("goalWeight").value = phase?.targetWeightKg ?? "";
+  $("goalBodyfat").value = phase?.targetBodyfatPct ?? "";
+  $("goalWaist").value = phase?.targetWaistCm ?? "";
+  $("goalRangeLow").value = phase?.targetWeightRangeKg?.[0] ?? "";
+  $("goalRangeHigh").value = phase?.targetWeightRangeKg?.[1] ?? "";
+  $("goalProtein").value = phase?.proteinTargetG ?? "";
+  $("goalTrainDays").value = phase?.trainingDaysPerWeek ?? "";
+  $("goalTennisDays").value = phase?.tennisDaysPerWeek ?? "";
+  $("goalTrainLow").value = phase?.trainingDayCalories?.[0] ?? "";
+  $("goalTrainHigh").value = phase?.trainingDayCalories?.[1] ?? "";
+  $("goalRestLow").value = phase?.restDayCalories?.[0] ?? "";
+  $("goalRestHigh").value = phase?.restDayCalories?.[1] ?? "";
+  $("goalDeload").value = (phase?.deloadStartDates ?? []).join("\n");
+  $("goalNotes").value = phase?.notes || "";
+  $("goalDialog").showModal();
+}
+
+function goalRangeValue(lowId, highId, label) {
+  const low = metricNumber($(lowId).value);
+  const high = metricNumber($(highId).value);
+  if (low === null && high === null) return null;
+  if (low === null || high === null) throw Error(label + "需要同时填写上下限");
+  return [low, high];
+}
+
+function readGoalForm() {
+  const name = $("goalName").value.trim();
+  if (!name) throw Error("阶段名称不能为空");
+  const deload = $("goalDeload").value.split(/[\s,，;；]+/).map((item) => item.trim()).filter(Boolean);
+  return {
+    id: $("goalId").value || undefined,
+    name,
+    type: $("goalType").value,
+    start: $("goalStart").value,
+    end: $("goalEnd").value || "",
+    targetWeightKg: metricNumber($("goalWeight").value),
+    targetWeightRangeKg: goalRangeValue("goalRangeLow", "goalRangeHigh", "体重评估区间"),
+    targetBodyfatPct: metricNumber($("goalBodyfat").value),
+    targetWaistCm: metricNumber($("goalWaist").value),
+    proteinTargetG: metricNumber($("goalProtein").value),
+    trainingDayCalories: goalRangeValue("goalTrainLow", "goalTrainHigh", "训练日热量"),
+    restDayCalories: goalRangeValue("goalRestLow", "goalRestHigh", "休息日热量"),
+    trainingDaysPerWeek: metricNumber($("goalTrainDays").value),
+    tennisDaysPerWeek: metricNumber($("goalTennisDays").value),
+    deloadStartDates: deload,
+    notes: $("goalNotes").value.trim(),
+  };
+}
+
+async function persistGoals(nextPhases) {
+  const response = await fetch("/api/goals", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ revision: goals.revision, phases: nextPhases }),
+  });
+  const data = await response.json();
+  if (!response.ok || !data.ok) throw Error(data.error || "目标阶段保存失败");
+  goals = data.goals;
+  if (data.insights) insights = data.insights;
+  renderGoals();
+  renderOverviewSummary();
+  if (activePage === "review") renderReview();
+  if (activePage === "insights") renderInsights();
+  if (activePage === "overview") renderPlots();
+  return data;
+}
+
+async function deleteGoalPhase(id) {
+  const phase = (goals.phases ?? []).find((item) => item.id === id);
+  if (!phase) return;
+  if (!confirm(`确定删除目标阶段「${phase.name}」吗？删除后仍会先保留 goals.json 备份。`)) return;
+  try {
+    await persistGoals((goals.phases ?? []).filter((item) => item.id !== id));
+    showBanner("ok", `已删除目标阶段「${phase.name}」。`);
+  } catch (error) {
+    showBanner("err", error.message);
+  }
+}
+
+function renderTrainingInsights() {
+  const training = insights.training;
+  const body = $("trainingInsightBody");
+  if (!training) {
+    body.innerHTML = empty("训练进步暂不可用");
+    return;
+  }
+  const balanceLabels = { push: "推", pull: "拉", legs: "腿", core: "核心", other: "其他" };
+  const balanceColors = { push: teal, pull: blue, legs: orange, core: violet, other: "var(--muted)" };
+  const maxBalance = Math.max(1, ...Object.values(training.balance ?? {}));
+  const bars = Object.entries(balanceLabels).map(([key, label]) => `
+    <div class="balance-item">
+      <span>${label}</span>
+      <b>${training.balance?.[key] ?? 0} 组</b>
+      ${progressRail(training.balance?.[key] ?? 0, maxBalance, balanceColors[key])}
+    </div>`).join("");
+  const modeLabel = { loaded: "负重", assisted: "辅助引体", bodyweight: "自重" };
+  const exercises = (training.exercises ?? []).slice(0, 8).map((item) => {
+    const latest = item.latest;
+    const load = item.mode === "loaded" ? `${dec(latest.maxLoad)} kg` : item.mode === "assisted" ? `辅助 ${dec(latest.maxLoad)} kg` : "自重";
+    const badges = [
+      `<span class="mode-badge">${modeLabel[item.mode] || item.mode}</span>`,
+      item.isPR ? '<span class="pr-badge">PR</span>' : "",
+      item.stall ? '<span class="stall-badge">可能停滞</span>' : "",
+    ].filter(Boolean).join("");
+    return `<article class="exercise-card">
+      <div class="exercise-card-head"><strong>${escapeHtml(item.name)}</strong><div>${badges}</div></div>
+      <div class="exercise-card-meta">
+        <span>最近 ${item.lastDate}</span><span>${latest.sets} 组 · ${latest.totalReps} 次</span>
+        <span>${load}</span><span>RPE ${dec(latest.avgRpe)}</span>
+      </div>
+      <div class="exercise-card-meta">
+        ${item.mode === "loaded" && item.bestE1rm ? `<span>估算 1RM ${dec(item.bestE1rm)} kg</span>` : ""}
+        <span>最好次数 ${item.bestReps}</span><span>共 ${item.sessionCount} 次</span>
+      </div>
+      <p>${escapeHtml(item.suggestion)}</p>
+      <button type="button" data-open-exercise="${escapeHtml(item.name)}">在复盘中查看</button>
+    </article>`;
+  }).join("");
+  body.innerHTML = `
+    <div class="insight-section-title">
+      <h2>${icon("dumbbell")}训练进步与结构</h2>
+      <span class="small">近 28 天 ${training.totalSessions28} 次主训 · ${training.totalSets28} 正式组</span>
+    </div>
+    <div class="balance-bars">${bars}</div>
+    <p class="small">${escapeHtml(training.balanceHint)} · 腹肌动作按核心统计；辅助引体重量越低代表能力越强；自重动作按总次数比较。</p>
+    <div class="insight-section-title" style="margin-top:16px">
+      <h3 style="font-size:13px;margin:0">动作表现</h3>
+      <span class="small">${training.recentPRs?.length ? "近期 PR " + training.recentPRs.length + " 项" : "近期暂无新 PR"} · 停滞 ${training.stalls?.length ?? 0} 项</span>
+    </div>
+    <div class="training-insight-grid">${exercises || empty("还没有可分析的力量训练逐组明细")}</div>`;
+  body.querySelectorAll("[data-open-exercise]").forEach((button) => {
+    button.onclick = () => {
+      reviewMove = button.dataset.openExercise;
+      reviewMode = "strength";
+      reviewSpan = 90;
+      reviewOffset = 0;
+      for (const item of $("reviewMode").children) item.setAttribute("aria-pressed", String(item.dataset.view === "strength"));
+      for (const item of $("reviewPeriod").children) item.setAttribute("aria-pressed", String(item.dataset.span === "90"));
+      showPage("review");
+    };
+  });
+}
+
+function renderSleepInsights() {
+  const sleep = insights.sleep;
+  const body = $("sleepInsightBody");
+  if (!sleep) {
+    body.innerHTML = empty("睡眠规律暂不可用");
+    return;
+  }
+  const recent = sleep.recent.map((item) => `
+    <tr><td>${item.date}</td><td>${insightMinutes(item.actualMin)}</td><td>${item.score ?? "—"}</td>
+    <td>${item.remPct != null ? dec(item.remPct) + "%" : "—"}</td><td>${item.deepPct != null ? dec(item.deepPct) + "%" : "—"}</td>
+    <td>${item.deltaMin != null ? (item.deltaMin >= 0 ? "+" : "") + item.deltaMin + "m" : "—"}</td></tr>`).join("");
+  body.innerHTML = `
+    <div class="insight-section-title">
+      <h2>${icon("moon")}睡眠规律与恢复</h2>
+      <span class="small">近 30 天 · ${sleep.recordedDays} 天有记录</span>
+    </div>
+    <div class="meal-cards">
+      <div class="meal-card"><strong>${insightMinutes(sleep.avgActualMin)}</strong><span>平均实睡</span></div>
+      <div class="meal-card"><strong>${sleep.totalDebtMin === null ? "—" : insightMinutes(sleep.totalDebtMin)}</strong><span>累计睡眠债</span></div>
+      <div class="meal-card"><strong>${escapeHtml(sleep.regularity.label)}</strong><span>入睡/醒来规律性</span></div>
+      <div class="meal-card"><strong>${sleep.avgScore ?? "—"}</strong><span>平均睡眠评分</span></div>
+    </div>
+    <div class="insight-list">
+      <div class="fresh-row"><span>REM / 深睡占比</span><small>${sleep.remPct != null ? dec(sleep.remPct) + "%" : "—"} / ${sleep.deepPct != null ? dec(sleep.deepPct) + "%" : "—"}</small></div>
+      <div class="fresh-row"><span>入睡时间波动</span><small>${sleep.bedtimeStdMin != null ? sleep.bedtimeStdMin + " 分钟" : "样本不足"}</small></div>
+      <div class="fresh-row"><span>醒来时间波动</span><small>${sleep.wakeStdMin != null ? sleep.wakeStdMin + " 分钟" : "样本不足"}</small></div>
+      <div class="fresh-row"><span>实睡 ↔ 主观精力</span><small>${sleep.correlations.sleepVsEnergy.r ?? "—"} · ${escapeHtml(sleep.correlations.sleepVsEnergy.text)}（n=${sleep.correlations.sleepVsEnergy.n}）</small></div>
+      <div class="fresh-row"><span>实睡 ↔ 平均 RPE</span><small>${sleep.correlations.sleepVsRpe.r ?? "—"} · ${escapeHtml(sleep.correlations.sleepVsRpe.text)}（n=${sleep.correlations.sleepVsRpe.n}）</small></div>
+    </div>
+    <p class="insight-note">${escapeHtml(sleep.summary)} 午睡与分段睡眠按醒来日期归属，规律性取每日主睡或第一段入睡/醒来时间。</p>
+    <div class="tbl-wrap"><table class="insight-table"><thead><tr><th>日期</th><th>实睡</th><th>评分</th><th>REM%</th><th>深睡%</th><th>较目标</th></tr></thead><tbody>${recent || '<tr><td colspan="6">暂无睡眠记录</td></tr>'}</tbody></table></div>`;
+}
+
+function renderMealInsights() {
+  const meals = insights.meals;
+  const body = $("mealInsightBody");
+  if (!meals) {
+    body.innerHTML = empty("餐次分析暂不可用");
+    return;
+  }
+  const mealRows = meals.mealTypeAverages.map((item) => `
+    <tr><td>${escapeHtml(item.label)}</td><td>${item.count}</td><td>${item.avgCal != null ? comma(item.avgCal) : "—"}</td>
+    <td>${item.avgProtein != null ? dec(item.avgProtein) : "—"}</td><td>${item.avgCarbs != null ? dec(item.avgCarbs) : "—"}</td>
+    <td>${item.avgFat != null ? dec(item.avgFat) : "—"}</td></tr>`).join("");
+  const highSodium = meals.highSodiumMeals.slice(0, 5).map((item) => `
+    <div class="action-row"><span>${md(item.date)} · ${escapeHtml(item.label)} · ${comma(item.sodium)} mg</span>
+    <button type="button" data-meal-nutrition="${item.date}">查看</button></div>`).join("");
+  const recent = meals.recent.slice(0, 5).map((day) => `
+    <tr><td>${md(day.date)}</td><td>${day.meals.length}</td><td>${day.protein != null ? dec(day.protein) + " g" : "—"}</td>
+    <td>${day.largestProteinMeal ? escapeHtml(day.largestProteinMeal.label) + " " + dec(day.largestProteinMeal.protein) + " g" : "—"}</td></tr>`).join("");
+  body.innerHTML = `
+    <div class="insight-section-title">
+      <h2>${icon("leaf")}餐次营养</h2>
+      <span class="small">近 30 天 · ${meals.recordedDays} 天有确认餐次</span>
+    </div>
+    <div class="meal-cards">
+      <div class="meal-card"><strong>${meals.avgMealsPerDay ?? "—"}</strong><span>日均餐次</span></div>
+      <div class="meal-card"><strong>${meals.avgProteinPerMeal != null ? dec(meals.avgProteinPerMeal) + " g" : "—"}</strong><span>平均每餐蛋白</span></div>
+      <div class="meal-card"><strong>${meals.postworkout.avgProtein != null ? dec(meals.postworkout.avgProtein) + " g" : "—"}</strong><span>练后餐蛋白 · ${meals.postworkout.days} 天</span></div>
+      <div class="meal-card"><strong>${meals.highSodiumMeals.length}</strong><span>高钠餐次提示</span></div>
+    </div>
+    <p class="insight-note">${escapeHtml(meals.summary)} 单餐蛋白按有蛋白快照的餐次求均值；钠仅覆盖可匹配的通用食材。</p>
+    <div class="tbl-wrap"><table class="insight-table"><thead><tr><th>餐型</th><th>天数</th><th>均热量</th><th>蛋白 g</th><th>碳水 g</th><th>脂肪 g</th></tr></thead><tbody>${mealRows || '<tr><td colspan="6">暂无餐次</td></tr>'}</tbody></table></div>
+    ${highSodium ? `<div class="insight-section-title" style="margin-top:14px"><h3 style="font-size:13px;margin:0">高钠餐次</h3></div><div class="insight-list">${highSodium}</div>` : ""}
+    <div class="insight-section-title" style="margin-top:14px"><h3 style="font-size:13px;margin:0">最近 5 天</h3></div>
+    <div class="tbl-wrap"><table class="insight-table"><thead><tr><th>日期</th><th>餐次</th><th>蛋白合计</th><th>蛋白最高餐</th></tr></thead><tbody>${recent || '<tr><td colspan="4">暂无记录</td></tr>'}</tbody></table></div>`;
+  body.querySelectorAll("[data-meal-nutrition]").forEach((button) => {
+    button.onclick = () => openNutrition(button.dataset.mealNutrition);
+  });
+}
+
+function renderSnapshots() {
+  const body = $("snapshotBody");
+  if (!body) return;
+  const rows = dataSnapshots.slice(0, 10).map((item) => {
+    const date = item.createdAt ? new Date(item.createdAt).toLocaleString("zh-CN") : item.name;
+    const label = item.label ? " · " + item.label : "";
+    return `<div class="snapshot-row">
+      <div><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(date + label)} · ${item.fileCount} 个文件 · ${(item.sizeBytes / 1024).toFixed(1)} KB</small></div>
+      <button type="button" data-snapshot-restore="${escapeHtml(item.name)}">恢复</button>
+    </div>`;
+  }).join("");
+  body.innerHTML = `
+    <div class="insight-section-title">
+      <h2>${icon("database")}本地快照与恢复</h2>
+      <span class="small">${dataSnapshots.length} 个快照</span>
+    </div>
+    <p class="small">快照包含健康主表及运行时数据文件，不包含 profile.json、同步缓存、旧备份和截图。恢复前会自动再做一份 pre-restore 快照。</p>
+    <div class="snapshot-controls">
+      <input id="snapshotLabel" type="text" maxlength="24" placeholder="快照标签（可选）">
+      <button type="button" class="primary" id="snapshotCreate"><i data-icon="save"></i>创建快照</button>
+    </div>
+    <div class="snapshot-list">${rows || '<div class="small">还没有本地快照。</div>'}</div>`;
+  $("snapshotCreate").onclick = createSnapshotFromUi;
+  body.querySelectorAll("[data-snapshot-restore]").forEach((button) => {
+    button.onclick = () => restoreSnapshotFromUi(button.dataset.snapshotRestore);
+  });
+}
+
+async function createSnapshotFromUi() {
+  const button = $("snapshotCreate");
+  if (!button) return;
+  button.disabled = true;
+  try {
+    const response = await fetch("/api/backup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ label: $("snapshotLabel")?.value.trim() || "" }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw Error(data.error || "快照创建失败");
+    dataSnapshots = data.snapshots ?? dataSnapshots;
+    renderSnapshots();
+    showBanner("ok", `已创建本地快照 ${data.snapshot.name}。`);
+  } catch (error) {
+    showBanner("err", "快照创建失败：" + error.message);
+  } finally {
+    if ($("snapshotCreate")) $("snapshotCreate").disabled = false;
+  }
+}
+
+async function restoreSnapshotFromUi(name) {
+  if (!confirm(`确定恢复到快照 ${name} 吗？\n\n恢复前系统会自动创建预恢复快照；恢复后页面会重新载入本地数据。`)) return;
+  lockUI(true);
+  try {
+    const response = await fetch("/api/snapshots/restore", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, confirm: true }),
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw Error(data.error || "快照恢复失败");
+    await loadData(true);
+    displayPage();
+    showBanner("ok", `已从 ${name} 恢复。恢复前快照：${data.safetySnapshot}。`);
+  } catch (error) {
+    showBanner("err", "快照恢复失败：" + error.message);
+  } finally {
+    lockUI(false);
+  }
+}
+
+function renderScoreAudit() {
+  const body = $("scoreAuditBody");
+  if (!body) return;
+  const records = Object.values(scores?.days ?? {}).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+  const rows = records.map((record) => {
+    const stale = record.stale === true ? "待重算" : record.stale === false ? "有效" : "旧版";
+    const staleClass = record.stale === true ? "warn" : record.stale === false ? "good" : "";
+    const details = [
+      `规则 ${record.rubricVersion || "legacy"}`,
+      `模型 ${record.model || "—"}`,
+      record.evidenceHash ? `指纹 ${record.evidenceHash.slice(0, 10)}…` : "无证据指纹",
+      (record.deltaReasons ?? []).length ? "变化：" + record.deltaReasons.join("；") : "",
+    ].filter(Boolean).join(" · ");
+    return `<div class="score-audit-row" data-stale="${record.stale === true}">
+      <strong>${record.date}</strong><b>${record.overall}</b>
+      <small>${escapeHtml(details)}</small>
+      <span class="summary-pill score-audit-flag ${staleClass}">${stale}</span>
+    </div>`;
+  }).join("");
+  body.innerHTML = `
+    <div class="insight-section-title">
+      <h2>${icon("spark")}AI 评分审计</h2>
+      <span class="small">${records.length} 条最近评分</span>
+    </div>
+    <p class="small">评分保存规则版本、模型、数据指纹和变化原因。数据在评分后又被修正时显示「待重算」，系统不会自动把旧分当成最新结论。</p>
+    <div class="score-audit-list">${rows || '<div class="small">还没有保存的 AI 评分。</div>'}</div>`;
+}
+
+function renderInsights() {
+  if (activePage !== "insights" || !state.today) return;
+  if (insights?.error) {
+    $("insightHeadline").innerHTML = `<section class="card"><h2>${icon("info")}洞察暂不可用</h2><p>${escapeHtml(insights.error)}</p></section>`;
+    return;
+  }
+  const audit = insights.audit;
+  const week = insights.weekly;
+  const goal = goalOnDate(state.today);
+  const measures = insights.measurements;
+  $("insightScope").textContent = audit ? `体检窗口 ${audit.start} 至 ${audit.end} · 周报 ${week?.start} 至 ${week?.end}` : "";
+  if (audit) {
+    const weightMetric = week?.metrics?.find((item) => item.key === "weight");
+    $("insightHeadline").innerHTML = `
+      <div class="insight-kpi"><span>当前阶段</span><strong>${escapeHtml(goal.name)}</strong><small>${escapeHtml(goalTypeLabel(goal.type))} · 目标区间 ${escapeHtml(goalRangeLabel(goal))}</small></div>
+      <div class="insight-kpi"><span>核心记录完整度</span><strong>${audit.completeness.percent}%</strong><small>${audit.completeness.completed}/${audit.completeness.expected} 项 · ${audit.completeness.fullyCompleteDays} 天全齐</small></div>
+      <div class="insight-kpi"><span>近 7 日均重</span><strong>${weightMetric?.current != null ? dec(weightMetric.current) + " kg" : "—"}</strong><small>${weightMetric?.n ? weightMetric.n + " 次有效称重 · 排除标记日" : "暂无有效称重"}</small></div>
+      <div class="insight-kpi"><span>围度提醒</span><strong>${measures?.dueCount ?? "—"} 项</strong><small>${escapeHtml(measures?.summary || "暂无提醒")}</small></div>`;
+  }
+  renderAudit();
+  renderWeekly();
+  renderMeasurements();
+  renderGoals();
+  renderTrainingInsights();
+  renderSleepInsights();
+  renderMealInsights();
+  renderSnapshots();
+  renderScoreAudit();
+}
+
 function jumpReview(mode){
   reviewOffset=0;
   reviewSpan=7;
@@ -3400,8 +4531,8 @@ function calibrate(end){
   for(let i=0;i<5;i++){
     const last=shiftDate(end,-7*i);
     const first=shiftDate(last,-34);
-    const a=mean(rows.filter(r=>r.date>=first&&r.date<=shiftDate(first,6)),'weight_kg');
-    const b=mean(rows.filter(r=>r.date>=shiftDate(last,-6)&&r.date<=last),'weight_kg');
+    const a=meanWeight(rows.filter(r=>r.date>=first&&r.date<=shiftDate(first,6)));
+    const b=meanWeight(rows.filter(r=>r.date>=shiftDate(last,-6)&&r.date<=last));
     const intake=mean(energyData.rows.filter(r=>r.date>shiftDate(first,3)&&r.date<=shiftDate(last,-3)
       &&r.synced>r.date&&r.meals>=2),'intake');
     const missing=[];
@@ -3698,10 +4829,15 @@ $('foodForm').onsubmit=async e=>{
     const data=await response.json();
     if(!response.ok)throw Error(data.error);
     nutrition=data.nutrition;
+    if(data.scores) scores=data.scores;
+    if(data.insights) insights=data.insights;
     $('foodDialog').close();
     if(activePage==='energy')renderEnergy();
     if(activePage==='review')renderReview();
     if(activePage==='history')renderHistory();
+    if(activePage==='insights')renderInsights();
+    renderScores();
+    renderOverviewSummary();
     showBanner('ok',nutritionDraft.date+' 营养记录已保存');
   }catch(err){$('foodError').textContent=err.message}
   finally{$('foodSave').disabled=false}
@@ -3923,6 +5059,8 @@ async function syncPeriod(count,offset){
       renderCalendarLabel();
       nutrition=data.nutrition??nutrition;
       energyData=data.energy;
+      if(data.scores) scores=data.scores;
+      if(data.insights) insights=data.insights;
       warnings.push(...(energyData.warnings||[]));
       done+=days;
       if(done<count)await new Promise(resolve=>setTimeout(resolve,Math.max(0,16000-Date.now()+started)));
@@ -3938,6 +5076,8 @@ async function syncPeriod(count,offset){
     if(activePage==='energy')renderEnergy();
     if(activePage==='review')renderReview();
     if(activePage==='overview')renderEnergyBrief();
+    if(activePage==='overview'){renderScores();renderOverviewSummary();renderPlots();}
+    if(activePage==='insights')renderInsights();
   }
 }
 const autoEnergy=$('autoEnergy');
@@ -3993,19 +5133,20 @@ function reviewDiet(days){
   renderSodium(days);
   const fields=[['intake','摄入','kcal'],['protein','蛋白质','g'],['carbs','碳水','g'],['fat','脂肪','g']];
   const valid=days.filter(reviewedMeal);
-  const trainingTarget=profile.nutrition.trainingDayCalories;
-  const restTarget=profile.nutrition.restDayCalories;
-  const proteinTarget=profile.nutrition.proteinTargetG;
+  const latestGoal=goalOnDate(valid.at(-1)?.date||state.today);
+  const proteinTarget=latestGoal.proteinTargetG;
   for(const r of valid){
     r.kind=r.training==='休息'?'休息日':r.strength?.length||/推|拉|腿|网球/.test(r.training)?'训练日':'未分类';
-    if(r.kind==='训练日')[r.lower,r.upper]=trainingTarget;
-    if(r.kind==='休息日')[r.lower,r.upper]=restTarget;
+    const goal=goalOnDate(r.date);
+    if(r.kind==='训练日')[r.lower,r.upper]=goal.trainingDayCalories;
+    if(r.kind==='休息日')[r.lower,r.upper]=goal.restDayCalories;
+    r.proteinTarget=goal.proteinTargetG;
     for(const {key} of nutrients){
       const item=nutrient(r.date,key);
       if(item&&item.source!=='部分小计')r[key]=item.value;
     }
   }
-  const hits=valid.filter(r=>r.protein>=proteinTarget).length;
+  const hits=valid.filter(r=>r.protein>=r.proteinTarget).length;
   $('reviewNote').textContent='已复核 '+valid.length+' / '+days.length+' 天 · 仅计次日或之后同步且至少两餐的记录 · 纤维和钠的均值仅计全天值';
   reviewCards(fields.map(([key,label,unit])=>{
     const {value,n}=mean(valid,key);
@@ -4126,7 +5267,7 @@ $('reviewMove').onchange=event=>{
 new ResizeObserver(renderReview).observe($('reviewPlot'));
 
 function displayPage(){
-  const titles={overview:'健康总览',energy:'热量收支',review:'饮食与运动复盘',entry:'数据录入',history:'历史明细'};
+  const titles={overview:'健康总览',energy:'热量收支',review:'饮食与运动复盘',insights:'洞察与数据体检',entry:'数据录入',history:'历史明细'};
   for(const page of Object.keys(titles))$(page).hidden=page!==activePage;
   document.querySelectorAll('[data-page]').forEach(btn=>{
     if(activePage===btn.dataset.page)btn.setAttribute('aria-current','page');
@@ -4138,6 +5279,7 @@ function displayPage(){
   playPageIntro(activePage);
   if(activePage==='overview'){
     renderScores();
+    renderOverviewSummary();
     renderEnergyBrief();
     renderWatchOverview();
     renderKPIs();
@@ -4147,10 +5289,11 @@ function displayPage(){
     drawBody('editMap');
   }else if(activePage==='energy')renderEnergy();
   else if(activePage==='review')renderReview();
+  else if(activePage==='insights')renderInsights();
   else renderHistory();
 }
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-const PAGE_IDS=['overview','energy','review','entry','history'];
+const PAGE_IDS=['overview','energy','review','insights','entry','history'];
 let introTimer=0,themeTimer=0;
 function playPageIntro(page){
   window.clearTimeout(introTimer);
@@ -4198,24 +5341,222 @@ function editDate(date){
     window.scrollTo({top:0,behavior:'smooth'});
   }
 }
-function renderHistory(){
-  const term=$('filter').value.trim().toLowerCase();
-  const history=new Map(state.rowsByDate);
-  for(const date of Object.keys(nutrition.days))if(!history.has(date))history.set(date,{date});
-  const list=[...history.values()].sort((a,b)=>a.date.localeCompare(b.date)).filter(r=>[r.date,r.notes].join(' ').toLowerCase().includes(term)).reverse();
-  const columns=Object.keys(state.fieldSpecs).filter(c=>c!=='date');
-  $('historyBody').innerHTML=list.map(r=>{
-    const count=columns.filter(c=>String(r[c]??'').trim()!=='').length;
-    const cls=r.date===state.currentDate?'selected':'';
-    const sleepCount=sleepRowsFor(r.date).length;
-    const sleepText=fmtMin(r.sleep_actual_min)+(sleepCount>1?' · '+sleepCount+'段':'');
-    const cells=[r.date,r.weight_kg?r.weight_kg+' kg':'—',r.bodyfat_pct?r.bodyfat_pct+'%':'—',
-      comma(numeric(r.steps)),comma(numeric(r.active_min)),nutrientCell(r.date,'fiber'),nutrientCell(r.date,'sodium'),sleepText,r.sleep_score||'—',r.energy_subjective||'—',
-      r.hunger_subjective||'—',r.waist_navel_cm?r.waist_navel_cm+' cm':'—',count+'/'+columns.length];
-    return `<tr class="${cls}" data-date="${r.date}" tabindex="0">${cells.map(v=>'<td>'+escapeHtml(v)+'</td>').join('')}
-      <td class="note-cell" title="${escapeHtml(r.notes||'')}">${escapeHtml(r.notes||'—')}</td></tr>`;
-  }).join('');
-  $('tblHint').textContent=list.length?'共 '+list.length+' 天 · 点击任意一行查看或编辑':'没有匹配的记录';
+const HISTORY_CORE_COLUMNS = [
+  { key: "date", label: "日期" }, { key: "weight_kg", label: "晨重" },
+  { key: "bodyfat_pct", label: "体脂率" }, { key: "steps", label: "步数" },
+  { key: "active_min", label: "活动 (分)" }, { key: "fiber", label: "纤维 (g)" },
+  { key: "sodium", label: "钠 (mg)" }, { key: "sleep_actual_min", label: "实睡" },
+  { key: "sleep_score", label: "睡眠评分" }, { key: "ai_score", label: "AI 评分" },
+  { key: "energy_subjective", label: "精力" }, { key: "hunger_subjective", label: "饥饿" },
+  { key: "waist_navel_cm", label: "腰围" }, { key: "context", label: "情境" },
+  { key: "completeness", label: "完整度" }, { key: "notes", label: "备注" },
+];
+let historyVisible = [];
+let historyColumns = HISTORY_CORE_COLUMNS;
+
+function historyFieldColumns() {
+  const field = (key, label = state.fieldSpecs[key]?.label || key) => ({ key, label });
+  const spec = state.fieldSpecs;
+  const group = $("historyFields").value;
+  if (group === "body") {
+    return ["date", "weight_kg", "bodyfat_pct", "waist_navel_cm", "shoulder_cm", "chest_cm", "arm_flexed_cm", "thigh_cm", "s400_fat_kg", "s400_lbm_kg", "s400_muscle_kg", "s400_skeletal_muscle_kg", "s400_water_pct"].map((key) => field(key));
+  }
+  if (group === "sleep") {
+    return ["date", ...SLEEP_FIELDS].map((key) => field(key));
+  }
+  if (group === "activity") {
+    return [
+      "date", "steps", "active_min", "active_km", "watch_active_kcal", "watch_total_kcal",
+      "watch_tennis", "energy_subjective", "hunger_subjective",
+    ].map((key) => field(key, key === "watch_tennis" ? "手表网球 (分)" : undefined));
+  }
+  if (group === "diet") {
+    return [
+      field("date"), field("fiber", "纤维 (g)"), field("sodium", "钠 (mg)"),
+      field("intake", "摄入 kcal"), field("protein", "蛋白 g"), field("carbs", "碳水 g"),
+      field("fat", "脂肪 g"), field("training", "训练"), field("gap", "热量差 kcal"),
+      field("energy_status", "收支状态"),
+    ];
+  }
+  if (group === "s400") {
+    return ["date", ...S400_FIELDS].map((key) => field(key));
+  }
+  if (group === "all") {
+    return [
+      field("date"), field("fiber", "纤维 (g)"), field("sodium", "钠 (mg)"),
+      field("ai_score", "AI 评分"), field("context", "情境"), field("completeness", "完整度"),
+      ...Object.keys(spec).filter((key) => key !== "date").map((key) => field(key)),
+    ];
+  }
+  return HISTORY_CORE_COLUMNS;
+}
+
+function historyEntryFor(date, map) {
+  let entry = map.get(date);
+  if (!entry) {
+    entry = { ...(state.rowsByDate.get(date) || {}), date };
+    map.set(date, entry);
+  }
+  return entry;
+}
+
+function buildHistoryEntries() {
+  const map = new Map();
+  for (const row of state.rowsByDate.values()) map.set(row.date, { ...row, date: row.date });
+  for (const date of Object.keys(nutrition.days || {})) historyEntryFor(date, map);
+  for (const row of energyData.rows || []) {
+    const entry = historyEntryFor(row.date, map);
+    entry.__energy = row;
+  }
+  for (const date of Object.keys(dayContext.days || {})) historyEntryFor(date, map);
+  for (const date of Object.keys(scores.days || {})) historyEntryFor(date, map);
+  for (const date of Object.keys(watchWorkouts.days || {})) historyEntryFor(date, map);
+  return [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function historyCoreComplete(entry) {
+  const energy = entry.__energy;
+  const ctx = contextOn(entry.date);
+  if (ctx?.tags?.includes("missed_log")) return true;
+  const dietDone = Boolean(energy && energy.intake != null && energy.meals >= 2 && energy.synced > entry.date);
+  const rawTraining = String(energy?.training || "");
+  const trainingDone = Boolean(energy && (energy.strength?.length || rawTraining.includes("休息") || rawTraining === "无"));
+  return [
+    numeric(entry.weight_kg) !== null,
+    numeric(entry.sleep_actual_min) !== null,
+    numeric(entry.steps) !== null,
+    dietDone,
+    trainingDone,
+  ].every(Boolean);
+}
+
+function historyTagged(entry) {
+  const ctx = contextOn(entry.date);
+  return Boolean(ctx && (ctx.weighing || ctx.tags?.length || ctx.excludeWeight || ctx.note));
+}
+
+function historyPrefill(entry) {
+  const energy = entry.__energy;
+  if (!energy) return false;
+  const status = String(energy.status || "");
+  return energy.intake != null && (!reviewedMeal(energy) || /预填|进行中|待核对|待复核/.test(status));
+}
+
+function watchTennisMinutes(date) {
+  const workouts = watchWorkouts.days?.[date]?.workouts ?? [];
+  const seconds = workouts.filter((item) => item.type === "tennis").reduce((sum, item) => sum + (numeric(item.duration_sec) || 0), 0);
+  return seconds ? Math.round(seconds / 60) : null;
+}
+
+function historyRawValue(entry, key) {
+  const energy = entry.__energy;
+  if (key === "date") return entry.date;
+  if (key === "fiber") return nutrient(entry.date, "fiber")?.value ?? null;
+  if (key === "sodium") return nutrient(entry.date, "sodium")?.value ?? null;
+  if (key === "ai_score") return scores.days?.[entry.date]?.overall ?? null;
+  if (key === "context") return contextPlainText(entry.date);
+  if (key === "completeness") {
+    const fields = Object.keys(state.fieldSpecs).filter((name) => name !== "date");
+    const count = fields.filter((name) => String(entry[name] ?? "").trim() !== "").length;
+    return count + "/" + fields.length;
+  }
+  if (key === "watch_tennis") return watchTennisMinutes(entry.date);
+  if (["intake", "protein", "carbs", "fat", "training", "gap", "energy_status"].includes(key)) {
+    if (key === "training") return energy?.training || "";
+    if (key === "energy_status") return energy?.status || "";
+    return energy?.[key] ?? null;
+  }
+  return entry[key] ?? "";
+}
+
+function historyDisplayValue(entry, key) {
+  const raw = historyRawValue(entry, key);
+  if (raw === null || raw === undefined || String(raw).trim() === "") return "—";
+  if (key === "fiber") return nutrientCell(entry.date, "fiber");
+  if (key === "sodium") return nutrientCell(entry.date, "sodium");
+  if (key === "ai_score") {
+    const record = scores.days?.[entry.date];
+    return raw + (record?.stale === true ? " · 待复核" : "");
+  }
+  if (key === "sleep_actual_min") {
+    const count = sleepRowsFor(entry.date).length;
+    return fmtMin(raw) + (count > 1 ? " · " + count + " 段" : "");
+  }
+  if (key === "steps" || key === "active_min") return comma(raw);
+  if (key === "intake" || key === "gap") return comma(raw);
+  if (key === "protein" || key === "carbs" || key === "fat") return dec(raw);
+  if (key === "weight_kg") return raw + " kg";
+  if (key === "bodyfat_pct") return raw + "%";
+  if (["waist_navel_cm", "shoulder_cm", "chest_cm", "arm_flexed_cm", "thigh_cm"].includes(key)) return raw + " cm";
+  if (key === "watch_tennis") return raw + " 分";
+  return String(raw);
+}
+
+function historyCellHtml(entry, key) {
+  if (key === "context") return `<td>${contextChipHtml(entry.date, "—")}</td>`;
+  if (key === "notes") {
+    return `<td class="note-cell" title="${escapeHtml(entry.notes || "")}">${escapeHtml(entry.notes || "—")}</td>`;
+  }
+  const nutritionCellFlag = key === "fiber" || key === "sodium" ? ' data-nutrition="1" title="点击补录或修改营养"' : "";
+  return `<td${nutritionCellFlag}>${escapeHtml(historyDisplayValue(entry, key))}</td>`;
+}
+
+function renderHistory() {
+  const term = $("filter").value.trim().toLowerCase();
+  const from = $("historyFrom").value;
+  const to = $("historyTo").value;
+  const status = $("historyStatus").value;
+  historyColumns = historyFieldColumns();
+  $("historyHead").innerHTML = "<tr>" + historyColumns.map((column) => `<th>${escapeHtml(column.label)}</th>`).join("") + "</tr>";
+  historyVisible = buildHistoryEntries().filter((entry) => {
+    if (from && entry.date < from) return false;
+    if (to && entry.date > to) return false;
+    const searchable = [
+      entry.date, entry.notes || "", entry.__energy?.training || "", contextPlainText(entry.date),
+    ].join(" ").toLowerCase();
+    if (term && !searchable.includes(term)) return false;
+    if (status === "missing_core" && historyCoreComplete(entry)) return false;
+    if (status === "prefill" && !historyPrefill(entry)) return false;
+    if (status === "tagged" && !historyTagged(entry)) return false;
+    if (status === "stale" && scores.days?.[entry.date]?.stale !== true) return false;
+    if (status === "scored" && !Number.isInteger(scores.days?.[entry.date]?.overall)) return false;
+    return true;
+  }).reverse();
+  $("historyBody").innerHTML = historyVisible.map((entry) => {
+    const cls = entry.date === state.currentDate ? "selected" : "";
+    return `<tr class="${cls}" data-date="${entry.date}" tabindex="0">${historyColumns.map((column) => historyCellHtml(entry, column.key)).join("")}</tr>`;
+  }).join("");
+  $("tblHint").textContent = historyVisible.length
+    ? `共 ${historyVisible.length} 天 · 显示 ${historyColumns.length} 个字段 · 点击日期行编辑，点击纤维或钠补录营养`
+    : "没有匹配的记录";
+}
+
+function csvField(value) {
+  const text = String(value ?? "");
+  return /[",\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+}
+
+function exportHistoryCsv() {
+  if (!historyVisible.length) {
+    showBanner("warn", "当前筛选没有可导出的记录。");
+    return;
+  }
+  const lines = [
+    historyColumns.map((column) => csvField(column.label)).join(","),
+    ...historyVisible.map((entry) => historyColumns.map((column) => csvField(historyRawValue(entry, column.key))).join(",")),
+  ];
+  const blob = new Blob(["\uFEFF" + lines.join("\n") + "\n"], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  const from = $("historyFrom").value || "all";
+  const to = $("historyTo").value || "all";
+  anchor.href = url;
+  anchor.download = `fitness_history_${from}_${to}.csv`;
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+  showBanner("ok", `已导出当前筛选 ${historyVisible.length} 天、${historyColumns.length} 个字段的 CSV。`);
 }
 function updateHeaderStats(backupCount){
   rows=[...state.rowsByDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
@@ -4286,6 +5627,46 @@ $('btnTheme').onclick=()=>{
   localStorage.setItem('health_gui_theme',value);
 };
 document.querySelectorAll('[data-page]').forEach(btn=>btn.onclick=()=>showPage(btn.dataset.page));
+$('goalAdd').onclick=()=>openGoalDialog();
+$('goalClose').onclick=()=>$('goalDialog').close();
+$('goalCancel').onclick=()=>$('goalDialog').close();
+$('goalForm').onsubmit=async event=>{
+  event.preventDefault();
+  $('goalError').textContent='';
+  $('goalSubmit').disabled=true;
+  try{
+    const item=readGoalForm();
+    const phases=[...(goals.phases??[])];
+    if(item.id){
+      const index=phases.findIndex(phase=>phase.id===item.id);
+      if(index>=0)phases[index]=item;
+      else phases.push(item);
+    }else{
+      delete item.id;
+      phases.push(item);
+    }
+    await persistGoals(phases);
+    $('goalDialog').close();
+    showBanner('ok','目标阶段已保存，洞察与复盘目标已更新。');
+  }catch(error){
+    $('goalError').textContent=error.message;
+  }finally{
+    $('goalSubmit').disabled=false;
+  }
+};
+$('insightRefresh').onclick=async()=>{
+  if(busy)return;
+  lockUI(true);
+  try{
+    await loadData(true);
+    displayPage();
+    showBanner('ok','已重新读取本地数据并计算洞察。');
+  }catch(error){
+    showBanner('err','刷新洞察失败：'+error.message);
+  }finally{
+    lockUI(false);
+  }
+};
 $('newEntry').onclick=()=>editDate(state.today);
 $('goMeasure').onclick=()=>focusMeasure(selectedSite);
 let massMode=localStorage.getItem('massMode')==='combined'?'combined':'split';
@@ -4308,9 +5689,15 @@ $('ranges').onclick=e=>{
   renderPlots();
 };
 $('filter').oninput=renderHistory;
+for(const id of ['historyFrom','historyTo','historyStatus','historyFields']){
+  $(id).onchange=renderHistory;
+}
+$('historyFrom').oninput=renderHistory;
+$('historyTo').oninput=renderHistory;
+$('historyExport').onclick=exportHistoryCsv;
 for(const box of [$('historyBody'),$('reports')]){
   box.onclick=e=>{
-    if(box.id==='historyBody'&&[5,6].includes(e.target.closest('td')?.cellIndex))return openNutrition(e.target.closest('tr').dataset.date);
+    if(box.id==='historyBody'&&e.target.closest('td[data-nutrition]'))return openNutrition(e.target.closest('tr').dataset.date);
     const tr=e.target.closest('tr[data-date]');
     if(tr)editDate(tr.dataset.date);
   };
@@ -4367,7 +5754,7 @@ const sizes=new ResizeObserver(entries=>{
 for(const id of ['bodyMap','editMap','weightPlot','beforeModel','afterModel'])sizes.observe($(id));
 let checkingLocal=false;
 function canRefreshOverview(){
-  return !document.hidden&&state.today&&activePage==='overview'&&!busy&&!syncing&&!hasPending()&&!document.querySelector('dialog[open]');
+  return !document.hidden&&state.today&&['overview','insights'].includes(activePage)&&!busy&&!syncing&&!hasPending()&&!document.querySelector('dialog[open]');
 }
 async function checkLocalUpdates(){
   if(checkingLocal||!canRefreshOverview())return;
@@ -4384,6 +5771,10 @@ async function checkLocalUpdates(){
       &&JSON.stringify(data.sleepSessions)===JSON.stringify(sleepSessions)
       &&JSON.stringify(data.scores)===JSON.stringify(scores)
       &&JSON.stringify(data.watchWorkouts)===JSON.stringify(watchWorkouts)
+      &&JSON.stringify(data.goals)===JSON.stringify(goals)
+      &&JSON.stringify(data.dayContext)===JSON.stringify(dayContext)
+      &&JSON.stringify(data.insights)===JSON.stringify(insights)
+      &&JSON.stringify(data.snapshots)===JSON.stringify(dataSnapshots)
     &&JSON.stringify(data.profile)===JSON.stringify(profile)
       &&JSON.stringify(data.energy)===JSON.stringify(energyData))return;
     applyLocalData(data,true);

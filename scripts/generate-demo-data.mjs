@@ -11,6 +11,8 @@ import { syncEnergy } from '../sync_energy.mjs';
 import { saveSleepDay, readSleepSessions } from '../sleep_sessions.mjs';
 import { saveScore } from '../scores.mjs';
 import { saveWatchWorkout } from '../watch_workouts.mjs';
+import { saveGoals } from '../goals.mjs';
+import { saveDayContext } from '../day_context.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -267,6 +269,44 @@ async function demoRequest(type, params) {
 }
 await syncEnergy({ csv, days: dayCount, offset: 1, today: addDays(days.at(-1), 1), request: demoRequest, profile });
 
+saveGoals(
+  csv,
+  {
+    phases: [
+      {
+        id: 'demo-cut',
+        name: '合成减脂阶段',
+        type: 'cut',
+        start: days[0],
+        end: days.at(-1),
+        targetWeightRangeKg: [68, 72],
+        targetBodyfatPct: 18,
+        targetWaistCm: 80,
+        proteinTargetG: 130,
+        trainingDayCalories: [2200, 2400],
+        restDayCalories: [1900, 2100],
+        trainingDaysPerWeek: 4,
+        tennisDaysPerWeek: 1,
+        deloadStartDates: [days[9]],
+        notes: '合成演示数据，非真实目标。',
+      },
+    ],
+  },
+  { now: new Date(`${days[0]}T08:00:00+08:00`) }
+);
+saveDayContext(
+  csv,
+  {
+    date: days[3],
+    version: 0,
+    weighing: 'clothed',
+    tags: ['travel'],
+    excludeWeight: true,
+    note: '合成演示情境：称重条件不同。',
+  },
+  { now: new Date(`${days[3]}T08:00:00+08:00`) }
+);
+
 const hourly = ['date,hour,steps,active_min,active_kcal,source,quality,peak'];
 for (const [index, day] of days.entries()) {
   const peakHour = 10 + (index % 2) * 8;
@@ -291,6 +331,9 @@ for (const [index, item] of scores.entries()) {
     date: item.day,
     generatedAt: new Date(`${addDays(item.day, 1)}T08:50:00+08:00`).toISOString(),
     source: 'demo-ai',
+    model: 'demo-ai',
+    rubricVersion: 'v1.15.0',
+    deltaReasons: ['合成演示：依据更完整的记录重新评分'],
     confidence: 'high',
     dimensions: {
       diet: { score: item.diet, summary: '摄入与宏量营养记录完整，蛋白质达到示例目标。', evidence: ['合成饮食记录', '蛋白质目标已覆盖'] },

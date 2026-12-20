@@ -14,7 +14,10 @@
 - **饮食与营养复盘**：蛋白质、碳水、脂肪、膳食纤维与钠的趋势；纤维和钠只统计完整日值。
 - **力量训练复盘**：从训练记录中提取正式组，支持动作筛选、重量/次数/RPE 趋势和推拉腿结构。
 - **多段睡眠**：同一天可保存主睡、午睡和其他补觉，主表保存汇总，明细保存在独立 JSON。
-- **AI 每日评分层**：饮食、训练、恢复、活动四个分项与综合分独立保存；缺失分项不按 0 分处理。
+- **AI 每日评分层**：饮食、训练、恢复、活动四个分项与综合分独立保存；缺失分项不按 0 分处理；评分带规则版本、模型、变化原因与数据指纹，数据变更后提示待重算。
+- **洞察与数据体检**：30 天核心记录完整度日历、数据新鲜度、待补录行动、7 天周报对比、训练进步与推拉腿平衡、睡眠规律与恢复关联、餐次营养、围度复测提醒。
+- **目标阶段与情境标签**：按日期生效且禁止重叠的目标阶段；每日称重条件、旅行/减载/生病等情境与异常称重排除均重。
+- **本地快照与导出**：本地快照、SHA-256 清单、恢复前安全快照；历史明细支持日期/状态/字段筛选并导出当前筛选 CSV。
 - **手表训练记录**：按场保存网球等训练截图中的时长、热量、心率区间和备注。
 - **档案配置**：身高、参考体重、评估区间、蛋白质目标、热量目标、步数基线和能量模型参数全部来自 `profile.json` 或 `profile.example.json`。
 - **本地演示**：附带完全虚构的 `demo-data/`，可离线启动查看完整界面。
@@ -66,7 +69,11 @@ sync_energy.mjs             训记只读同步与热量收支模型
 nutrition.mjs               食材纤维/钠估算与人工覆盖
 activity_hourly.mjs         分时活动分布读取
 sleep_sessions.mjs          同日多段睡眠与主表汇总
-scores.mjs                  每日 AI 评分校验、加权与保存
+scores.mjs                  每日 AI 评分校验、加权、审计指纹与保存
+goals.mjs                   目标阶段、日期不重叠、减载周与乐观锁
+day_context.mjs             每日称重条件、情境标签与均重排除
+insights.mjs                数据体检、周报、训练进步、睡眠与餐次分析
+snapshots.mjs               本地快照、SHA-256 清单与恢复
 watch_workouts.mjs          手表训练场次记录
 reconcile_xunji_body.mjs    训记身体数据只读核对
 profile.mjs                 档案配置加载与校验
@@ -132,11 +139,19 @@ node watch_workouts.mjs --file workout.json
 node scores.mjs --file score.json
 ```
 
-综合分由 `scores.mjs` 按固定权重计算，缺失分项会被忽略并重新归一化。评分是分析层，不修改健康主表 47 列。
+综合分由 `scores.mjs` 按固定权重计算，缺失分项会被忽略并重新归一化。评分 JSON 可包含 `rubricVersion`、`model` 与 `deltaReasons`；保存时自动写入覆盖当天主表、收支、营养、睡眠、手表与情境标签的 `evidenceHash`，数据后再被修改时界面显示「待重算」。评分是分析层，不修改健康主表 47 列。
+
+## 洞察、目标阶段与数据体检
+
+「洞察」页提供 30 天数据体检、7 天周报、目标阶段管理、训练进步、睡眠规律、餐次营养、围度提醒、本地快照与评分审计。目标阶段保存到独立 `goals.json`，按日期生效且禁止重叠；未命中时回退 `profile` 默认值。每日情境保存到 `day_context.json`，可把条件不同的称重排除出 7 日均重。
+
+历史明细支持起止日期、记录状态与字段分组筛选，并可导出当前筛选的健康主表列。快照保存在 `snapshots/`，只包含健康主表与运行时数据文件，不包含 `profile.json`、源码、缓存和截图。
+
+API 在同源下新增：`POST /api/goals`、`POST /api/day-context`、`POST /api/backup`、`GET /api/snapshots`、`POST /api/snapshots/restore` 与 `GET /api/export.csv`。`GET /api/data` 增加 `goals`、`dayContext`、`insights` 与 `snapshots`。所有接口只接受本机同源请求。
 
 ## 数据与隐私
 
-- 所有真实数据文件默认被 `.gitignore` 排除：`health_metrics.csv`、`energy_balance.csv`、`nutrition.json`、`daily_scores.json`、`sleep_sessions.json`、`watch_workouts.json`、`activity_hourly.csv`、`profile.json` 等。
+- 所有真实数据文件默认被 `.gitignore` 排除：`health_metrics.csv`、`energy_balance.csv`、`nutrition.json`、`daily_scores.json`、`sleep_sessions.json`、`watch_workouts.json`、`activity_hourly.csv`、`profile.json`、`goals.json`、`day_context.json`、`snapshots/` 等。
 - 主健康表固定 47 列，日期为主键；缺失值保持为空，不自动填 0 或插值。
 - 写入采用临时文件、回读校验、滚动备份和 `.lock` 文件锁。
 - 浏览器只访问同源本地服务；服务只监听 `127.0.0.1`。
@@ -146,7 +161,7 @@ node scores.mjs --file score.json
 ## 测试与发布前检查
 
 ```bash
-node --test energy.test.mjs nutrition.test.mjs sleep_sessions.test.mjs reconcile_xunji_body.test.mjs scores.test.mjs watch_workouts.test.mjs profile.test.mjs
+node --test energy.test.mjs nutrition.test.mjs sleep_sessions.test.mjs reconcile_xunji_body.test.mjs scores.test.mjs watch_workouts.test.mjs profile.test.mjs goals.test.mjs day_context.test.mjs insights.test.mjs snapshots.test.mjs
 node --check profile.mjs
 node --check sync_energy.mjs
 node --check reconcile_xunji_body.mjs

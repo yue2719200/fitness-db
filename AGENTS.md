@@ -10,7 +10,7 @@
 
 ## 硬性边界
 
-- **不提交真实数据**：`health_metrics.csv`、`energy_balance.csv`、`nutrition.json`、`daily_scores.json`、`sleep_sessions.json`、`watch_workouts.json`、`activity_hourly.csv`、`profile.json`、备份、截图和导出不得进入公共仓库。
+- **不提交真实数据**：`health_metrics.csv`、`energy_balance.csv`、`nutrition.json`、`daily_scores.json`、`sleep_sessions.json`、`watch_workouts.json`、`activity_hourly.csv`、`profile.json`、`goals.json`、`day_context.json`、备份、快照、截图和导出不得进入公共仓库。
 - **不提交密钥**：API Key、Bearer 令牌、Cookie、`.env`、本地密钥文档路径都不得提交。凭据只通过环境变量或本地被忽略的 `profile.json` 提供。
 - **不把私人历史推到公共仓库**：公共仓库必须保持独立、干净的 Git 历史。
 - **主表固定 47 列**：不新增主表字段；派生信息写入独立 JSON/CSV。
@@ -23,7 +23,7 @@
 ## 测试
 
 ```bash
-node --test energy.test.mjs nutrition.test.mjs sleep_sessions.test.mjs reconcile_xunji_body.test.mjs scores.test.mjs watch_workouts.test.mjs profile.test.mjs
+node --test energy.test.mjs nutrition.test.mjs sleep_sessions.test.mjs reconcile_xunji_body.test.mjs scores.test.mjs watch_workouts.test.mjs profile.test.mjs goals.test.mjs day_context.test.mjs insights.test.mjs snapshots.test.mjs
 node --check profile.mjs
 node --check sync_energy.mjs
 node --check reconcile_xunji_body.mjs

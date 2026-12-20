@@ -13,6 +13,10 @@ import { readHourly } from './activity_hourly.mjs';
 import { readSleepSessions, saveSleepDay } from "./sleep_sessions.mjs";
 import { readScores } from "./scores.mjs";
 import { readWatchWorkouts } from "./watch_workouts.mjs";
+import { readGoals, saveGoals } from "./goals.mjs";
+import { readDayContext, saveDayContext } from "./day_context.mjs";
+import { buildInsights } from "./insights.mjs";
+import { createSnapshot, listSnapshots, restoreSnapshot } from "./snapshots.mjs";
 import { loadProfile, resolveProfilePath, toClientProfile } from "./profile.mjs";
 import { APP_VERSION, readEnergy, refreshEnergy, syncEnergy } from "./sync_energy.mjs";
 import fs from "node:fs";
@@ -104,6 +108,64 @@ function openBrowser(url) {
   }
 }
 
+function csvEscape(value) {
+  const text = String(value ?? "");
+  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function buildDataResponse({ csvPath, profile, pinnedToday, today }) {
+  const db = readDatabase(csvPath);
+  const backups = listBackups(csvPath);
+  const nutrition = readNutrition(csvPath);
+  const hourly = readHourly(csvPath);
+  const sleepSessions = readSleepSessions(csvPath);
+  const scores = readScores(csvPath);
+  const watchWorkouts = readWatchWorkouts(csvPath);
+  const goals = readGoals(csvPath);
+  const dayContext = readDayContext(csvPath);
+  const energy = readEnergy(csvPath, db.rows, pinnedToday || undefined, profile);
+  let insights;
+  try {
+    insights = buildInsights({
+      rows: db.rows,
+      energy,
+      nutrition,
+      scores,
+      sleepSessions,
+      watchWorkouts,
+      dayContext,
+      goals,
+      profile,
+      today,
+    });
+  } catch (error) {
+    insights = { error: error?.message || "洞察计算失败" };
+  }
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    today,
+    appVersion: APP_VERSION,
+    profile: toClientProfile(profile),
+    nutrition,
+    hourly,
+    sleepSessions,
+    scores,
+    watchWorkouts,
+    goals,
+    dayContext,
+    insights,
+    energy,
+    csvName: path.basename(csvPath),
+    columns: db.columns,
+    extraColumns: db.extraColumns,
+    fieldSpecs: FIELD_SPECS,
+    rows: db.rows,
+    backupCount: backups.length,
+    latestBackup: backups[0] || null,
+    snapshots: listSnapshots(csvPath),
+  };
+}
+
 export function createGuiServer({ port = 4318, csvPath = CSV_PATH, profilePath = "", todayOverride = "" } = {}) {
   const profile = loadProfile({ profilePath });
   const pinnedToday = todayOverride && isValidDateStr(todayOverride) ? todayOverride : "";
@@ -125,32 +187,137 @@ export function createGuiServer({ port = 4318, csvPath = CSV_PATH, profilePath =
       }
 
       if (req.method === "GET" && pathname === "/api/data") {
-        const db = readDatabase(csvPath);
-        const backups = listBackups(csvPath);
-        sendJson(res, 200, {
-          schemaVersion: SCHEMA_VERSION,
-          today: currentToday(),
-          appVersion: APP_VERSION,
-          profile: toClientProfile(profile),
-          nutrition: readNutrition(csvPath),
-          hourly: readHourly(csvPath),
-          sleepSessions: readSleepSessions(csvPath),
-          scores: readScores(csvPath),
-          watchWorkouts: readWatchWorkouts(csvPath),
-          energy: readEnergy(csvPath, db.rows, pinnedToday || undefined, profile),
-          csvName: path.basename(csvPath),
-          columns: db.columns,
-          extraColumns: db.extraColumns,
-          fieldSpecs: FIELD_SPECS,
-          rows: db.rows,
-          backupCount: backups.length,
-          latestBackup: backups[0] || null,
-        });
+        sendJson(
+          res,
+          200,
+          buildDataResponse({ csvPath, profile, pinnedToday, today: currentToday() })
+        );
         return;
       }
 
       if (req.method === "GET" && pathname === "/api/backups") {
         sendJson(res, 200, { backups: listBackups(csvPath) });
+        return;
+      }
+
+      if (req.method === "GET" && pathname === "/api/snapshots") {
+        sendJson(res, 200, { snapshots: listSnapshots(csvPath) });
+        return;
+      }
+
+      if (req.method === "GET" && pathname === "/api/export.csv") {
+        const db = readDatabase(csvPath);
+        const from = reqUrl.searchParams.get("from") || "";
+        const to = reqUrl.searchParams.get("to") || "";
+        if ((from && !isValidDateStr(from)) || (to && !isValidDateStr(to))) {
+          sendJson(res, 400, { error: "导出日期格式应为 YYYY-MM-DD" });
+          return;
+        }
+        if (from && to && from > to) {
+          sendJson(res, 400, { error: "导出开始日期不能晚于结束日期" });
+          return;
+        }
+        const requested = (reqUrl.searchParams.get("fields") || "")
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean);
+        const fields = requested.length
+          ? requested.filter((field) => db.columns.includes(field))
+          : db.columns;
+        if (!fields.length) {
+          sendJson(res, 400, { error: "没有可导出的字段" });
+          return;
+        }
+        const rows = db.rows.filter(
+          (row) => (!from || row.date >= from) && (!to || row.date <= to)
+        );
+        const lines = [
+          fields.map(csvEscape).join(","),
+          ...rows.map((row) => fields.map((field) => csvEscape(row[field] ?? "")).join(",")),
+        ];
+        const fileName = `fitness_health_${from || "all"}_${to || "all"}.csv`;
+        res.writeHead(200, {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": `attachment; filename="${fileName}"`,
+          "Cache-Control": "no-store",
+          "X-Content-Type-Options": "nosniff",
+        });
+        res.end("\uFEFF" + lines.join("\n") + "\n");
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/goals") {
+        if (!req.headers.origin || !isAllowedOrigin(req, port) || !req.headers["content-type"]?.startsWith("application/json")) {
+          sendJson(res, 403, { error: "仅接受本机页面的目标阶段保存请求" });
+          return;
+        }
+        try {
+          const input = await readJsonBody(req);
+          const goals = saveGoals(csvPath, input);
+          const data = buildDataResponse({ csvPath, profile, pinnedToday, today: currentToday() });
+          sendJson(res, 200, { ok: true, goals, insights: data.insights });
+        } catch (error) {
+          const status = ["ECONFLICT", "EBUSY"].includes(error?.code) ? 409 : 400;
+          sendJson(res, status, { ok: false, error: error?.message || "目标阶段保存失败" });
+        }
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/day-context") {
+        if (!req.headers.origin || !isAllowedOrigin(req, port) || !req.headers["content-type"]?.startsWith("application/json")) {
+          sendJson(res, 403, { error: "仅接受本机页面的情境标签保存请求" });
+          return;
+        }
+        try {
+          const input = await readJsonBody(req);
+          const result = saveDayContext(csvPath, input);
+          const data = buildDataResponse({ csvPath, profile, pinnedToday, today: currentToday() });
+          sendJson(res, 200, {
+            ok: true,
+            result,
+            dayContext: result.dayContext,
+            insights: data.insights,
+          });
+        } catch (error) {
+          const status = ["ECONFLICT", "EBUSY"].includes(error?.code) ? 409 : 400;
+          sendJson(res, status, { ok: false, error: error?.message || "情境标签保存失败" });
+        }
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/backup") {
+        if (!req.headers.origin || !isAllowedOrigin(req, port) || !req.headers["content-type"]?.startsWith("application/json")) {
+          sendJson(res, 403, { error: "仅接受本机页面的快照创建请求" });
+          return;
+        }
+        try {
+          const input = await readJsonBody(req);
+          const snapshot = createSnapshot(csvPath, { label: input.label || "" });
+          sendJson(res, 200, { ok: true, snapshot, snapshots: listSnapshots(csvPath) });
+        } catch (error) {
+          const status = error?.code === "EBUSY" ? 409 : 400;
+          sendJson(res, status, { ok: false, error: error?.message || "快照创建失败" });
+        }
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/snapshots/restore") {
+        if (!req.headers.origin || !isAllowedOrigin(req, port) || !req.headers["content-type"]?.startsWith("application/json")) {
+          sendJson(res, 403, { error: "仅接受本机页面的快照恢复请求" });
+          return;
+        }
+        try {
+          const input = await readJsonBody(req);
+          if (input.confirm !== true) {
+            sendJson(res, 400, { ok: false, error: "恢复前需要明确确认" });
+            return;
+          }
+          const result = restoreSnapshot(csvPath, input.name);
+          sendJson(res, 200, { ...result, snapshots: listSnapshots(csvPath) });
+        } catch (error) {
+          const status = error?.code === "EBUSY" ? 409 : 400;
+          sendJson(res, status, { ok: false, error: error?.message || "快照恢复失败" });
+        }
         return;
       }
 
@@ -161,7 +328,9 @@ export function createGuiServer({ port = 4318, csvPath = CSV_PATH, profilePath =
         }
         try{
           const input=await readJsonBody(req);
-          sendJson(res,200,{nutrition:saveNutrition(csvPath,input)});
+          const nutrition=saveNutrition(csvPath,input);
+          const data=buildDataResponse({csvPath,profile,pinnedToday,today:currentToday()});
+          sendJson(res,200,{nutrition,scores:data.scores,insights:data.insights});
         }catch(err){
           sendJson(res,400,{error:err.code?'营养文件暂时不可写，请重试':err.message});
         }
@@ -177,16 +346,17 @@ export function createGuiServer({ port = 4318, csvPath = CSV_PATH, profilePath =
           const input = await readJsonBody(req);
           const result = saveSleepDay(csvPath, input);
           if (result.changed) refreshEnergy(csvPath, new Map(), null, profile);
-          const db = readDatabase(csvPath);
-          const backups = listBackups(csvPath);
+          const data = buildDataResponse({csvPath,profile,pinnedToday,today:currentToday()});
           sendJson(res, 200, {
             ok: true,
             result,
-            sleepSessions: readSleepSessions(csvPath),
-            rows: db.rows,
-            energy: readEnergy(csvPath, db.rows, undefined, profile),
-            backupCount: backups.length,
-            latestBackup: backups[0] || null,
+            sleepSessions: data.sleepSessions,
+            rows: data.rows,
+            energy: data.energy,
+            scores: data.scores,
+            insights: data.insights,
+            backupCount: data.backupCount,
+            latestBackup: data.latestBackup,
           });
         } catch (err) {
           const status = ["ECONFLICT", "EBUSY"].includes(err.code) ? 409 : 400;
@@ -203,7 +373,14 @@ export function createGuiServer({ port = 4318, csvPath = CSV_PATH, profilePath =
         try {
           const {days, offset} = await readJsonBody(req);
           const energy = await syncEnergy({csv:csvPath, days, offset, profile, today:pinnedToday || undefined});
-          sendJson(res, 200, {energy, nutrition:readNutrition(csvPath), today:currentToday()});
+          const data = buildDataResponse({csvPath,profile,pinnedToday,today:currentToday()});
+          sendJson(res, 200, {
+            energy: data.energy,
+            nutrition: data.nutrition,
+            today: data.today,
+            scores: data.scores,
+            insights: data.insights,
+          });
         } catch (err) {
           sendJson(res, 400, {error:err.message});
         }
@@ -234,16 +411,17 @@ export function createGuiServer({ port = 4318, csvPath = CSV_PATH, profilePath =
             try{refreshEnergy(csvPath, new Map(), null, profile)}
             catch{(result.warnings??=[]).push('健康数据已保存，收支文件暂未刷新，页面将按主表重算。')}
           }
-          const db = readDatabase(csvPath);
-          const backups = listBackups(csvPath);
+          const data = buildDataResponse({csvPath,profile,pinnedToday,today:currentToday()});
           sendJson(res, 200, {
             ok: true,
             result,
-            energy: readEnergy(csvPath, db.rows, pinnedToday || undefined, profile),
-            sleepSessions: readSleepSessions(csvPath),
-            rows: db.rows,
-            backupCount: backups.length,
-            latestBackup: backups[0] || null,
+            energy: data.energy,
+            sleepSessions: data.sleepSessions,
+            rows: data.rows,
+            scores: data.scores,
+            insights: data.insights,
+            backupCount: data.backupCount,
+            latestBackup: data.latestBackup,
           });
         } catch (err) {
           const msg = err?.message || "写入失败";
@@ -309,7 +487,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
   server.listen(port, "127.0.0.1", () => {
     const url = `http://127.0.0.1:${port}`;
     console.log("==================================================");
-    console.log(`本地健康数据录入界面已启动: ${url}`);
+    console.log(`个人健康数据录入界面已启动: ${url}`);
     console.log(`数据文件: ${csvPath} (Schema v${SCHEMA_VERSION})`);
     console.log(`档案配置: ${path.basename(resolveProfilePath(profilePath) || "内置默认")}`);
     console.log("提示: 仅限本机访问；关闭此窗口即停止服务。");

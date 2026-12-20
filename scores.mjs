@@ -4,10 +4,12 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { CSV_PATH, isValidDateStr } from "./upsert_health.mjs";
+import { CSV_PATH, isValidDateStr, readDatabase } from "./upsert_health.mjs";
 
 export const SCORE_VERSION = 1;
+export const CURRENT_RUBRIC_VERSION = "v1.15.0";
 
 export const SCORE_DIMENSIONS = [
   { key: "diet", label: "饮食", weight: 0.35 },
@@ -25,6 +27,62 @@ function fileFor(csv) {
       ? "daily_scores.json"
       : path.basename(csv) + ".scores.json";
   return path.join(path.dirname(csv), name);
+}
+
+function relatedFile(csv, standardName, suffix) {
+  const name =
+    path.basename(csv) === "health_metrics.csv" ? standardName : path.basename(csv) + suffix;
+  return path.join(path.dirname(csv), name);
+}
+
+function readJsonDay(file, date) {
+  try {
+    const data = JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
+    return data?.days?.[date] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function readEnergyLine(csv, date) {
+  const file = relatedFile(csv, "energy_balance.csv", ".energy.csv");
+  try {
+    const lines = fs.readFileSync(file, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/);
+    return lines.find((line) => line.startsWith(date + ",")) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** 生成评分时对应日期的数据指纹，用于发现评分后数据又被修正的情况。 */
+export function scoreEvidenceHash(csv, date) {
+  let health = null;
+  try {
+    health = readDatabase(csv).rows.find((row) => row.date === date) ?? null;
+  } catch {
+    health = null;
+  }
+  const payload = {
+    health,
+    energy: readEnergyLine(csv, date),
+    nutrition: readJsonDay(
+      relatedFile(csv, "nutrition.json", ".nutrition.json"),
+      date
+    ),
+    sleep: readJsonDay(
+      relatedFile(csv, "sleep_sessions.json", ".sleep_sessions.json"),
+      date
+    ),
+    watch: readJsonDay(
+      relatedFile(csv, "watch_workouts.json", ".watch_workouts.json"),
+      date
+    ),
+    context: readJsonDay(
+      relatedFile(csv, "day_context.json", ".day_context.json"),
+      date
+    ),
+  };
+  return createHash("sha256").update(JSON.stringify(payload)).digest("hex").slice(0, 32);
 }
 
 function cleanText(value, label, maxLength, required = false) {
@@ -109,6 +167,20 @@ export function normalizeScore(input, now = new Date()) {
   if (!CONFIDENCE.has(confidence)) throw Error("confidence 只能是 high、medium 或 low");
   const source = String(input.source ?? "codex-ai");
   if (!SOURCE_PATTERN.test(source)) throw Error("source 格式无效");
+  const rubricVersion = cleanText(
+    input.rubricVersion ?? CURRENT_RUBRIC_VERSION,
+    "评分规则版本",
+    40,
+    true
+  );
+  const model = cleanText(input.model ?? source, "模型标识", 60, true);
+  let evidenceHash = null;
+  if (input.evidenceHash !== undefined && input.evidenceHash !== null && input.evidenceHash !== "") {
+    if (typeof input.evidenceHash !== "string" || !/^[a-f0-9]{12,64}$/i.test(input.evidenceHash)) {
+      throw Error("evidenceHash 格式无效");
+    }
+    evidenceHash = input.evidenceHash.toLowerCase();
+  }
   let generatedAt;
   if (input.generatedAt === undefined || input.generatedAt === null || input.generatedAt === "") {
     generatedAt = now.toISOString();
@@ -122,6 +194,8 @@ export function normalizeScore(input, now = new Date()) {
     date: input.date,
     generatedAt,
     source,
+    model,
+    rubricVersion,
     confidence,
     dimensions,
     overall,
@@ -129,6 +203,8 @@ export function normalizeScore(input, now = new Date()) {
     highlights: cleanList(input.highlights, "亮点", 6, 120),
     watchouts: cleanList(input.watchouts, "注意项", 6, 120),
     dataGaps: cleanList(input.dataGaps, "数据缺口", 6, 140),
+    deltaReasons: cleanList(input.deltaReasons, "评分变化原因", 4, 140),
+    evidenceHash,
     includedDimensions: included,
   };
 }
@@ -156,7 +232,10 @@ function loadStrict(csv) {
     if (!isValidDateStr(date) || !entry || entry.date !== date) {
       throw Error("评分文件日期或索引异常");
     }
-    const record = normalizeScore(entry, new Date(entry.generatedAt || Date.now()));
+    const record = normalizeScore(
+      { ...entry, rubricVersion: entry.rubricVersion ?? "legacy" },
+      new Date(entry.generatedAt || Date.now())
+    );
     if (entry.overall !== record.overall) throw Error(`${date} 综合分与分项不一致`);
     days[date] = record;
   }
@@ -171,7 +250,14 @@ function loadStrict(csv) {
 
 export function readScores(csv = CSV_PATH) {
   try {
-    return loadStrict(csv);
+    const data = loadStrict(csv);
+    for (const [date, record] of Object.entries(data.days)) {
+      record.stale =
+        record.evidenceHash === null
+          ? null
+          : record.evidenceHash !== scoreEvidenceHash(csv, date);
+    }
+    return data;
   } catch {
     return {
       version: SCORE_VERSION,
@@ -187,6 +273,7 @@ export function saveScore(csv, input, { now = new Date() } = {}) {
   const lock = file + ".lock";
   const tmp = file + "." + process.pid + ".tmp";
   const record = normalizeScore(input, now);
+  record.evidenceHash = scoreEvidenceHash(csv, record.date);
   const fd = fs.openSync(lock, "wx");
   try {
     const data = loadStrict(csv);

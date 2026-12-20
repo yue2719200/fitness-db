@@ -17,6 +17,8 @@ const DATA_FILES = new Set([
   'watch_workouts.json',
   'activity_hourly.csv',
   'energy_time_overrides.json',
+  'goals.json',
+  'day_context.json',
 ]);
 const ALLOWED_ROOT_JSON = new Set(['profile.example.json']);
 const FORBIDDEN_PATTERNS = [
@@ -87,7 +89,7 @@ for (const file of files) {
   if (!inDemo && ext === '.json' && !ALLOWED_ROOT_JSON.has(base)) {
     violations.push(`${file}: JSON 数据只能保留 profile.example.json 或 demo-data/ 合成示例`);
   }
-  if (!inDemo && /^(backups|outputs)\//i.test(file)) {
+  if (!inDemo && /^(backups|outputs|snapshots)\//i.test(file)) {
     violations.push(`${file}: 备份或输出目录不能进入公共仓库`);
   }
   if (!isTextFile(file)) continue;

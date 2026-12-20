@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import {importNutrition,fillNutrition,readNutrition,saveNutrition} from './nutrition.mjs';
+import {importNutrition,fillNutrition,readNutrition,saveNutrition,mealBreakdown} from './nutrition.mjs';
 
 test('钠按克换算，配方不符留缺，未匹配时不计为零',t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sodium-test-'));
@@ -37,4 +37,26 @@ test('营养小计、零值、人工优先、并发冲突和复盘失效',t=>{
   records[0].amount=150;
   assert.equal(sync().manual.sodium,undefined);
   assert.equal(readNutrition(csv).days[date].manual.fiber.value,0);
+});
+
+test('餐次明细分别估算纤维与钠，覆盖不足时标记 partial',()=>{
+  const breakdown=mealBreakdown({
+    confirmedMeals:{
+      morning:{
+        items:[
+          {name:'洋葱',amount:100,unit:'g'},
+          {name:'熟蛋清',amount:115,unit:'g'},
+          {name:'示例包装食品',amount:1,unit:'份'}
+        ],
+        totals:{cal:600,protein:30}
+      }
+    }
+  });
+  assert.equal(breakdown.morning.fiber,1.7);
+  assert.equal(breakdown.morning.fiberMatched,2);
+  assert.equal(breakdown.morning.fiberPartial,true);
+  assert.equal(breakdown.morning.sodium,200);
+  assert.equal(breakdown.morning.sodiumMatched,2);
+  assert.equal(breakdown.morning.sodiumPartial,true);
+  assert.equal(mealBreakdown({confirmedMeals:{}}),null);
 });

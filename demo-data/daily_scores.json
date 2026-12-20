@@ -6,6 +6,8 @@
       "date": "2025-06-11",
       "generatedAt": "2025-06-12T00:50:00.000Z",
       "source": "demo-ai",
+      "model": "demo-ai",
+      "rubricVersion": "v1.15.0",
       "confidence": "high",
       "dimensions": {
         "diet": {
@@ -50,6 +52,10 @@
         "示例评分不代表真实健康结论"
       ],
       "dataGaps": [],
+      "deltaReasons": [
+        "合成演示：依据更完整的记录重新评分"
+      ],
+      "evidenceHash": "2b09b298b55bfe709a675b8c4eda648b",
       "includedDimensions": [
         "diet",
         "training",
@@ -61,6 +67,8 @@
       "date": "2025-06-12",
       "generatedAt": "2025-06-13T00:50:00.000Z",
       "source": "demo-ai",
+      "model": "demo-ai",
+      "rubricVersion": "v1.15.0",
       "confidence": "high",
       "dimensions": {
         "diet": {
@@ -105,6 +113,10 @@
         "示例评分不代表真实健康结论"
       ],
       "dataGaps": [],
+      "deltaReasons": [
+        "合成演示：依据更完整的记录重新评分"
+      ],
+      "evidenceHash": "4815dccccd8d745e9245d99e7be380e9",
       "includedDimensions": [
         "diet",
         "training",
@@ -116,6 +128,8 @@
       "date": "2025-06-13",
       "generatedAt": "2025-06-14T00:50:00.000Z",
       "source": "demo-ai",
+      "model": "demo-ai",
+      "rubricVersion": "v1.15.0",
       "confidence": "high",
       "dimensions": {
         "diet": {
@@ -160,6 +174,10 @@
         "示例评分不代表真实健康结论"
       ],
       "dataGaps": [],
+      "deltaReasons": [
+        "合成演示：依据更完整的记录重新评分"
+      ],
+      "evidenceHash": "115ac684a623ad0b0532ee49e584fd17",
       "includedDimensions": [
         "diet",
         "training",

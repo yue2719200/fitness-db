@@ -31,6 +31,59 @@ function sodiumReference(name,record){
 const fileFor=csv=>path.join(path.dirname(csv),path.basename(csv)==='health_metrics.csv'?'nutrition.json':path.basename(csv)+'.nutrition.json');
 const metrics=['fiber','sodium'];
 
+function simpleSodiumReference(name){
+  const entry=sodiumRefs[name];
+  if(!Array.isArray(entry))return null;
+  if(entry[3]!=null)return null;
+  const value=Number(entry[0]);
+  return Number.isFinite(value)?value:null;
+}
+
+/** 餐次蛋白/热量来自训记确认快照；纤维与钠仅使用无需配方校验的通用参考值，覆盖不足时标记 partial。 */
+export function mealBreakdown(row){
+  const meals=row?.confirmedMeals;
+  if(!meals||typeof meals!=='object'||Array.isArray(meals))return null;
+  const result={};
+  for(const [type,meal] of Object.entries(meals)){
+    if(!Array.isArray(meal?.items))continue;
+    let fiber=0,sodium=0,fiberMatched=0,sodiumMatched=0;
+    for(const item of meal.items){
+      const name=String(item?.name??'').trim();
+      const amount=Number(item?.amount);
+      const grams=item?.unit==='g'||item?.unit==='克';
+      if(!grams||!Number.isFinite(amount)||amount<=0)continue;
+      const fiberRef=foods[name]?.[0];
+      if(fiberRef!=null&&Number.isFinite(Number(fiberRef))){
+        fiber+=amount*Number(fiberRef)/100;
+        fiberMatched++;
+      }
+      const sodiumRef=simpleSodiumReference(name);
+      if(sodiumRef!=null){
+        sodium+=amount*sodiumRef/100;
+        sodiumMatched++;
+      }
+    }
+    result[type]={
+      items:meal.items.length,
+      totals:meal.totals??null,
+      fiber:fiberMatched?Number(fiber.toFixed(1)):null,
+      fiberMatched,
+      fiberPartial:fiberMatched<meal.items.length,
+      sodium:sodiumMatched?Math.round(sodium):null,
+      sodiumMatched,
+      sodiumPartial:sodiumMatched<meal.items.length,
+    };
+  }
+  return Object.keys(result).length?result:null;
+}
+
+function present(data){
+  for(const row of Object.values(data)){
+    if(row&&typeof row==='object')row.mealBreakdown=mealBreakdown(row);
+  }
+  return data;
+}
+
 export function estimate(day){
   const records=day?.foods?.records;
   if(!Array.isArray(records)||!records.length||records.length!==Number(day.item_count))return null;
@@ -84,7 +137,7 @@ function load(csv){
   return data;
 }
 export function readNutrition(csv){
-  try{return {days:load(csv)}}
+  try{return {days:present(load(csv))}}
   catch{return {days:{},error:'营养文件异常，请检查 nutrition.json 与备份'}}
 }
 function update(csv,change){
@@ -101,7 +154,7 @@ function update(csv,change){
       if(fs.existsSync(file))fs.copyFileSync(file,file+'.bak');
       fs.renameSync(tmp,file);
     }
-    return {days:data};
+    return {days:present(data)};
   }finally{
     fs.closeSync(fd);
     fs.rmSync(lock,{force:true});

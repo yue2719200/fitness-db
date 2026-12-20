@@ -5,10 +5,12 @@ import os from "node:os";
 import path from "node:path";
 import {
   SCORE_VERSION,
+  CURRENT_RUBRIC_VERSION,
   computeOverall,
   normalizeScore,
   readScores,
   saveScore,
+  scoreEvidenceHash,
 } from "./scores.mjs";
 
 const base = {
@@ -137,4 +139,55 @@ test("评分文件锁生效", (t) => {
   fs.writeFileSync(lock, "locked");
   assert.throws(() => saveScore(csv, base), /EEXIST/);
   fs.rmSync(lock, { force: true });
+});
+
+test('评分带规则版本、模型、变化原因与证据指纹，数据变更后可检测 stale', (t) => {
+  const csv = tempCsv(t);
+  saveScore(
+    csv,
+    {
+      ...base,
+      model: 'demo-model',
+      rubricVersion: CURRENT_RUBRIC_VERSION,
+      deltaReasons: ['蛋白质提高', '睡眠记录补齐'],
+    },
+    { now: new Date('2025-06-11T00:50:00.000Z') }
+  );
+  let stored = readScores(csv);
+  const day = stored.days['2025-06-10'];
+  assert.equal(day.model, 'demo-model');
+  assert.equal(day.rubricVersion, CURRENT_RUBRIC_VERSION);
+  assert.deepEqual(day.deltaReasons, ['蛋白质提高', '睡眠记录补齐']);
+  assert.match(day.evidenceHash, /^[a-f0-9]{32}$/);
+  assert.equal(day.stale, false);
+  assert.equal(scoreEvidenceHash(csv, '2025-06-10'), day.evidenceHash);
+  fs.writeFileSync(
+    path.join(path.dirname(csv), 'nutrition.json'),
+    JSON.stringify({ days: { '2025-06-10': { manual: { sodium: { value: 2100 } } } } }),
+    'utf8'
+  );
+  stored = readScores(csv);
+  assert.equal(stored.days['2025-06-10'].stale, true);
+});
+
+test('旧评分缺少审计字段时兼容为 legacy 且不误报 stale', (t) => {
+  const csv = tempCsv(t);
+  const record = normalizeScore(base, new Date('2025-06-11T00:50:00.000Z'));
+  delete record.rubricVersion;
+  delete record.model;
+  delete record.evidenceHash;
+  delete record.deltaReasons;
+  fs.writeFileSync(
+    path.join(path.dirname(csv), 'daily_scores.json'),
+    JSON.stringify({
+      version: SCORE_VERSION,
+      updated: '2025-06-11T00:50:00.000Z',
+      days: { '2025-06-10': record },
+    }),
+    'utf8'
+  );
+  const stored = readScores(csv);
+  assert.equal(stored.days['2025-06-10'].rubricVersion, 'legacy');
+  assert.equal(stored.days['2025-06-10'].model, 'codex-ai');
+  assert.equal(stored.days['2025-06-10'].stale, null);
 });

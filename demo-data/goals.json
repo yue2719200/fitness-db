@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "revision": 1,
+  "updated": "2025-06-01T00:00:00.000Z",
+  "phases": [
+    {
+      "id": "demo-cut",
+      "name": "合成减脂阶段",
+      "type": "cut",
+      "start": "2025-06-01",
+      "end": "2025-06-14",
+      "targetWeightKg": null,
+      "targetWeightRangeKg": [
+        68,
+        72
+      ],
+      "targetBodyfatPct": 18,
+      "targetWaistCm": 80,
+      "proteinTargetG": 130,
+      "trainingDayCalories": [
+        2200,
+        2400
+      ],
+      "restDayCalories": [
+        1900,
+        2100
+      ],
+      "trainingDaysPerWeek": 4,
+      "tennisDaysPerWeek": 1,
+      "deloadStartDates": [
+        "2025-06-10"
+      ],
+      "notes": "合成演示数据，非真实目标。"
+    }
+  ]
+}

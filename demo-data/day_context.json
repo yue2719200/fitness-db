@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "updated": "2025-06-04T00:00:00.000Z",
+  "days": {
+    "2025-06-04": {
+      "version": 1,
+      "weighing": "clothed",
+      "tags": [
+        "travel"
+      ],
+      "excludeWeight": true,
+      "note": "合成演示情境：称重条件不同。"
+    }
+  }
+}
