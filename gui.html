@@ -2807,13 +2807,17 @@ function drawSurface(canvas, meshes, projection, highlight) {
 
 
 const sites = [
-  {field:'shoulder_cm',name:'肩围',region:'arm',y:35,band:3.5,left:true,level:15,hint:'双臂自然下垂，绕三角肌最宽处。',synced:['shoulder_width_cm'],syncedName:'肩宽'},
-  {field:'chest_cm',name:'胸围',region:'torso',y:44,band:2.4,left:false,level:23,hint:'平乳头绕一圈，自然呼气末读数。'},
-  {field:'arm_flexed_cm',name:'屈臂围',region:'arm',y:49,band:3.5,left:true,level:37,hint:'固定同侧，建议右臂，屈臂发力量最粗处。',synced:['arm_left_cm','arm_right_cm'],syncedName:'臂围'},
-  {field:'waist_navel_cm',name:'肚脐腰围',region:'torso',y:66,band:2.5,left:false,level:47,hint:'放松腹部，过肚脐水平绕一圈。'},
-  {field:'thigh_cm',name:'大腿围',region:'leg',y:102,band:3.5,left:true,level:67,hint:'站立放松，固定同侧量大腿最粗处。',synced:['thigh_left_cm','thigh_right_cm'],syncedName:'腿围'}
+  {field:'shoulder_cm',name:'肩围',region:'arm',y:35,band:3.5,left:true,level:15,hint:'双臂自然下垂，绕三角肌最宽处。',synced:['shoulder_width_cm'],syncedName:'肩宽',radius:(s,f,side)=>s.shoulder*.78*f+side*3.1},
+  {field:'chest_cm',name:'胸围',region:'torso',y:44,band:2.4,left:false,level:23,hint:'平乳头绕一圈，自然呼气末读数。',radius:(s,f,side)=>s.chest*Math.hypot(.61*f,.63*side)},
+  {field:'arm_flexed_cm',name:'屈臂围',region:'arm',y:49,band:3.5,left:true,level:37,hint:'固定同侧，建议右臂，屈臂发力量最粗处。',synced:['arm_left_cm','arm_right_cm'],syncedName:'臂围',radius:(s,f,side)=>s.upperArmX*f+side*s.arm*.76},
+  {field:'waist_navel_cm',name:'肚脐腰围',region:'torso',y:66,band:2.5,left:false,level:47,hint:'放松腹部，过肚脐水平绕一圈。',radius:(s,f,side)=>s.waist*Math.hypot(.84*f,.69*side)},
+  {field:'thigh_cm',name:'大腿围',region:'leg',y:102,band:3.5,left:true,level:67,hint:'站立放松，固定同侧量大腿最粗处。',synced:['thigh_left_cm','thigh_right_cm'],syncedName:'腿围',radius:(s,f,side)=>(s.legX+.5)*f+s.thigh*.65*side},
+  {field:'neck_cm',name:'颈围',region:'torso',y:20,band:3,left:false,level:8,hint:'喉结下方水平绕一圈，放松不仰头。',synced:['neck_cm'],syncedName:'颈围',radius:(s,f,side)=>5.8*(1+(s.volume-1)*.46)*f+side*5.2},
+  {field:'hip_cm',name:'臀围',region:'torso',y:80,band:3,left:false,level:60,hint:'双脚并拢，臀部最突出处水平绕一圈。',synced:['hip_cm'],syncedName:'臀围',radius:(s,f,side)=>s.hip*.84*f+side*s.hip*.53},
+  {field:'forearm_cm',name:'小臂围',region:'arm',y:64,band:3,left:true,level:52,hint:'屈肘，前臂最粗处绕一圈。',synced:['forearm_left_cm','forearm_right_cm'],syncedName:'小臂围',radius:(s,f,side)=>{const elbowX=s.upperArmX+(s.handX-s.upperArmX)*.39;return (elbowX+1.8)*f+side*s.arm*.55}},
+  {field:'calf_cm',name:'小腿围',region:'leg',y:133,band:3.5,left:true,level:82,hint:'站立放松，小腿最粗处水平绕一圈。',synced:['calf_left_cm','calf_right_cm'],syncedName:'小腿围',radius:(s,f,side)=>{const kneeX=s.legX+1.8;return (kneeX+.8)*f+side*5.75*s.volume}}
 ];
-const shapeFields=['weight_kg',...sites.map(s=>s.field)];
+const shapeFields=['weight_kg',...sites.filter(site=>MEASURE_FIELDS.includes(site.field)).map(site=>site.field)];
 let selectedSite=sites[3];
 const scenes=new Map();
 const angles={front:0,side:90,back:180};
@@ -2995,13 +2999,7 @@ function paintScene(scene){
   overlay.setAttribute('viewBox','0 0 '+width+' '+height);
   const sideAmount=Math.abs(Math.sin(angle));
   const frontAmount=Math.abs(Math.cos(angle));
-  const radiusBySite=[
-    (shape.shoulder*.78)*frontAmount+sideAmount*3.1,
-    shape.chest*Math.hypot(.61*frontAmount,.63*sideAmount),
-    shape.upperArmX*frontAmount+sideAmount*shape.arm*.76,
-    shape.waist*Math.hypot(.84*frontAmount,.69*sideAmount),
-    (shape.legX+.5)*frontAmount+shape.thigh*.65*sideAmount
-  ];
+  const radiusBySite=sites.map(site=>site.radius(shape,frontAmount,sideAmount));
   overlay.innerHTML=sites.map((s,i)=>{
     const direction=s.left?-1:1;
     const x=width/2+direction*radiusBySite[i]*scale;
@@ -3016,8 +3014,8 @@ function paintScene(scene){
       <circle class="hit" cx="${x}" cy="${y}" r="10" fill="transparent"/></g>`;
   }).join('');
 }
-function syncedPairReading(keys){
-  const found=keys.map(key=>({key,record:syncedGirthLatest(key)})).filter(item=>item.record);
+function syncedPairReading(keys,maxDate){
+  const found=keys.map(key=>({key,record:syncedGirthLatest(key,maxDate)})).filter(item=>item.record);
   if(!found.length)return null;
   const date=found.map(item=>item.record.date).sort().at(-1);
   const current=found.filter(item=>item.record.date===date);
@@ -3025,15 +3023,15 @@ function syncedPairReading(keys){
   return {value:Math.round(value*10)/10,date,detail:current.map(item=>item.record.value).join(' / ')};
 }
 function siteReading(site,edit){
-  if(edit)return {name:site.name,value:formMeasurement(site.field),date:state.currentDate,source:'local',detail:''};
-  const row=latest(site.field);
+  if(edit && MEASURE_FIELDS.includes(site.field))return {name:site.name,value:formMeasurement(site.field),date:state.currentDate,source:'local',detail:''};
+  const row=edit?null:latest(site.field);
   const value=numeric(row?.[site.field]);
   if(value!==null)return {name:site.name,value,date:row.date,source:'local',detail:''};
   if(site.synced){
-    const synced=syncedPairReading(site.synced);
+    const synced=syncedPairReading(site.synced,edit?state.currentDate:state.today);
     if(synced)return {name:site.syncedName,value:synced.value,date:synced.date,source:'xunji',detail:synced.detail};
   }
-  return {name:site.name,value:null,date:null,source:'local',detail:''};
+  return {name:site.name,value:null,date:edit?state.currentDate:null,source:'local',detail:''};
 }
 function drawBody(id){
   const box=$(id);
@@ -3048,7 +3046,9 @@ function drawBody(id){
     const reading=readings[i];
     const fromSynced=reading.source==='xunji';
     button.classList.toggle('selected',site===selectedSite);
-    button.title=(reading.date?reading.date+' · ':'')+(fromSynced?('训记'+reading.name+(reading.detail?' '+reading.detail:'')+' cm，与本地'+site.name+'口径不同，分别记录'):site.hint);
+    button.title=(reading.date?reading.date+' · ':'')+(fromSynced
+      ?('训记同步 '+reading.name+(reading.detail?' '+reading.detail+' cm':'')+(site.name!==reading.name?'（本地口径为'+site.name+'）':''))
+      :site.hint);
     const readingKey=reading.name+'|'+String(reading.value);
     if(button.dataset.reading!==readingKey){
       button.dataset.reading=readingKey;
@@ -3071,7 +3071,7 @@ function drawBody(id){
   const sameDate=waistDate && waistDate===latest('shoulder_cm')?.date;
   const filledCount=readings.filter(reading=>reading.value!==null).length;
   const syncedCount=readings.filter(reading=>reading.source==='xunji').length;
-  $('overviewRatio').textContent=sameDate?'肩腰比 '+shoulderRatio(values):filledCount+'/5 项围度'+(syncedCount?' · 含训记 '+syncedCount+' 项':'');
+  $('overviewRatio').textContent=sameDate?'肩腰比 '+shoulderRatio(values):filledCount+'/'+sites.length+' 项围度'+(syncedCount?' · 含训记 '+syncedCount+' 项':'');
   $('overviewRatio').title=sameDate?'同日测量 · '+waistDate:'按最近记录汇总；含训记同步的围度，口径不同分别记录';
 }
 
@@ -3241,7 +3241,7 @@ const massSeries=[
   {field:'bodyfat_pct',label:'体脂率',unit:'%',color:orange},
   {field:'average',label:'7 日均重',unit:'kg',color:'var(--blue)'}
 ];
-const girthSeries=sites.map((site,i)=>({field:site.field,label:site.name,unit:'cm',color:[blue,teal,orange,violet,'#c85b93'][i]}));
+const girthSeries=sites.filter(site=>MEASURE_FIELDS.includes(site.field)).map((site,i)=>({field:site.field,label:site.name,unit:'cm',color:[blue,teal,orange,violet,'#c85b93'][i]}));
 let rangeDays=30;
 let activePage='overview';
 let rows=[];
@@ -4133,10 +4133,10 @@ function focusMeasurement(field) {
   }, 120);
 }
 
-function syncedGirthLatest(key) {
+function syncedGirthLatest(key, maxDate = state.today) {
   let latestRecord = null;
   for (const day of Object.values(measurements.days || {})) {
-    if (!day || day.date > state.today) continue;
+    if (!day || day.date > maxDate) continue;
     const value = numeric(day.metrics?.[key]?.value);
     if (value === null) continue;
     if (!latestRecord || day.date > latestRecord.date) latestRecord = { date: day.date, value };
