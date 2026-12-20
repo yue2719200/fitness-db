@@ -2807,11 +2807,11 @@ function drawSurface(canvas, meshes, projection, highlight) {
 
 
 const sites = [
-  {field:'shoulder_cm',name:'肩围',region:'arm',y:35,band:3.5,left:true,level:15,hint:'双臂自然下垂，绕三角肌最宽处。'},
+  {field:'shoulder_cm',name:'肩围',region:'arm',y:35,band:3.5,left:true,level:15,hint:'双臂自然下垂，绕三角肌最宽处。',synced:['shoulder_width_cm'],syncedName:'肩宽'},
   {field:'chest_cm',name:'胸围',region:'torso',y:44,band:2.4,left:false,level:23,hint:'平乳头绕一圈，自然呼气末读数。'},
-  {field:'arm_flexed_cm',name:'屈臂围',region:'arm',y:49,band:3.5,left:true,level:37,hint:'固定同侧，建议右臂，屈臂发力量最粗处。'},
+  {field:'arm_flexed_cm',name:'屈臂围',region:'arm',y:49,band:3.5,left:true,level:37,hint:'固定同侧，建议右臂，屈臂发力量最粗处。',synced:['arm_left_cm','arm_right_cm'],syncedName:'臂围'},
   {field:'waist_navel_cm',name:'肚脐腰围',region:'torso',y:66,band:2.5,left:false,level:47,hint:'放松腹部，过肚脐水平绕一圈。'},
-  {field:'thigh_cm',name:'大腿围',region:'leg',y:102,band:3.5,left:true,level:67,hint:'站立放松，固定同侧量大腿最粗处。'}
+  {field:'thigh_cm',name:'大腿围',region:'leg',y:102,band:3.5,left:true,level:67,hint:'站立放松，固定同侧量大腿最粗处。',synced:['thigh_left_cm','thigh_right_cm'],syncedName:'腿围'}
 ];
 const shapeFields=['weight_kg',...sites.map(s=>s.field)];
 let selectedSite=sites[3];
@@ -3016,22 +3016,43 @@ function paintScene(scene){
       <circle class="hit" cx="${x}" cy="${y}" r="10" fill="transparent"/></g>`;
   }).join('');
 }
+function syncedPairReading(keys){
+  const found=keys.map(key=>({key,record:syncedGirthLatest(key)})).filter(item=>item.record);
+  if(!found.length)return null;
+  const date=found.map(item=>item.record.date).sort().at(-1);
+  const current=found.filter(item=>item.record.date===date);
+  const value=current.reduce((sum,item)=>sum+item.record.value,0)/current.length;
+  return {value:Math.round(value*10)/10,date,detail:current.map(item=>item.record.value).join(' / ')};
+}
+function siteReading(site,edit){
+  if(edit)return {name:site.name,value:formMeasurement(site.field),date:state.currentDate,source:'local',detail:''};
+  const row=latest(site.field);
+  const value=numeric(row?.[site.field]);
+  if(value!==null)return {name:site.name,value,date:row.date,source:'local',detail:''};
+  if(site.synced){
+    const synced=syncedPairReading(site.synced);
+    if(synced)return {name:site.syncedName,value:synced.value,date:synced.date,source:'xunji',detail:synced.detail};
+  }
+  return {name:site.name,value:null,date:null,source:'local',detail:''};
+}
 function drawBody(id){
   const box=$(id);
   const edit=id==='editMap';
   if(!box.clientWidth||!box.clientHeight)return;
   const values=readShape(edit);
+  const readings=sites.map(site=>siteReading(site,edit));
   setScene(id,values,profileHeight);
   const scene=scenes.get(id);
   scene.buttons.forEach((button,i)=>{
     const site=sites[i];
-    const value=values[site.field];
-    const date=edit?state.currentDate:latest(site.field)?.date;
+    const reading=readings[i];
+    const fromSynced=reading.source==='xunji';
     button.classList.toggle('selected',site===selectedSite);
-    button.title=(date?date+' · ':'')+site.hint;
-    if(button.dataset.reading!==String(value)){
-      button.dataset.reading=String(value);
-      button.innerHTML=site.name+'<strong>'+(value??'—')+' <small>cm</small></strong>';
+    button.title=(reading.date?reading.date+' · ':'')+(fromSynced?('训记'+reading.name+(reading.detail?' '+reading.detail:'')+' cm，与本地'+site.name+'口径不同，分别记录'):site.hint);
+    const readingKey=reading.name+'|'+String(reading.value);
+    if(button.dataset.reading!==readingKey){
+      button.dataset.reading=readingKey;
+      button.innerHTML=reading.name+'<strong>'+(reading.value??'—')+' <small>cm</small></strong>';
     }
   });
   if(edit){
@@ -3041,15 +3062,17 @@ function drawBody(id){
     $('editHeight').textContent=profileHeight+' cm';
     return;
   }
-  const latestSite=latest(selectedSite.field);
-  $('measureTip').textContent=selectedSite.name+' · '+(latestSite?latestSite.date+' 测量':'待首次测量');
+  const selectedReading=readings[sites.indexOf(selectedSite)];
+  $('measureTip').textContent=selectedReading.name+' · '+(selectedReading.date?(selectedReading.date+(selectedReading.source==='xunji'?' 训记同步':' 测量')):'待首次测量');
   $('openHeight').textContent=profileHeight+' cm';
   $('overviewMass').textContent=values.weight_kg===null?'待称重':values.weight_kg+' kg';
   $('overviewMass').title=latest('weight_kg')?.date??'';
   const waistDate=latest('waist_navel_cm')?.date;
   const sameDate=waistDate && waistDate===latest('shoulder_cm')?.date;
-  $('overviewRatio').textContent=sameDate?'肩腰比 '+shoulderRatio(values):sites.filter(s=>values[s.field]!==null).length+'/5 项围度';
-  $('overviewRatio').title=sameDate?'同日测量 · '+waistDate:'最近肩围和腰围在同一天测量时显示肩腰比';
+  const filledCount=readings.filter(reading=>reading.value!==null).length;
+  const syncedCount=readings.filter(reading=>reading.source==='xunji').length;
+  $('overviewRatio').textContent=sameDate?'肩腰比 '+shoulderRatio(values):filledCount+'/5 项围度'+(syncedCount?' · 含训记 '+syncedCount+' 项':'');
+  $('overviewRatio').title=sameDate?'同日测量 · '+waistDate:'按最近记录汇总；含训记同步的围度，口径不同分别记录';
 }
 
 

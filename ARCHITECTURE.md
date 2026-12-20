@@ -65,6 +65,7 @@ energy_balance  nutrition   sleep_sessions  activity_hourly  watch_workouts  bod
 - 并发保护：`.lock` 独占文件锁，过期锁可恢复；批量输入先全部校验，任一条失败整批不写。
 - 派生 JSON/CSV 写入：临时文件 + 备份 + 原子替换；文件损坏时只读降级并报告错误，不覆盖原文件。
 - `body_measurements.json` 结构为 `{ version, updated, days: { "YYYY-MM-DD": { date, source, syncedAt, metrics: { key: { value, label, sourceType } } } } }`；写入使用 `.lock`、临时文件、`.bak` 与原子替换，只补缺失项，冲突保留原值。`GET /api/data` 返回 `measurements`，快照包含该文件。
+- `gui.html` 的体型与围度卡对 `shoulder_cm`、`arm_flexed_cm`、`thigh_cm` 采用展示层回退：本地主表字段缺失时分别读取 `shoulder_width_cm`、左右臂围均值、左右腿围均值，标注实际口径与「训记同步」，不写入主表，也不参与体模轮廓计算。
 - 备份、锁、真实数据文件均在 `.gitignore` 中排除。
 
 ## 5. 档案配置与热量模型
