@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "updated": "2025-06-14T00:50:00.000Z",
+  "days": {
+    "2025-06-11": {
+      "date": "2025-06-11",
+      "generatedAt": "2025-06-12T00:50:00.000Z",
+      "source": "demo-ai",
+      "confidence": "high",
+      "dimensions": {
+        "diet": {
+          "score": 86,
+          "summary": "摄入与宏量营养记录完整，蛋白质达到示例目标。",
+          "evidence": [
+            "合成饮食记录",
+            "蛋白质目标已覆盖"
+          ]
+        },
+        "training": {
+          "score": 88,
+          "summary": "计划内主训完成，正式组与 RPE 记录完整。",
+          "evidence": [
+            "合成力量训练",
+            "主训动作有逐组记录"
+          ]
+        },
+        "recovery": {
+          "score": 80,
+          "summary": "睡眠与主观恢复处于可接受范围。",
+          "evidence": [
+            "合成睡眠记录",
+            "晨间恢复评分正常"
+          ]
+        },
+        "activity": {
+          "score": 78,
+          "summary": "日常活动接近示例基线。",
+          "evidence": [
+            "合成步数与活动时长"
+          ]
+        }
+      },
+      "overall": 84,
+      "summary": "合成演示评分：饮食与训练执行稳定，活动量略低于目标。",
+      "highlights": [
+        "记录完整",
+        "训练按计划完成"
+      ],
+      "watchouts": [
+        "示例评分不代表真实健康结论"
+      ],
+      "dataGaps": [],
+      "includedDimensions": [
+        "diet",
+        "training",
+        "recovery",
+        "activity"
+      ]
+    },
+    "2025-06-12": {
+      "date": "2025-06-12",
+      "generatedAt": "2025-06-13T00:50:00.000Z",
+      "source": "demo-ai",
+      "confidence": "high",
+      "dimensions": {
+        "diet": {
+          "score": 84,
+          "summary": "摄入与宏量营养记录完整，蛋白质达到示例目标。",
+          "evidence": [
+            "合成饮食记录",
+            "蛋白质目标已覆盖"
+          ]
+        },
+        "training": {
+          "score": 85,
+          "summary": "计划内主训完成，正式组与 RPE 记录完整。",
+          "evidence": [
+            "合成力量训练",
+            "主训动作有逐组记录"
+          ]
+        },
+        "recovery": {
+          "score": 78,
+          "summary": "睡眠与主观恢复处于可接受范围。",
+          "evidence": [
+            "合成睡眠记录",
+            "晨间恢复评分正常"
+          ]
+        },
+        "activity": {
+          "score": 76,
+          "summary": "日常活动接近示例基线。",
+          "evidence": [
+            "合成步数与活动时长"
+          ]
+        }
+      },
+      "overall": 82,
+      "summary": "合成演示评分：蛋白质达标，恢复记录仍有提升空间。",
+      "highlights": [
+        "记录完整",
+        "训练按计划完成"
+      ],
+      "watchouts": [
+        "示例评分不代表真实健康结论"
+      ],
+      "dataGaps": [],
+      "includedDimensions": [
+        "diet",
+        "training",
+        "recovery",
+        "activity"
+      ]
+    },
+    "2025-06-13": {
+      "date": "2025-06-13",
+      "generatedAt": "2025-06-14T00:50:00.000Z",
+      "source": "demo-ai",
+      "confidence": "high",
+      "dimensions": {
+        "diet": {
+          "score": 88,
+          "summary": "摄入与宏量营养记录完整，蛋白质达到示例目标。",
+          "evidence": [
+            "合成饮食记录",
+            "蛋白质目标已覆盖"
+          ]
+        },
+        "training": {
+          "score": 90,
+          "summary": "计划内主训完成，正式组与 RPE 记录完整。",
+          "evidence": [
+            "合成力量训练",
+            "主训动作有逐组记录"
+          ]
+        },
+        "recovery": {
+          "score": 82,
+          "summary": "睡眠与主观恢复处于可接受范围。",
+          "evidence": [
+            "合成睡眠记录",
+            "晨间恢复评分正常"
+          ]
+        },
+        "activity": {
+          "score": 80,
+          "summary": "日常活动接近示例基线。",
+          "evidence": [
+            "合成步数与活动时长"
+          ]
+        }
+      },
+      "overall": 86,
+      "summary": "合成演示评分：训练质量高，整体节奏保持良好。",
+      "highlights": [
+        "记录完整",
+        "训练按计划完成"
+      ],
+      "watchouts": [
+        "示例评分不代表真实健康结论"
+      ],
+      "dataGaps": [],
+      "includedDimensions": [
+        "diet",
+        "training",
+        "recovery",
+        "activity"
+      ]
+    }
+  }
+}

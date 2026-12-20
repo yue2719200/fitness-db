@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "days": {
+    "2025-06-01": {
+      "version": 1,
+      "sessions": [
+        {
+          "id": "night-2025-06-01",
+          "kind": "night",
+          "start": "23:10",
+          "end": "07:05",
+          "score": 84,
+          "total_min": 460,
+          "actual_min": 442,
+          "latency_min": 12,
+          "awake_min": 18,
+          "rem_min": 102,
+          "light_min": 256,
+          "deep_min": 84,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.2,
+          "hr_avg_bpm": 57,
+          "resp_avg": 15.2,
+          "source": "manual"
+        }
+      ]
+    },
+    "2025-06-02": {
+      "version": 1,
+      "sessions": [
+        {
+          "id": "night-2025-06-02",
+          "kind": "night",
+          "start": "23:10",
+          "end": "07:05",
+          "score": 85,
+          "total_min": 464,
+          "actual_min": 445,
+          "latency_min": 13,
+          "awake_min": 19,
+          "rem_min": 102,
+          "light_min": 258,
+          "deep_min": 85,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.2,
+          "hr_avg_bpm": 58,
+          "resp_avg": 15.2,
+          "source": "manual"
+        }
+      ]
+    },
+    "2025-06-03": {
+      "version": 1,
+      "sessions": [
+        {
+          "id": "night-2025-06-03",
+          "kind": "night",
+          "start": "23:10",
+          "end": "07:05",
+          "score": 86,
+          "total_min": 468,
+          "actual_min": 448,
+          "latency_min": 14,
+          "awake_min": 20,
+          "rem_min": 103,
+          "light_min": 260,
+          "deep_min": 85,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.2,
+          "hr_avg_bpm": 59,
+          "resp_avg": 15.2,
+          "source": "manual"
+        }
+      ]
+    },
+    "2025-06-04": {
+      "version": 1,
+      "sessions": [
+        {
+          "id": "night-2025-06-04",
+          "kind": "night",
+          "start": "23:10",
+          "end": "07:05",
+          "score": 87,
+          "total_min": 472,
+          "actual_min": 451,
+          "latency_min": 15,
+          "awake_min": 21,
+          "rem_min": 104,
+          "light_min": 261,
+          "deep_min": 86,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.2,
+          "hr_avg_bpm": 57,
+          "resp_avg": 15.2,
+          "source": "manual"
+        }
+      ]
+    },
+    "2025-06-05": {
+      "version": 1,
+      "sessions": [
+        {
+          "id": "night-2025-06-05",
+          "kind": "night",
+          "start": "23:10",
+          "end": "07:05",
+          "score": 88,
+          "total_min": 472,
+          "actual_min": 454,
+          "latency_min": 16,
+          "awake_min": 18,
+          "rem_min": 104,
+          "light_min": 264,
+          "deep_min": 86,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.2,
+          "hr_avg_bpm": 58,
+          "resp_avg": 15.2,
+          "source": "manual"
+        }
+      ]
+    },
+    "2025-06-06": {
+      "version": 1,
+      "sessions": [
+        {
+          "id": "night-2025-06-06",
+          "kind": "night",
+          "start": "23:10",
+          "end": "07:05",
+          "score": 84,
+          "total_min": 461,
+          "actual_min": 442,
+          "latency_min": 12,
+          "awake_min": 19,
+          "rem_min": 102,
+          "light_min": 256,
+          "deep_min": 84,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.2,
+          "hr_avg_bpm": 59,
+          "resp_avg": 15.2,
+          "source": "manual"
+        }
+      ]
+    },
+    "2025-06-07": {
+      "version": 1,
+      "sessions": [
+        {
+          "id": "night-2025-06-07",
+          "kind": "night",
+          "start": "23:10",
+          "end": "07:05",
+          "score": 85,
+          "total_min": 465,
+          "actual_min": 445,
+          "latency_min": 13,
+          "awake_min": 20,
+          "rem_min": 102,
+          "light_min": 258,
+          "deep_min": 85,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.2,
+          "hr_avg_bpm": 57,
+          "resp_avg": 15.2,
+          "source": "manual"
+        },
+        {
+          "id": "nap-2025-06-07",
+          "kind": "nap",
+          "start": "14:10",
+          "end": "15:00",
+          "score": null,
+          "total_min": 50,
+          "actual_min": 46,
+          "latency_min": null,
+          "awake_min": 4,
+          "rem_min": 14,
+          "light_min": 24,
+          "deep_min": 8,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.8,
+          "hr_avg_bpm": 61,
+          "resp_avg": 16.1,
+          "source": "manual"
+        }
+      ]
+    },
+    "2025-06-08": {
+      "version": 1,
+      "sessions": [
+        {
+          "id": "night-2025-06-08",
+          "kind": "night",
+          "start": "23:10",
+          "end": "07:05",
+          "score": 86,
+          "total_min": 469,
+          "actual_min": 448,
+          "latency_min": 14,
+          "awake_min": 21,
+          "rem_min": 103,
+          "light_min": 260,
+          "deep_min": 85,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.2,
+          "hr_avg_bpm": 58,
+          "resp_avg": 15.2,
+          "source": "manual"
+        }
+      ]
+    },
+    "2025-06-09": {
+      "version": 1,
+      "sessions": [
+        {
+          "id": "night-2025-06-09",
+          "kind": "night",
+          "start": "23:10",
+          "end": "07:05",
+          "score": 87,
+          "total_min": 469,
+          "actual_min": 451,
+          "latency_min": 15,
+          "awake_min": 18,
+          "rem_min": 104,
+          "light_min": 261,
+          "deep_min": 86,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.2,
+          "hr_avg_bpm": 59,
+          "resp_avg": 15.2,
+          "source": "manual"
+        }
+      ]
+    },
+    "2025-06-10": {
+      "version": 1,
+      "sessions": [
+        {
+          "id": "night-2025-06-10",
+          "kind": "night",
+          "start": "23:10",
+          "end": "07:05",
+          "score": 88,
+          "total_min": 473,
+          "actual_min": 454,
+          "latency_min": 16,
+          "awake_min": 19,
+          "rem_min": 104,
+          "light_min": 264,
+          "deep_min": 86,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.2,
+          "hr_avg_bpm": 57,
+          "resp_avg": 15.2,
+          "source": "manual"
+        }
+      ]
+    },
+    "2025-06-11": {
+      "version": 1,
+      "sessions": [
+        {
+          "id": "night-2025-06-11",
+          "kind": "night",
+          "start": "23:10",
+          "end": "07:05",
+          "score": 84,
+          "total_min": 462,
+          "actual_min": 442,
+          "latency_min": 12,
+          "awake_min": 20,
+          "rem_min": 102,
+          "light_min": 256,
+          "deep_min": 84,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.2,
+          "hr_avg_bpm": 58,
+          "resp_avg": 15.2,
+          "source": "manual"
+        }
+      ]
+    },
+    "2025-06-12": {
+      "version": 1,
+      "sessions": [
+        {
+          "id": "night-2025-06-12",
+          "kind": "night",
+          "start": "23:10",
+          "end": "07:05",
+          "score": 85,
+          "total_min": 466,
+          "actual_min": 445,
+          "latency_min": 13,
+          "awake_min": 21,
+          "rem_min": 102,
+          "light_min": 258,
+          "deep_min": 85,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.2,
+          "hr_avg_bpm": 59,
+          "resp_avg": 15.2,
+          "source": "manual"
+        }
+      ]
+    },
+    "2025-06-13": {
+      "version": 1,
+      "sessions": [
+        {
+          "id": "night-2025-06-13",
+          "kind": "night",
+          "start": "23:10",
+          "end": "07:05",
+          "score": 86,
+          "total_min": 466,
+          "actual_min": 448,
+          "latency_min": 14,
+          "awake_min": 18,
+          "rem_min": 103,
+          "light_min": 260,
+          "deep_min": 85,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.2,
+          "hr_avg_bpm": 57,
+          "resp_avg": 15.2,
+          "source": "manual"
+        }
+      ]
+    },
+    "2025-06-14": {
+      "version": 1,
+      "sessions": [
+        {
+          "id": "night-2025-06-14",
+          "kind": "night",
+          "start": "23:10",
+          "end": "07:05",
+          "score": 87,
+          "total_min": 470,
+          "actual_min": 451,
+          "latency_min": 15,
+          "awake_min": 19,
+          "rem_min": 104,
+          "light_min": 261,
+          "deep_min": 86,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.2,
+          "hr_avg_bpm": 58,
+          "resp_avg": 15.2,
+          "source": "manual"
+        },
+        {
+          "id": "nap-2025-06-14",
+          "kind": "nap",
+          "start": "13:30",
+          "end": "14:20",
+          "score": null,
+          "total_min": 50,
+          "actual_min": 46,
+          "latency_min": null,
+          "awake_min": 4,
+          "rem_min": 14,
+          "light_min": 24,
+          "deep_min": 8,
+          "spo2_avg_pct": 97,
+          "skin_temp_diff_c": -0.8,
+          "hr_avg_bpm": 61,
+          "resp_avg": 16.1,
+          "source": "manual"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "updated": "2025-06-13T01:00:00.000Z",
+  "days": {
+    "2025-06-09": {
+      "version": 1,
+      "workouts": [
+        {
+          "id": "watch-2025-06-09-tennis-0",
+          "date": "2025-06-09",
+          "type": "tennis",
+          "start": "18:05",
+          "end": "18:52",
+          "duration_sec": 2820,
+          "display_duration_sec": 2818,
+          "workout_kcal": 290,
+          "total_kcal": 290,
+          "avg_hr_bpm": 118,
+          "max_hr_bpm": 146,
+          "zones": [
+            {
+              "zone": 1,
+              "label": "Low intensity",
+              "min_bpm": 98,
+              "max_bpm": 117,
+              "level": 4
+            },
+            {
+              "zone": 2,
+              "label": "Weight control",
+              "min_bpm": 118,
+              "max_bpm": 137,
+              "level": 3
+            },
+            {
+              "zone": 3,
+              "label": "Aerobic",
+              "min_bpm": 138,
+              "max_bpm": 156,
+              "level": 1
+            },
+            {
+              "zone": 4,
+              "label": "Anaerobic",
+              "min_bpm": 157,
+              "max_bpm": 176,
+              "level": 0
+            },
+            {
+              "zone": 5,
+              "label": "Maximum",
+              "min_bpm": 177,
+              "max_bpm": 196,
+              "level": 0
+            }
+          ],
+          "source": "manual",
+          "notes": "合成演示数据。"
+        }
+      ]
+    },
+    "2025-06-13": {
+      "version": 1,
+      "workouts": [
+        {
+          "id": "watch-2025-06-13-tennis-1",
+          "date": "2025-06-13",
+          "type": "tennis",
+          "start": "10:08",
+          "end": "10:57",
+          "duration_sec": 2940,
+          "display_duration_sec": 2938,
+          "workout_kcal": 308,
+          "total_kcal": 308,
+          "avg_hr_bpm": 119,
+          "max_hr_bpm": 147,
+          "zones": [
+            {
+              "zone": 1,
+              "label": "Low intensity",
+              "min_bpm": 98,
+              "max_bpm": 117,
+              "level": 4
+            },
+            {
+              "zone": 2,
+              "label": "Weight control",
+              "min_bpm": 118,
+              "max_bpm": 137,
+              "level": 3
+            },
+            {
+              "zone": 3,
+              "label": "Aerobic",
+              "min_bpm": 138,
+              "max_bpm": 156,
+              "level": 1
+            },
+            {
+              "zone": 4,
+              "label": "Anaerobic",
+              "min_bpm": 157,
+              "max_bpm": 176,
+              "level": 0
+            },
+            {
+              "zone": 5,
+              "label": "Maximum",
+              "min_bpm": 177,
+              "max_bpm": 196,
+              "level": 0
+            }
+          ],
+          "source": "manual",
+          "notes": "合成演示数据。"
+        }
+      ]
+    }
+  }
+}

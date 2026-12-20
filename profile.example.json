@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "body": {
+    "heightCm": 175,
+    "referenceMassKg": 72,
+    "assessmentRangeKg": [68, 72]
+  },
+  "nutrition": {
+    "proteinTargetG": 120,
+    "trainingDayCalories": [2200, 2400],
+    "restDayCalories": [1900, 2100]
+  },
+  "activity": {
+    "baselineSteps": 7000,
+    "sleepTargetMin": 420
+  },
+  "energy": {
+    "maintenanceKcal": 2400,
+    "averageTrainingKcal": 100,
+    "averageTennisKcal": 50,
+    "stepsKcalPer1000": 30,
+    "fallbackMassKg": 72,
+    "tennisMet": 5.8
+  },
+  "xunji": {
+    "dietKeyDoc": "",
+    "trainKeyDoc": "",
+    "bodyKeyDoc": "",
+    "bodyDefaultStartDate": ""
+  }
+}

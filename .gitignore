@@ -1,0 +1,27 @@
+# 本地档案、真实健康数据、备份与运行产物
+profile.json
+.env
+.env.*
+.demo-data/
+backups/
+outputs/
+node_modules/
+*.lock
+*.tmp
+*.bak
+*.bak.csv
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.pdf
+*.sqlite
+*.sqlite3
+
+# 数据文件默认不入库，仅保留合成演示数据与配置示例
+*.csv
+*.json
+!demo-data/*.csv
+!demo-data/*.json
+!profile.example.json
