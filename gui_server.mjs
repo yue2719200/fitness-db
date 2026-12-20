@@ -12,6 +12,7 @@ import {readNutrition,saveNutrition} from './nutrition.mjs';
 import { readHourly } from './activity_hourly.mjs';
 import { readSleepSessions, saveSleepDay } from "./sleep_sessions.mjs";
 import { readScores } from "./scores.mjs";
+import { readMeasurements } from "./reconcile_xunji_body.mjs";
 import { readWatchWorkouts } from "./watch_workouts.mjs";
 import { readGoals, saveGoals } from "./goals.mjs";
 import { readDayContext, saveDayContext } from "./day_context.mjs";
@@ -145,6 +146,7 @@ function buildDataResponse({ csvPath, profile, pinnedToday, today }) {
     schemaVersion: SCHEMA_VERSION,
     today,
     appVersion: APP_VERSION,
+    measurements: readMeasurements(csvPath),
     profile: toClientProfile(profile),
     nutrition,
     hourly,

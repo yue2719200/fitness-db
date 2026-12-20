@@ -5,7 +5,8 @@
 - **训记凭据**：同步脚本需要 `XUNJI_DIET_KEY`、`XUNJI_TRAIN_KEY` 或本地 `profile.json` 中的密钥文档路径；身体核对需要 `XUNJI_BODY_KEY` 或 `xunji.bodyKeyDoc`。凭据缺失时脚本只给出通用提示，不打印密钥。
 - **训记腰围字段**：身体接口返回的类型拼写是 `weist`，不是 `waist`。核对脚本映射到 `waist_navel_cm`，只补本地空值；本地已有不同值时列为冲突，不覆盖。
 - **限频与断网**：接口限频时保留本地快照并提示等待；断网时界面仍可查看已有数据，但不能同步新数据。
-- **未映射指标**：除体重、体脂、腰围外的身体类型进入 `otherMetrics`，在确认单位和口径前不自动映射到围度列。
+- **其他围度口径**：训记 `shoulder` 是肩宽，写入独立围度文件 `shoulder_width_cm`，不覆盖本地肩围 `shoulder_cm`；训记 `arm_*`、`leg_*` 按原始分侧保存，不覆盖本地固定口径 `arm_flexed_cm`、`thigh_cm`。仅补缺失项，本地已有不同值时列为冲突并保留本地值。
+- **围度文件损坏**：`body_measurements.json` 不是合法 JSON 或结构异常时，接口返回 `measurements.error`，界面显示错误提示但不覆盖原文件；修复或从 `backups/` 恢复后刷新页面即可。
 - **手表平台自动同步**：公共版本不包含第三方健康平台或 Health Connect 自动拉取。手表网球等训练记录通过截图整理或 `watch_workouts.mjs` 保存；睡眠、活动等按实际可读数据手动或脚本录入。
 
 ## 计算口径

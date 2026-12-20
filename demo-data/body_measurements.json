@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "updated": "2025-06-13T01:00:00.000Z",
+  "days": {
+    "2025-06-09": {
+      "date": "2025-06-09",
+      "source": "xunji",
+      "syncedAt": "2025-06-09T01:00:00.000Z",
+      "metrics": {
+        "neck_cm": {
+          "value": 36.5,
+          "label": "颈围",
+          "sourceType": "neck"
+        },
+        "hip_cm": {
+          "value": 95.2,
+          "label": "臀围",
+          "sourceType": "bot"
+        },
+        "arm_left_cm": {
+          "value": 31.4,
+          "label": "左臂围",
+          "sourceType": "arm_left"
+        },
+        "arm_right_cm": {
+          "value": 31.6,
+          "label": "右臂围",
+          "sourceType": "arm_right"
+        },
+        "forearm_left_cm": {
+          "value": 26.1,
+          "label": "左小臂围",
+          "sourceType": "forearm_left"
+        },
+        "forearm_right_cm": {
+          "value": 26.3,
+          "label": "右小臂围",
+          "sourceType": "forearm_right"
+        },
+        "thigh_left_cm": {
+          "value": 54.8,
+          "label": "左腿围",
+          "sourceType": "leg_left"
+        },
+        "thigh_right_cm": {
+          "value": 54.9,
+          "label": "右腿围",
+          "sourceType": "leg_right"
+        },
+        "calf_left_cm": {
+          "value": 37.2,
+          "label": "左小腿围",
+          "sourceType": "cav_left"
+        },
+        "calf_right_cm": {
+          "value": 37.3,
+          "label": "右小腿围",
+          "sourceType": "cav_right"
+        }
+      }
+    },
+    "2025-06-13": {
+      "date": "2025-06-13",
+      "source": "xunji",
+      "syncedAt": "2025-06-13T01:00:00.000Z",
+      "metrics": {
+        "neck_cm": {
+          "value": 36.3,
+          "label": "颈围",
+          "sourceType": "neck"
+        },
+        "hip_cm": {
+          "value": 94.6,
+          "label": "臀围",
+          "sourceType": "bot"
+        },
+        "arm_left_cm": {
+          "value": 31.6,
+          "label": "左臂围",
+          "sourceType": "arm_left"
+        },
+        "arm_right_cm": {
+          "value": 31.8,
+          "label": "右臂围",
+          "sourceType": "arm_right"
+        },
+        "forearm_left_cm": {
+          "value": 26.2,
+          "label": "左小臂围",
+          "sourceType": "forearm_left"
+        },
+        "forearm_right_cm": {
+          "value": 26.4,
+          "label": "右小臂围",
+          "sourceType": "forearm_right"
+        },
+        "thigh_left_cm": {
+          "value": 54.5,
+          "label": "左腿围",
+          "sourceType": "leg_left"
+        },
+        "thigh_right_cm": {
+          "value": 54.7,
+          "label": "右腿围",
+          "sourceType": "leg_right"
+        },
+        "calf_left_cm": {
+          "value": 37.1,
+          "label": "左小腿围",
+          "sourceType": "cav_left"
+        },
+        "calf_right_cm": {
+          "value": 37.2,
+          "label": "右小腿围",
+          "sourceType": "cav_right"
+        }
+      }
+    }
+  }
+}

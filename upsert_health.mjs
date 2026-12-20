@@ -374,7 +374,7 @@ export function readDatabase(csvPath = CSV_PATH) {
 }
 
 /** 轻量独占文件锁，防多 AI/多进程并发覆盖 */
-function withFileLock(csvPath, fn) {
+export function withFileLock(csvPath, fn) {
   const dir = path.dirname(csvPath);
   fs.mkdirSync(dir, { recursive: true });
   const lockPath = `${csvPath}.lock`;
@@ -533,6 +533,7 @@ export function upsertMany(items, options = {}) {
     csvPath = CSV_PATH,
     dryRun = false,
     appendNotes = false,
+    onlyMissing = false,
     migrate = false,
     maxBackups = DEFAULT_MAX_BACKUPS,
     sleepToleranceMin = SLEEP_SUM_TOLERANCE_MIN,
@@ -635,6 +636,7 @@ export function upsertMany(items, options = {}) {
 
       for (const [k, v] of Object.entries(it.fields)) {
         const oldVal = row[k] ?? "";
+        if (onlyMissing && oldVal !== "") continue;
         const nextVal = k === "notes" ? mergeNotes(oldVal, v, appendNotes) : v;
         if (oldVal !== nextVal) {
           row[k] = nextVal;

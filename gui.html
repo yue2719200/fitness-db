@@ -839,6 +839,12 @@ section.enter .fade{animation:fadeIn .6s ease both}
 .measure-card strong{display:block;font-size:13px}
 .measure-card span{display:block;font-size:11px;color:var(--muted);line-height:1.5}
 .measure-card button{margin-top:8px;border:0;background:var(--surface);border:1px solid var(--line);color:var(--accent);font-size:11px;padding:5px 8px;border-radius:8px}
+.synced-girths{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:9px;margin-top:12px}
+.synced-girth{padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--soft);min-width:0}
+.synced-girth strong{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.synced-girth b{display:block;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.35;margin-top:2px}
+.synced-girth b small{font-size:11px;color:var(--muted);font-weight:500}
+.synced-girth span{display:block;font-size:11px;color:var(--muted)}
 .snapshot-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .snapshot-row strong{font-size:12.5px}
 .snapshot-row small{display:block;color:var(--muted);font-size:11px;margin-top:2px;line-height:1.45}
@@ -1034,6 +1040,11 @@ section.enter .fade{animation:fadeIn .6s ease both}
         <div class="card-title"><h2><i data-icon="ruler"></i>围度变化</h2><span class="small">单位 cm</span></div>
         <div class="legend" id="girthLegend"></div>
         <div class="plot" id="girthPlot"></div>
+      </section>
+      <section class="card full" id="syncedGirthsCard" hidden>
+        <div class="card-title"><h2><i data-icon="ruler"></i>其他围度</h2><span class="small" id="syncedGirthDate"></span></div>
+        <div class="synced-girths" id="syncedGirths"></div>
+        <p class="small" id="syncedGirthNote" style="margin:10px 0 0"></p>
       </section>
     </div>
   </section>
@@ -1517,6 +1528,20 @@ section.enter .fade{animation:fadeIn .6s ease both}
 </dialog>
 <script type="module">
 const MEASURE_FIELDS = ["waist_navel_cm", "shoulder_cm", "chest_cm", "arm_flexed_cm", "thigh_cm"];
+const SYNCED_GIRTHS = [
+  { key: "neck_cm", label: "颈围" },
+  { key: "hip_cm", label: "臀围" },
+  { key: "shoulder_width_cm", label: "肩宽" },
+  { key: "arm_left_cm", label: "左臂围" },
+  { key: "arm_right_cm", label: "右臂围" },
+  { key: "forearm_left_cm", label: "左小臂围" },
+  { key: "forearm_right_cm", label: "右小臂围" },
+  { key: "thigh_left_cm", label: "左腿围" },
+  { key: "thigh_right_cm", label: "右腿围" },
+  { key: "calf_left_cm", label: "左小腿围" },
+  { key: "calf_right_cm", label: "右小腿围" },
+];
+const SYNCED_GIRTH_LABELS = Object.fromEntries(SYNCED_GIRTHS.map((item) => [item.key, item.label]));
 const SLEEP_FIELDS = [
   "sleep_score", "sleep_start", "sleep_end",
   "sleep_total_min", "sleep_actual_min", "sleep_latency_min", "sleep_awake_min",
@@ -1554,6 +1579,7 @@ const PHASE_TYPES = [
 let sleepSessions = { days: {} };
 let scores = { version: 1, updated: null, days: {} };
 let watchWorkouts = { version: 1, updated: null, days: {} };
+let measurements = { version: 1, updated: null, days: {} };
 let goals = { version: 1, revision: 0, updated: null, phases: [] };
 let dayContext = { version: 1, updated: null, days: {} };
 let insights = {};
@@ -2368,6 +2394,7 @@ function applyLocalData(data,keepDate){
   sleepSessions=data.sleepSessions??{days:{}};
   scores=data.scores??{version:1,updated:null,days:{}};
   watchWorkouts=data.watchWorkouts??{version:1,updated:null,days:{}};
+  measurements=data.measurements??{version:1,updated:null,days:{}};
   goals=data.goals??{version:1,revision:0,updated:null,phases:[]};
   dayContext=data.dayContext??{version:1,updated:null,days:{}};
   insights=data.insights??{};
@@ -3592,6 +3619,7 @@ function renderPlots(){
   $('activeSummary').textContent=activitySummary(data);
   $('girthCard').hidden=!girthSeries.some(s=>count(s.field)>0);
   if(!$('girthCard').hidden)rangePlot('girthPlot',data,start,end,girthSeries);
+  renderSyncedMeasurements();
   const reports=data.filter(r=>S400_FIELDS.every(f=>String(r[f]??'').trim())&&numeric(r.weight_kg)!==null&&numeric(r.bodyfat_pct)!==null).slice(-4).reverse();
   $('reportCount').textContent='最近 '+reports.length+' 份完整报告';
   $('reports').innerHTML=reports.length?`<table><thead><tr><th>测量日期</th><th>体重 kg</th><th>体脂率 %</th><th>去脂体重 kg</th><th>骨骼肌 kg</th><th>水分率 %</th><th>身体评分</th></tr></thead>
@@ -4080,6 +4108,41 @@ function focusMeasurement(field) {
     target.focus({ preventScroll: true });
     target.scrollIntoView({ block: "center", behavior: reducedMotion.matches ? "auto" : "smooth" });
   }, 120);
+}
+
+function syncedGirthLatest(key) {
+  let latestRecord = null;
+  for (const day of Object.values(measurements.days || {})) {
+    if (!day || day.date > state.today) continue;
+    const value = numeric(day.metrics?.[key]?.value);
+    if (value === null) continue;
+    if (!latestRecord || day.date > latestRecord.date) latestRecord = { date: day.date, value };
+  }
+  return latestRecord;
+}
+
+function renderSyncedMeasurements() {
+  const card = $("syncedGirthsCard");
+  const body = $("syncedGirths");
+  if (!card || !body) return;
+  if (measurements.error) {
+    card.hidden = false;
+    $("syncedGirthDate").textContent = "";
+    $("syncedGirthNote").textContent = "";
+    body.innerHTML = empty(measurements.error);
+    return;
+  }
+  const items = SYNCED_GIRTHS.map((item) => ({ ...item, record: syncedGirthLatest(item.key) })).filter((item) => item.record);
+  card.hidden = !items.length;
+  if (!items.length) return;
+  const dates = [...new Set(items.map((item) => item.record.date))];
+  $("syncedGirthDate").textContent = dates.length === 1 ? "最近记录 " + md(dates[0]) : "各项最近一次记录";
+  body.innerHTML = items.map((item) => `<div class="synced-girth">
+    <strong>${escapeHtml(item.label)}</strong>
+    <b>${dec(item.record.value)}<small> cm</small></b>
+    <span>${md(item.record.date)}</span>
+  </div>`).join("");
+  $("syncedGirthNote").textContent = "从训记同步的围度按原始记录分侧保存。臂围、腿围与本地屈臂围、大腿围口径不同，分别显示；肩宽指双肩峰距离，与肩围分开。";
 }
 
 function renderGoals() {
@@ -5359,7 +5422,7 @@ function historyFieldColumns() {
   const spec = state.fieldSpecs;
   const group = $("historyFields").value;
   if (group === "body") {
-    return ["date", "weight_kg", "bodyfat_pct", "waist_navel_cm", "shoulder_cm", "chest_cm", "arm_flexed_cm", "thigh_cm", "s400_fat_kg", "s400_lbm_kg", "s400_muscle_kg", "s400_skeletal_muscle_kg", "s400_water_pct"].map((key) => field(key));
+    return ["date", "weight_kg", "bodyfat_pct", "waist_navel_cm", "shoulder_cm", "shoulder_width_cm", "chest_cm", "neck_cm", "hip_cm", "arm_flexed_cm", "arm_left_cm", "arm_right_cm", "forearm_left_cm", "forearm_right_cm", "thigh_cm", "thigh_left_cm", "thigh_right_cm", "calf_left_cm", "calf_right_cm", "s400_fat_kg", "s400_lbm_kg", "s400_muscle_kg", "s400_skeletal_muscle_kg", "s400_water_pct"].map((key) => field(key, SYNCED_GIRTH_LABELS[key]));
   }
   if (group === "sleep") {
     return ["date", ...SLEEP_FIELDS].map((key) => field(key));
@@ -5386,6 +5449,7 @@ function historyFieldColumns() {
       field("date"), field("fiber", "纤维 (g)"), field("sodium", "钠 (mg)"),
       field("ai_score", "AI 评分"), field("context", "情境"), field("completeness", "完整度"),
       ...Object.keys(spec).filter((key) => key !== "date").map((key) => field(key)),
+      ...SYNCED_GIRTHS.map((item) => field(item.key, item.label + " (训记)")),
     ];
   }
   return HISTORY_CORE_COLUMNS;
@@ -5411,6 +5475,10 @@ function buildHistoryEntries() {
   for (const date of Object.keys(dayContext.days || {})) historyEntryFor(date, map);
   for (const date of Object.keys(scores.days || {})) historyEntryFor(date, map);
   for (const date of Object.keys(watchWorkouts.days || {})) historyEntryFor(date, map);
+  for (const [date, day] of Object.entries(measurements.days || {})) {
+    const entry = historyEntryFor(date, map);
+    for (const [key, metric] of Object.entries(day.metrics || {})) entry[key] = metric?.value ?? "";
+  }
   return [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
@@ -5487,7 +5555,7 @@ function historyDisplayValue(entry, key) {
   if (key === "protein" || key === "carbs" || key === "fat") return dec(raw);
   if (key === "weight_kg") return raw + " kg";
   if (key === "bodyfat_pct") return raw + "%";
-  if (["waist_navel_cm", "shoulder_cm", "chest_cm", "arm_flexed_cm", "thigh_cm"].includes(key)) return raw + " cm";
+  if (key.endsWith("_cm")) return raw + " cm";
   if (key === "watch_tennis") return raw + " 分";
   return String(raw);
 }
@@ -5771,6 +5839,7 @@ async function checkLocalUpdates(){
       &&JSON.stringify(data.sleepSessions)===JSON.stringify(sleepSessions)
       &&JSON.stringify(data.scores)===JSON.stringify(scores)
       &&JSON.stringify(data.watchWorkouts)===JSON.stringify(watchWorkouts)
+      &&JSON.stringify(data.measurements)===JSON.stringify(measurements)
       &&JSON.stringify(data.goals)===JSON.stringify(goals)
       &&JSON.stringify(data.dayContext)===JSON.stringify(dayContext)
       &&JSON.stringify(data.insights)===JSON.stringify(insights)

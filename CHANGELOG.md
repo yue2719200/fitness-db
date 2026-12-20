@@ -2,6 +2,25 @@
 
 本项目使用语义化版本。公共仓库从独立 Git 历史开始，不包含任何私人健康记录或私人仓库历史。
 
+## [1.16.0] - 2026-12-20
+
+### Added
+
+- `reconcile_xunji_body.mjs` 补全训记围度映射：胸围 `chest`→`chest_cm` 写入主表；新增 `body_measurements.json` 保存 `neck`、`bot`、`arm_left/right`、`forearm_left/right`、`leg_left/right`、`cav_left/right` 与 `shoulder`（肩宽 `shoulder_width_cm`）。
+- 新增 `saveMeasurements()`、`readMeasurements()`、`readMeasurementFile()`、`measurementsFileFor()`：分侧保存数值、标签与原始字段名，使用 `.lock`、`.bak` 与原子替换，只补缺失项。`reconcile()` 返回 `missingMeasurements`、`matchedMeasurementCount`，CLI `--write-missing` 同时补主表与独立围度。
+- 总览新增「其他围度」卡片，显示各项最近一次同步记录与日期；历史明细「身体与围度」「全部主表字段」分组和 CSV 导出包含新字段；`GET /api/data` 返回 `measurements`。快照同步包含 `body_measurements.json`。
+- `upsert_health.mjs` 导出 `withFileLock`，`upsertMany` 支持 `onlyMissing` 仅补空值。合成演示数据新增 `demo-data/body_measurements.json` 与对应围度生成。
+
+### Changed
+
+- 训记 `shoulder`（肩宽）与本地 `shoulder_cm`（肩围）明确分开；训记 `arm_*`、`leg_*` 不覆盖本地固定口径 `arm_flexed_cm`、`thigh_cm`。
+- 主表仍为 47 列 Schema 1.1；围度缺失时保持为空。`APP_VERSION` 升至 `1.16.0`。
+- `scripts/check-public.mjs` 将 `body_measurements.json` 列为必须留在本地的数据文件。
+
+### Verification
+
+- `node --test` 47 项全部通过，含新增围度映射、左右分侧、冲突不覆盖、备份与损坏文件测试；`node scripts/check-public.mjs` 通过。
+
 ## [1.15.0] - 2026-12-20
 
 ### Added

@@ -15,6 +15,7 @@ const DATA_FILES = new Set([
   'daily_scores.json',
   'sleep_sessions.json',
   'watch_workouts.json',
+  'body_measurements.json',
   'activity_hourly.csv',
   'energy_time_overrides.json',
   'goals.json',

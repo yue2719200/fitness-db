@@ -13,6 +13,7 @@ import { saveScore } from '../scores.mjs';
 import { saveWatchWorkout } from '../watch_workouts.mjs';
 import { saveGoals } from '../goals.mjs';
 import { saveDayContext } from '../day_context.mjs';
+import { saveMeasurements } from '../reconcile_xunji_body.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -319,6 +320,14 @@ fs.writeFileSync(path.join(outDir, 'activity_hourly.csv'), hourly.join('\n') + '
 
 for (const [index, day] of [days[8], days[12]].entries()) {
   saveWatchWorkout(csv, watchWorkout(day, index), { now: new Date(`${day}T09:00:00+08:00`) });
+}
+
+const demoMeasurements = [
+  { date: days[8], neck_cm: 36.5, hip_cm: 95.2, arm_left_cm: 31.4, arm_right_cm: 31.6, forearm_left_cm: 26.1, forearm_right_cm: 26.3, thigh_left_cm: 54.8, thigh_right_cm: 54.9, calf_left_cm: 37.2, calf_right_cm: 37.3 },
+  { date: days[12], neck_cm: 36.3, hip_cm: 94.6, arm_left_cm: 31.6, arm_right_cm: 31.8, forearm_left_cm: 26.2, forearm_right_cm: 26.4, thigh_left_cm: 54.5, thigh_right_cm: 54.7, calf_left_cm: 37.1, calf_right_cm: 37.2 },
+];
+for (const item of demoMeasurements) {
+  saveMeasurements(csv, [item], { now: new Date(`${item.date}T09:00:00+08:00`) });
 }
 
 const scores = [

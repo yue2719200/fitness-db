@@ -9,6 +9,7 @@
 ## 功能
 
 - **47 列健康主表**：每日体重、体脂、身体成分、睡眠、步数、活动、围度与备注；缺失值保留为空，不填 0。
+- **全量围度同步**：训记身体记录中的体重、体脂、腰围、胸围写入主表；颈围、臀围、左右臂围/小臂围/腿围/小腿围与肩宽保存在独立 `body_measurements.json`，总览「其他围度」卡片与历史明细可直接查看。
 - **本地单文件界面**：`gui.html` 内联 CSS/JS，使用原生 SVG/Canvas，无 CDN、字体或前端框架依赖。
 - **热量收支**：按日估算摄入、消耗与热量差；区分训练日、休息日和步数缺失日。
 - **饮食与营养复盘**：蛋白质、碳水、脂肪、膳食纤维与钠的趋势；纤维和钠只统计完整日值。
@@ -119,7 +120,7 @@ XUNJI_DIET_KEY=... XUNJI_TRAIN_KEY=... node sync_energy.mjs 7 0
 XUNJI_BODY_KEY=... node reconcile_xunji_body.mjs --start 2025-06-01 --end 2025-06-30
 ```
 
-也可以把密钥文档路径写入本地 `profile.json` 的 `xunji` 字段。不要把密钥、密钥文档或 API 响应中的个人数据提交到仓库。训记身体接口的腰围类型实际拼写为 `weist`，核对脚本映射到本地 `waist_navel_cm`，仅补空值，冲突保留本地值。
+也可以把密钥文档路径写入本地 `profile.json` 的 `xunji` 字段。不要把密钥、密钥文档或 API 响应中的个人数据提交到仓库。训记身体接口的腰围类型实际拼写为 `weist`，核对脚本映射到本地 `waist_navel_cm`，仅补空值，冲突保留本地值。其余围度按原始记录分侧写入 `body_measurements.json`：颈围 `neck_cm`、臀围 `hip_cm`、左右臂围 `arm_left_cm`/`arm_right_cm`、左右小臂围 `forearm_left_cm`/`forearm_right_cm`、左右腿围 `thigh_left_cm`/`thigh_right_cm`、左右小腿围 `calf_left_cm`/`calf_right_cm` 与肩宽 `shoulder_width_cm`。训记 `shoulder` 是肩宽，与本地肩围 `shoulder_cm` 分开保存；训记臂围、腿围也不覆盖本地屈臂围 `arm_flexed_cm` 与大腿围 `thigh_cm`。
 
 ### 手表训练截图
 
@@ -151,7 +152,7 @@ API 在同源下新增：`POST /api/goals`、`POST /api/day-context`、`POST /ap
 
 ## 数据与隐私
 
-- 所有真实数据文件默认被 `.gitignore` 排除：`health_metrics.csv`、`energy_balance.csv`、`nutrition.json`、`daily_scores.json`、`sleep_sessions.json`、`watch_workouts.json`、`activity_hourly.csv`、`profile.json`、`goals.json`、`day_context.json`、`snapshots/` 等。
+- 所有真实数据文件默认被 `.gitignore` 排除：`health_metrics.csv`、`energy_balance.csv`、`nutrition.json`、`daily_scores.json`、`sleep_sessions.json`、`watch_workouts.json`、`body_measurements.json`、`activity_hourly.csv`、`profile.json`、`goals.json`、`day_context.json`、`snapshots/` 等。
 - 主健康表固定 47 列，日期为主键；缺失值保持为空，不自动填 0 或插值。
 - 写入采用临时文件、回读校验、滚动备份和 `.lock` 文件锁。
 - 浏览器只访问同源本地服务；服务只监听 `127.0.0.1`。

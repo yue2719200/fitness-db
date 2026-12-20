@@ -10,7 +10,7 @@
                  │
      ┌───────────┼────────────┬──────────────┬─────────────┐
      ▼           ▼            ▼              ▼             ▼
-energy_balance  nutrition   sleep_sessions  activity_hourly  watch_workouts
+energy_balance  nutrition   sleep_sessions  activity_hourly  watch_workouts  body_measurements
      │           │            │              │             │
      └───────────┴────────────┴──────────────┴─────────────┘
                  │
@@ -25,6 +25,7 @@ energy_balance  nutrition   sleep_sessions  activity_hourly  watch_workouts
 
 - `health_metrics.csv` 是健康指标的唯一主表，固定 47 列，日期 `YYYY-MM-DD` 为主键。
 - 其余文件均为按日期关联的派生或明细数据，不改变主表列数。
+- `body_measurements.json` 保存训记同步的分侧围度与肩宽；胸围 `chest_cm`、体重、体脂与腰围仍写入主表对应列。
 - `profile.json` 提供目标与模型参数；浏览器只接收脱敏后的目标参数。
 - 浏览器只访问同源 `127.0.0.1` 服务，不直接访问外部分析服务。
 
@@ -45,7 +46,7 @@ energy_balance  nutrition   sleep_sessions  activity_hourly  watch_workouts
 | `insights.mjs` | 只读洞察分析：数据体检、周报、训练进步、睡眠、餐次与围度提醒 |
 | `snapshots.mjs` | 本地快照、SHA-256 清单、恢复前安全快照与损坏拒绝 |
 | `watch_workouts.mjs` | 手表训练场次校验与保存 |
-| `reconcile_xunji_body.mjs` | 训记身体数据只读核对，映射体重/体脂/腰围 |
+| `reconcile_xunji_body.mjs` | 训记身体数据只读核对；体重/体脂/腰围/胸围写入主表，其余围度写入 `body_measurements.json` |
 
 ## 3. 主表 Schema 1.1（47 列）
 
@@ -63,6 +64,7 @@ energy_balance  nutrition   sleep_sessions  activity_hourly  watch_workouts
 - 主表写入：同目录临时文件 → `fsync` → 回读解析校验 → 滚动备份（默认 5 份）→ 原子替换。
 - 并发保护：`.lock` 独占文件锁，过期锁可恢复；批量输入先全部校验，任一条失败整批不写。
 - 派生 JSON/CSV 写入：临时文件 + 备份 + 原子替换；文件损坏时只读降级并报告错误，不覆盖原文件。
+- `body_measurements.json` 结构为 `{ version, updated, days: { "YYYY-MM-DD": { date, source, syncedAt, metrics: { key: { value, label, sourceType } } } } }`；写入使用 `.lock`、临时文件、`.bak` 与原子替换，只补缺失项，冲突保留原值。`GET /api/data` 返回 `measurements`，快照包含该文件。
 - 备份、锁、真实数据文件均在 `.gitignore` 中排除。
 
 ## 5. 档案配置与热量模型

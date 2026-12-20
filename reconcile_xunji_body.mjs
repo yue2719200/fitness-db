@@ -1,16 +1,13 @@
 /**
- * 训记身体数据 vs 本地 health_metrics.csv 只读差异核对工具
- * 默认仅只读比对、绝不自动覆盖已有冲突数据、绝不打印 API Key。
+ * 训记身体数据 vs 本地围度记录只读核对工具。
+ * 主表仅补体重、体脂、腰围、胸围；其他围度与肩宽保存在独立 body_measurements.json。
+ * 默认仅比对，绝不覆盖已有记录，绝不打印 API Key。
  *
  * 用法示例：
  *   node reconcile_xunji_body.mjs --start 2025-01-01 --end 2025-01-31
- *   node reconcile_xunji_body.mjs --from-cache body_full_cache.json
  *   node reconcile_xunji_body.mjs --from-cache body_full_cache.json --write-missing
  *
- * 鉴权：
- *   优先读取环境变量 XUNJI_BODY_KEY，否则读取 profile.json 的
- *   xunji.bodyKeyDoc 指向的本地密钥文档，或显式传入 --key-doc。
- *   脚本源码与输出均不包含任何密钥。
+ * 鉴权：优先环境变量 XUNJI_BODY_KEY，其次 profile.json 的 xunji.bodyKeyDoc。
  */
 
 import fs from "node:fs";
@@ -21,11 +18,33 @@ import { loadProfile } from "./profile.mjs";
 import { CSV_PATH, loadCsv, upsertMany, isValidDateStr, isBlank } from "./upsert_health.mjs";
 
 const BODY_QUERY_URL = "https://api.xunjiapp.cn/open/body/query_gzip";
-const MAPPED_TYPES = {
+const MEASUREMENTS_VERSION = 1;
+
+export const MAPPED_TYPES = {
   weight: { col: "weight_kg", unit: "kg", label: "体重" },
   bodyfat: { col: "bodyfat_pct", unit: "%", label: "体脂率" },
   weist: { col: "waist_navel_cm", unit: "cm", label: "腰围" },
+  chest: { col: "chest_cm", unit: "cm", label: "胸围" },
 };
+
+// 训记的 shoulder 是肩宽，不能写入主表的 shoulder_cm（肩围）。
+export const SIDE_MEASUREMENTS = {
+  neck: { key: "neck_cm", label: "颈围", unit: "cm" },
+  bot: { key: "hip_cm", label: "臀围", unit: "cm" },
+  arm_left: { key: "arm_left_cm", label: "左臂围", unit: "cm" },
+  arm_right: { key: "arm_right_cm", label: "右臂围", unit: "cm" },
+  forearm_left: { key: "forearm_left_cm", label: "左小臂围", unit: "cm" },
+  forearm_right: { key: "forearm_right_cm", label: "右小臂围", unit: "cm" },
+  leg_left: { key: "thigh_left_cm", label: "左腿围", unit: "cm" },
+  leg_right: { key: "thigh_right_cm", label: "右腿围", unit: "cm" },
+  cav_left: { key: "calf_left_cm", label: "左小腿围", unit: "cm" },
+  cav_right: { key: "calf_right_cm", label: "右小腿围", unit: "cm" },
+  shoulder: { key: "shoulder_width_cm", label: "肩宽", unit: "cm" },
+};
+
+const SIDE_BY_KEY = Object.fromEntries(
+  Object.entries(SIDE_MEASUREMENTS).map(([apiType, spec]) => [spec.key, { ...spec, apiType }])
+);
 
 function todayLocalStr() {
   const now = new Date();
@@ -50,9 +69,7 @@ function defaultStartDate() {
 
 function readBodyKey(keyDocPath = "") {
   const envKey = credentialFromText(process.env.XUNJI_BODY_KEY);
-  if (envKey) {
-    return envKey;
-  }
+  if (envKey) return envKey;
   if (!keyDocPath) {
     throw new Error("未设置环境变量 XUNJI_BODY_KEY，也未配置 profile.json 的 xunji.bodyKeyDoc");
   }
@@ -66,7 +83,7 @@ function readBodyKey(keyDocPath = "") {
   return m[1];
 }
 
-async function fetchXunjiBody(startDate, endDate, keyDocPath) {
+export async function fetchXunjiBody(startDate, endDate, keyDocPath) {
   const key = readBodyKey(keyDocPath);
   const resp = await fetch(BODY_QUERY_URL, {
     method: "POST",
@@ -108,12 +125,117 @@ function numEqual(a, b, eps = 1e-6) {
   return Math.abs(Number(a) - Number(b)) <= eps;
 }
 
+export function measurementsFileFor(csv = CSV_PATH) {
+  const name = path.basename(csv) === "health_metrics.csv"
+    ? "body_measurements.json"
+    : path.basename(csv) + ".body_measurements.json";
+  return path.join(path.dirname(csv), name);
+}
+
+export function readMeasurementFile(csv = CSV_PATH) {
+  const file = measurementsFileFor(csv);
+  if (!fs.existsSync(file)) return { version: MEASUREMENTS_VERSION, updated: null, days: {} };
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
+  } catch {
+    throw new Error("围度同步文件不是合法 JSON，请检查 body_measurements.json 与备份");
+  }
+  if (!data || data.version !== MEASUREMENTS_VERSION || !data.days || typeof data.days !== "object" || Array.isArray(data.days)) {
+    throw new Error("围度同步文件结构异常，请检查 body_measurements.json 与备份");
+  }
+  const days = {};
+  for (const [date, day] of Object.entries(data.days)) {
+    if (!isValidDateStr(date) || !day || typeof day !== "object" || Array.isArray(day)) {
+      throw new Error(`围度同步文件 ${date} 结构异常`);
+    }
+    const rawMetrics = day.metrics && typeof day.metrics === "object" && !Array.isArray(day.metrics) ? day.metrics : {};
+    const metrics = {};
+    for (const [key, metric] of Object.entries(rawMetrics)) {
+      const spec = SIDE_BY_KEY[key];
+      const value = Number(metric?.value);
+      if (!spec || metric?.sourceType !== spec.apiType || !Number.isFinite(value) || value <= 0 || value > 300) {
+        throw new Error(`围度同步文件 ${date} 的 ${key} 记录无效`);
+      }
+      metrics[key] = { value, label: spec.label, sourceType: spec.apiType };
+    }
+    days[date] = { date, source: "xunji", syncedAt: day.syncedAt || null, metrics };
+  }
+  return { version: MEASUREMENTS_VERSION, updated: data.updated || null, days };
+}
+
+export function readMeasurements(csv = CSV_PATH) {
+  try {
+    return readMeasurementFile(csv);
+  } catch (error) {
+    return { version: MEASUREMENTS_VERSION, updated: null, days: {}, error: error.message };
+  }
+}
+
+export function saveMeasurements(csv, items, { now = new Date() } = {}) {
+  if (!Array.isArray(items)) throw new Error("围度同步数据必须是数组");
+  if (!items.length) return { wrote: false, added: 0, message: "无缺失围度需要补写" };
+  const normalized = items.map((item) => {
+    const date = String(item?.date ?? "");
+    if (!isValidDateStr(date)) throw new Error(`围度记录日期无效：${date}`);
+    const metrics = {};
+    for (const [key, value] of Object.entries(item)) {
+      if (key === "date") continue;
+      const spec = SIDE_BY_KEY[key];
+      const num = Number(value);
+      if (!spec) throw new Error(`未识别的围度字段：${key}`);
+      if (!Number.isFinite(num) || num <= 0 || num > 300) throw new Error(`${date} ${spec.label} 数值无效`);
+      metrics[key] = num;
+    }
+    return { date, metrics };
+  });
+  const file = measurementsFileFor(csv);
+  const lock = file + ".lock";
+  const tmp = file + "." + process.pid + ".tmp";
+  let fd;
+  try {
+    fd = fs.openSync(lock, "wx");
+  } catch {
+    const error = new Error("围度同步文件正被占用，请稍后重试");
+    error.code = "EBUSY";
+    throw error;
+  }
+  try {
+    const data = readMeasurementFile(csv);
+    let added = 0;
+    const stamp = now.toISOString();
+    for (const item of normalized) {
+      for (const [key, value] of Object.entries(item.metrics)) {
+        const existing = data.days[item.date]?.metrics?.[key];
+        if (existing !== undefined) continue;
+        if (!data.days[item.date]) {
+          data.days[item.date] = { date: item.date, source: "xunji", syncedAt: stamp, metrics: {} };
+        }
+        const spec = SIDE_BY_KEY[key];
+        data.days[item.date].metrics[key] = { value, label: spec.label, sourceType: spec.apiType };
+        data.days[item.date].syncedAt = stamp;
+        added += 1;
+      }
+    }
+    if (!added) return { wrote: false, added: 0, message: "本地已有全部围度，未覆盖", file };
+    data.updated = stamp;
+    fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + "\n", { encoding: "utf8", flush: true });
+    if (fs.existsSync(file)) fs.copyFileSync(file, file + ".bak");
+    fs.renameSync(tmp, file);
+    return { wrote: true, added, file };
+  } finally {
+    fs.closeSync(fd);
+    fs.rmSync(lock, { force: true });
+    fs.rmSync(tmp, { force: true });
+  }
+}
+
 export function reconcile(apiData, csvPath, startDate, endDate) {
   const records = apiData.res?.records || [];
   const truncated = Boolean(apiData.res?.truncated);
   const { map: localMap } = loadCsv(csvPath);
+  const localMeasurements = readMeasurementFile(csvPath);
 
-  // 按 datestr 聚合本地可映射指标（同日多条取 id 最大者并标记）
   const remoteByDate = new Map();
   const multiPerDay = [];
   const otherMetrics = [];
@@ -121,7 +243,9 @@ export function reconcile(apiData, csvPath, startDate, endDate) {
   for (const r of records) {
     const d = r.datestr;
     if (!d || !isValidDateStr(d)) continue;
-    const spec = MAPPED_TYPES[r.type];
+    const mainSpec = MAPPED_TYPES[r.type];
+    const sideSpec = SIDE_MEASUREMENTS[r.type];
+    const spec = mainSpec || sideSpec;
     const unitOk = !spec || isBlank(r.unit) || String(r.unit).trim().toLowerCase() === spec.unit;
     if (!spec || !unitOk) {
       otherMetrics.push({
@@ -130,7 +254,7 @@ export function reconcile(apiData, csvPath, startDate, endDate) {
         label: r.label || r.type,
         value: r.value,
         unit: r.unit || "",
-        reason: spec ? `单位与本地 ${spec.col}（${spec.unit}）不一致` : "未映射到本地列",
+        reason: spec ? `单位与本地 ${mainSpec ? mainSpec.col : sideSpec.key}（${spec.unit}）不一致` : "未映射到本地列",
       });
       continue;
     }
@@ -139,16 +263,18 @@ export function reconcile(apiData, csvPath, startDate, endDate) {
     const existing = slot[r.type];
     const curId = Number(r.id ?? 0);
     if (!existing) {
-      slot[r.type] = { id: curId, value: r.value };
+      slot[r.type] = { id: curId, value: r.value, side: Boolean(sideSpec) };
     } else {
       multiPerDay.push({ date: d, type: r.type, keptId: Math.max(existing.id, curId), values: [existing.value, r.value] });
-      if (curId >= existing.id) slot[r.type] = { id: curId, value: r.value };
+      if (curId >= existing.id) slot[r.type] = { id: curId, value: r.value, side: Boolean(sideSpec) };
     }
   }
 
   const missingInLocal = [];
+  const missingMeasurements = [];
   const conflicts = [];
   const matched = [];
+  let matchedMeasurementCount = 0;
   const localOnlyInRange = [];
 
   const remoteDates = [...remoteByDate.keys()].sort();
@@ -156,24 +282,40 @@ export function reconcile(apiData, csvPath, startDate, endDate) {
     const rem = remoteByDate.get(d);
     const loc = localMap.get(d);
     const missingItem = { date: d };
-    let hasMissing = false;
+    const missingGirths = { date: d };
+    let hasMissingMain = false;
+    let hasMissingSide = false;
 
     for (const [apiType, spec] of Object.entries(MAPPED_TYPES)) {
-      if (!rem[apiType] || isBlank(rem[apiType].value)) continue;
-      const csvCol = spec.col;
-      const rVal = rem[apiType].value;
-      const lVal = loc ? loc[csvCol] : "";
+      const item = rem[apiType];
+      if (!item || isBlank(item.value)) continue;
+      const lVal = loc ? loc[spec.col] : "";
       if (isBlank(lVal)) {
-        missingItem[csvCol] = rVal;
-        hasMissing = true;
-      } else if (!numEqual(lVal, rVal)) {
-        conflicts.push({ date: d, field: csvCol, xunji: Number(rVal), local: Number(lVal) });
+        missingItem[spec.col] = item.value;
+        hasMissingMain = true;
+      } else if (!numEqual(lVal, item.value)) {
+        conflicts.push({ date: d, field: spec.col, xunji: Number(item.value), local: Number(lVal) });
       } else {
-        matched.push({ date: d, field: csvCol, value: Number(rVal) });
+        matched.push({ date: d, field: spec.col, value: Number(item.value) });
       }
     }
 
-    if (hasMissing) missingInLocal.push(missingItem);
+    for (const [apiType, spec] of Object.entries(SIDE_MEASUREMENTS)) {
+      const item = rem[apiType];
+      if (!item || isBlank(item.value)) continue;
+      const lMetric = localMeasurements.days[d]?.metrics?.[spec.key];
+      if (lMetric === undefined) {
+        missingGirths[spec.key] = Number(item.value);
+        hasMissingSide = true;
+      } else if (!numEqual(lMetric.value, item.value)) {
+        conflicts.push({ date: d, field: spec.key, xunji: Number(item.value), local: lMetric.value });
+      } else {
+        matchedMeasurementCount += 1;
+      }
+    }
+
+    if (hasMissingMain) missingInLocal.push(missingItem);
+    if (hasMissingSide) missingMeasurements.push(missingGirths);
   }
 
   for (const [d, loc] of [...localMap.entries()].sort()) {
@@ -193,7 +335,9 @@ export function reconcile(apiData, csvPath, startDate, endDate) {
     remoteRecordCount: records.length,
     remoteDateCount: remoteDates.length,
     matchedFieldCount: matched.length,
+    matchedMeasurementCount,
     missingInLocal,
+    missingMeasurements,
     conflicts,
     localOnlyInRange,
     multiPerDay,
@@ -236,15 +380,17 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToP
     const report = reconcile(apiData, csvPath, effectiveStart, effectiveEnd);
 
     let writeResult = null;
+    let measurementWriteResult = null;
     if (writeMissing) {
-      if (report.missingInLocal.length > 0) {
-        writeResult = upsertMany(report.missingInLocal, { csvPath, migrate: false });
-      } else {
-        writeResult = { wrote: false, message: "无缺失字段需要补写" };
-      }
+      writeResult = report.missingInLocal.length > 0
+        ? upsertMany(report.missingInLocal, { csvPath, migrate: false })
+        : { wrote: false, message: "主表无缺失字段需要补写" };
+      measurementWriteResult = report.missingMeasurements.length > 0
+        ? saveMeasurements(csvPath, report.missingMeasurements)
+        : { wrote: false, added: 0, message: "无缺失围度需要补写" };
     }
 
-    console.log(JSON.stringify({ ...report, writeResult }, null, 2));
+    console.log(JSON.stringify({ ...report, writeResult, measurementWriteResult }, null, 2));
   } catch (err) {
     console.error(`核对失败: ${err.message}`);
     process.exit(1);
