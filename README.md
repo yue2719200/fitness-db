@@ -1,5 +1,11 @@
 # Fitness DB · 本地健康日志
 
+### v1.18.0 · 手表身体成分与能量得分
+
+总览 → 身体成分与能量 → 录入手表，或在数据录入页按所选日期打开。按 7 / 30 / 90 天查看两台设备的独立曲线。各卡显示各自最新日期，表格以所选指标最近配对日为先，缺配对时展示最近有其他配对的日期。表减主的体脂差单位为百分点。点击行切换指标。上身优先参考手表，下肢和整体优先参考主表。局部变化看各部位最近两次围度。
+
+历史明细 → 手表成分与能量可筛选和导出。截图转成 JSON 后用 node watch_metrics.mjs --file <文件> 导入，例如 `{"date":"2025-06-10","energy_score":83,"body":{"body_water_kg":42.3}}`。缺测字段省略，能量分独立于睡眠分和 AI 评分。
+
 一个本地优先、零外部依赖的个人健康数据记录与复盘工具。它把体重、体脂、睡眠、活动、饮食与力量训练保存为可审计的 CSV/JSON，并用单文件离线网页展示趋势、热量收支、营养估算和每日复盘。
 
 项目面向希望自己掌握健康数据的人：默认只监听 `127.0.0.1`，不包含遥测，不需要账号，也不会自动把数据上传到云端。
@@ -162,7 +168,7 @@ API 在同源下新增：`POST /api/goals`、`POST /api/day-context`、`POST /ap
 ## 测试与发布前检查
 
 ```bash
-node --test energy.test.mjs nutrition.test.mjs sleep_sessions.test.mjs reconcile_xunji_body.test.mjs scores.test.mjs watch_workouts.test.mjs profile.test.mjs goals.test.mjs day_context.test.mjs insights.test.mjs snapshots.test.mjs
+node --test energy.test.mjs nutrition.test.mjs sleep_sessions.test.mjs reconcile_xunji_body.test.mjs scores.test.mjs watch_workouts.test.mjs watch_metrics.test.mjs profile.test.mjs goals.test.mjs day_context.test.mjs insights.test.mjs snapshots.test.mjs
 node --check profile.mjs
 node --check sync_energy.mjs
 node --check reconcile_xunji_body.mjs

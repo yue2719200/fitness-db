@@ -23,7 +23,7 @@
 ## 测试
 
 ```bash
-node --test energy.test.mjs nutrition.test.mjs sleep_sessions.test.mjs reconcile_xunji_body.test.mjs scores.test.mjs watch_workouts.test.mjs profile.test.mjs goals.test.mjs day_context.test.mjs insights.test.mjs snapshots.test.mjs
+node --test energy.test.mjs nutrition.test.mjs sleep_sessions.test.mjs reconcile_xunji_body.test.mjs scores.test.mjs watch_workouts.test.mjs watch_metrics.test.mjs profile.test.mjs goals.test.mjs day_context.test.mjs insights.test.mjs snapshots.test.mjs
 node --check profile.mjs
 node --check sync_energy.mjs
 node --check reconcile_xunji_body.mjs
@@ -48,3 +48,7 @@ node scripts/check-public.mjs
 1. 私人版本：在本地仓库更新、测试、提交并打本地版本标签；不配置公共远端，不推送私人数据。
 2. 公共版本：移植通用代码、更新通用示例配置和合成演示数据、重写脱敏文档、运行测试与脱敏检查，再提交并推送 GitHub。
 3. 每次更新都要检查公共版是否意外带入了私人参数、日期、路径、截图或数据文件。
+
+### v1.18.0 · 手表身体成分与能量得分
+
+手表指标统一使用 watch_metrics.mjs 与独立 watch_metrics.json。分别校验截图日期、体水分 kg、能量得分与等级。只写截图有值的字段，禁止按部位拆分全身指标或用手表填主表。发布前运行 watch_metrics.test.mjs，公开样例仅使用合成记录。

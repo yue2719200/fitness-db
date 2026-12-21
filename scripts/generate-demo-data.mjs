@@ -10,6 +10,7 @@ import { upsertMany, readDatabase } from '../upsert_health.mjs';
 import { syncEnergy } from '../sync_energy.mjs';
 import { saveSleepDay, readSleepSessions } from '../sleep_sessions.mjs';
 import { saveScore } from '../scores.mjs';
+import { saveWatchMetricDays } from '../watch_metrics.mjs';
 import { saveWatchWorkout } from '../watch_workouts.mjs';
 import { saveGoals } from '../goals.mjs';
 import { saveDayContext } from '../day_context.mjs';
@@ -269,6 +270,27 @@ async function demoRequest(type, params) {
   return trainingByDate.get(params.datestr);
 }
 await syncEnergy({ csv, days: dayCount, offset: 1, today: addDays(days.at(-1), 1), request: demoRequest, profile });
+
+const watchDays = days.map((date,index) => {
+  const row = healthRow(date,index);
+  const fat = round(row.bodyfat_pct + 1.2 + Math.sin(index)*0.3);
+  return {
+    date,
+    source: 'manual',
+    energy_score: 73 + ((index*7)%21),
+    body: {
+      weight_kg: row.weight_kg,
+      bodyfat_pct: fat,
+      skeletal_muscle_kg: round(row.s400_skeletal_muscle_kg + 0.7),
+      fat_mass_kg: round(row.weight_kg*fat/100),
+      body_water_kg: round(row.s400_water_kg - 0.6),
+      bmi: row.s400_bmi,
+      bmr_kcal: row.s400_bmr_kcal - 16,
+    },
+    notes: '合成演示数据',
+  };
+});
+saveWatchMetricDays(csv,watchDays,{now:new Date(days.at(-1)+'T10:00:00Z')});
 
 saveGoals(
   csv,

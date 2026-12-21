@@ -159,3 +159,9 @@ energy_balance  nutrition   sleep_sessions  activity_hourly  watch_workouts  bod
 - 真实健康数据、`profile.json`、备份、截图、导出和密钥留在本地，均被 `.gitignore` 排除。
 - 服务不监听公网，不发送遥测；外部同步仅在用户显式执行时发生。
 - `scripts/check-public.mjs` 在公共提交前检查数据文件、私人配置、路径和令牌模式。
+
+### v1.18.0 · 手表身体成分与能量得分
+
+watch_metrics.mjs 按日期管理 watch_metrics.json（version、updated、days）。GET /api/data → watchMetrics，同源 POST /api/watch-metrics 提交 date、version（新建 0）、source、body、energy_score、energy_grade、notes。body 键为 weight_kg、bodyfat_pct、skeletal_muscle_kg、fat_mass_kg、body_water_kg、bmi、bmr_kcal。部分字段合并，显式 null 清字段，clear:true 清整日手表指标。CLI 数组在一个锁内校验、备份和原子提交，重复相同数据跳过。快照包含此侧表。
+
+主表 47 列。体重、体脂取主表（可含手动及训练应用同步数据），其他对比取 s400_*，水分使用质量。分设备按日断线，仅同日同字段算差，至少两对才显示平均差。能量得分按记录日对照睡眠、精力与前一日训练，不参与收支和 AI 权重。

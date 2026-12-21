@@ -919,6 +919,43 @@ section.enter .fade{animation:fadeIn .6s ease both}
   .history-tools input[type=date]{width:calc(50% - 25px)}
   .history-tools select{max-width:100%;width:100%}
 }
+
+#watchPanel{grid-column:1/-1}
+#wmMetric{border:1px solid var(--line);border-radius:9px;padding:6px 9px;background:var(--surface);color:var(--text);font:inherit}
+#wmPairs{font-size:13px;font-variant-numeric:tabular-nums}
+#wmPairs>*{width:100%;display:grid;align-items:center;grid-template-columns:1.45fr 1fr 1fr 1fr;gap:4px;text-align:right;padding:7px;border-bottom:1px solid var(--line)}
+#wmPairs span:first-child{text-align:left}
+#wmPairs button[aria-pressed=true]{background:var(--tint);border-radius:8px;color:var(--accent)}
+#wmPairs button:hover{background:var(--soft)}
+#wmPairs>div{color:var(--muted);font-size:12px}
+#wmEnergy svg{display:block;font-size:11px}
+.wm-region em{display:block;font-size:13px;font-style:normal;color:var(--accent);font-weight:650;margin:8px 0}
+#watchPanel .card-title,.wm-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.wm-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);gap:var(--pad);margin-top:14px}
+.wm-grid>div{min-width:0}
+.wm-side{background:var(--soft);border-radius:16px;padding:16px}
+.wm-side p,#watchPanel p{color:var(--muted);font-size:13px;line-height:1.6;margin:7px 0}
+.wm-devices,.wm-region,#wmInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.wm-devices>div{padding:12px;border-radius:14px;background:var(--tint);color:var(--accent)}
+.wm-devices>div+div{background:color-mix(in srgb,var(--violet) 11%,var(--surface));color:var(--violet)}
+.wm-devices strong,.wm-ring{font-size:24px;line-height:1.4;font-variant-numeric:tabular-nums}
+.wm-devices small,.wm-region small{display:block;color:var(--muted);font-size:12px}
+.wm-devices b,.wm-region b{display:block;font-size:13px}
+.wm-devices strong{display:block;color:var(--text)}
+.wm-ring{background:conic-gradient(var(--teal) var(--fill),var(--line) 0);border-radius:50%;padding:6px}
+.wm-ring b{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--surface)}
+.wm-region>div{border-left:3px solid var(--teal);padding-left:10px}
+.wm-region>div:first-child{border-color:var(--violet)}
+.wm-region span{display:block;font-size:13px;margin-top:7px}
+#wmChart svg{font-size:11px;display:block}
+#wmForm label{display:block;color:var(--muted);font-size:13px}
+#wmForm input{display:block;width:100%;margin-top:4px;min-width:0}
+#wmForm input:focus{outline:2px solid var(--teal)}
+#wmDialog{max-height:90dvh;overflow:auto}
+#wmForm .wm-row{margin-top:12px}
+#wmError{color:var(--orange)}
+@media(max-width:840px){.wm-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.wm-side{padding:11px}.wm-devices>div{padding:9px}.wm-devices strong{font-size:20px}.wm-region{gap:6px}.wm-region>div{padding-left:6px}}
 </style>
 </head>
 <body>
@@ -1018,6 +1055,40 @@ section.enter .fade{animation:fadeIn .6s ease both}
           <span id="measureTip"></span>
           <button class="launch-lab" data-lab><i data-icon="compare"></i>试调对比</button>
           <button class="text-btn" id="goMeasure">录入围度<i data-icon="right"></i></button>
+        </div>
+      </section>
+      <section class="card" id="watchPanel">
+        <div class="card-title">
+          <h2><i data-icon="compare"></i>身体成分与能量</h2>
+          <div class="actions">
+            <div id="wmRange" class="switch" aria-label="手表分析时段">
+              <button data-period="7">7 天</button><button data-period="30" aria-pressed="true">30 天</button><button data-period="90">90 天</button>
+            </div>
+            <button id="wmOpen" class="text-btn"><i data-icon="edit"></i>录入手表</button>
+          </div>
+        </div>
+        <p id="wmWarning" role="alert" hidden></p>
+        <div class="wm-grid">
+          <div>
+            <div class="wm-row">
+              <select id="wmMetric" aria-label="身体成分对比指标"></select>
+              <span class="small" id="wmDiff"></span>
+            </div>
+            <div class="wm-devices" id="wmValues"></div>
+            <div id="wmChart"></div>
+            <p id="wmSummary"></p>
+            <div id="wmPairs"></div>
+          </div>
+          <div class="wm-side">
+            <div class="wm-row">
+              <div><b>三星能量得分</b><p id="wmGrade"></p></div>
+              <div id="wmRing" class="wm-ring"></div>
+            </div>
+            <div id="wmEnergy"></div>
+            <p id="wmContext"></p>
+            <div class="wm-region" id="wmRegion"></div>
+            <p>上身、下肢分别参考手表和秤的测量路径。两者均估算全身成分，局部变化看实测围度。</p>
+          </div>
         </div>
       </section>
       <div class="pair">
@@ -1231,6 +1302,7 @@ section.enter .fade{animation:fadeIn .6s ease both}
           <button id="btnNextDay" title="后一天" aria-label="后一天"><i data-icon="right"></i></button>
         </div>
         <button id="btnToday">今天</button><button id="btnYesterday">昨天</button>
+        <button id="wmEntry">手表成分与能量</button>
         <span id="rowStatus" class="pill"></span>
       </div>
       <div class="actions save-actions">
@@ -1363,6 +1435,7 @@ section.enter .fade{animation:fadeIn .6s ease both}
         <option value="sleep">睡眠</option>
         <option value="activity">活动与恢复</option>
         <option value="diet">饮食与营养</option>
+        <option value="watchMetrics">手表成分与能量</option>
         <option value="s400">体脂秤</option>
         <option value="all">全部主表字段</option>
       </select>
@@ -1380,6 +1453,19 @@ section.enter .fade{animation:fadeIn .6s ease both}
 </main>
 <button id="toTop" type="button" aria-label="回到顶部"><i data-icon="up"></i></button>
 <div id="tip" role="tooltip" hidden></div>
+<dialog id="wmDialog" aria-labelledby="wmTitle">
+  <form id="wmForm">
+    <div class="wm-row"><h2 id="wmTitle">手表记录</h2><button type="button" data-close>取消</button></div>
+    <label>测量日期<input type="date" id="wmDate" required></label>
+    <div id="wmInputs"></div>
+    <label>备注<input id="wmNotes" maxlength="300"></label>
+    <p id="wmError" role="alert"></p>
+    <div class="wm-row">
+      <button id="wmClear" type="button">清空该日手表指标</button>
+      <button class="primary" id="wmSave" type="submit">保存手表数据</button>
+    </div>
+  </form>
+</dialog>
 <dialog id="sleepDialog" aria-labelledby="sleepDialogTitle">
   <form id="sleepSessionForm">
     <div class="card-title">
@@ -1578,6 +1664,7 @@ const PHASE_TYPES = [
 ];
 let sleepSessions = { days: {} };
 let scores = { version: 1, updated: null, days: {} };
+let watchMetrics = {days:{}};
 let watchWorkouts = { version: 1, updated: null, days: {} };
 let measurements = { version: 1, updated: null, days: {} };
 let goals = { version: 1, revision: 0, updated: null, phases: [] };
@@ -2393,6 +2480,7 @@ function applyLocalData(data,keepDate){
   hourly=data.hourly??{days:{}};
   sleepSessions=data.sleepSessions??{days:{}};
   scores=data.scores??{version:1,updated:null,days:{}};
+  watchMetrics=data.watchMetrics??{days:{}};
   watchWorkouts=data.watchWorkouts??{version:1,updated:null,days:{}};
   measurements=data.measurements??{version:1,updated:null,days:{}};
   goals=data.goals??{version:1,revision:0,updated:null,phases:[]};
@@ -3604,8 +3692,236 @@ function activityPlot(data,sleep){
     box.insertAdjacentHTML('beforeend','<div class="breakdown">'+[...keys].map(([n,c])=>key(n,c)).join('')+'</div>');
   }
 }
+const watchBodyFields = [
+  ["bodyfat_pct", "体脂率", "%", "bodyfat_pct"],
+  ["skeletal_muscle_kg", "骨骼肌", "kg", "s400_skeletal_muscle_kg"],
+  ["fat_mass_kg", "脂肪量", "kg", "s400_fat_kg"],
+  ["body_water_kg", "身体水分", "kg", "s400_water_kg"],
+  ["bmi", "BMI", "", "s400_bmi"],
+  ["bmr_kcal", "基础代谢", "kcal", "s400_bmr_kcal"],
+  ["weight_kg", "体重", "kg", "weight_kg"],
+];
+const watchColumns = [
+  ...watchBodyFields.map(([key,label,unit]) => ["wm_"+key, "手表"+label+(unit?" ("+unit+")":"")]),
+  ["wm_score","三星能量得分"], ["wm_grade","能量等级"], ["wm_notes","手表备注"], ["wm_source","手表来源"]
+];
+let watchPeriod = 30;
+
+function drawWatchSeries(id, days, series, unit, height) {
+  const box = $(id);
+  const width = box.clientWidth;
+  const samples = days.filter(day => series.some(s => day[s.key] != null));
+  if (!samples.length || !width) {
+    box.replaceChildren();
+    return;
+  }
+  const values = samples.flatMap(day => series.map(s => day[s.key])).filter(v => v != null);
+  const margin = Math.max(0.5, (Math.max(...values)-Math.min(...values)) * 0.12);
+  const scale = [Math.max(0, Math.min(...values)-margin), Math.max(...values)+margin];
+  if (id === "wmEnergy") scale.splice(0, 2, 0, 100);
+  const {x,y,line,text,bottomLabels} = frame(width,height,days[0].date,state.today,38,20);
+  let svg = bottomLabels;
+  for (const fraction of [0,0.5,1]) {
+    const val = scale[0]+(scale[1]-scale[0])*fraction;
+    const pos = y(val,scale);
+    svg += line(38,pos,width-20,pos,'stroke-dasharray="4 4"') + text(32,pos+4,Number(val.toFixed(1)),"end");
+  }
+  for (const s of series) {
+    let previous;
+    for (const day of days) {
+      const val = day[s.key];
+      if (val == null) {
+        previous = null;
+        continue;
+      }
+      const px = x(day), py = y(val,scale);
+      if (previous) svg += line(previous.x,previous.y,px,py,'style="stroke:'+s.color+';stroke-width:2.4"');
+      svg += '<circle cx="'+px+'" cy="'+py+'" r="'+s.radius+'" fill="'+s.color+'"/>';
+      previous = {x:px, y:py};
+    }
+  }
+  chartFrame(box,height,svg,samples.map(day => ({
+    x:x(day),
+    text:[day.date,...series.filter(s=>day[s.key]!=null).map(s=>s.name+" "+day[s.key]+unit)].join("\n")
+  })));
+}
+
+function watchRegion(label,device,items,reference) {
+  let html = "<div><b>"+label+"</b><small>"+device+"</small>";
+  if (reference) html += "<em>全身体脂 "+reference.value+"%<small>"+md(reference.date)+" · 全身估算</small></em>";
+  for (const [name,key] of items) {
+    const samples = [];
+    for (const day of Object.values(measurements.days)) {
+      if (day.date > state.today) continue;
+      const value = numeric(day.metrics?.[key]?.value);
+      if (value !== null) samples.push({date:day.date,value});
+    }
+    if (key === "chest_cm") {
+      for (const row of rows) {
+        const value = numeric(row.chest_cm);
+        if (value !== null && row.date <= state.today) samples.push({date:row.date,value});
+      }
+    }
+    samples.sort((a,b)=>a.date.localeCompare(b.date));
+    const last = samples.at(-1), prev = samples.at(-2);
+    const detail = prev ? " · 较 "+md(prev.date)+" "+watchDelta(last.value-prev.value)+" cm" : "";
+    html += "<span>"+name+" "+(last ? last.value+" cm<small>"+md(last.date)+detail+"</small>" : "—")+"</span>";
+  }
+  return html+"</div>";
+}
+function watchDelta(n) {
+  const rounded = Number(n.toFixed(2));
+  return (rounded>0?"+":"")+rounded;
+}
+function renderWatchMetrics() {
+  const [key,label,unit,main] = watchBodyFields[$("wmMetric").selectedIndex];
+  $("wmWarning").hidden = !watchMetrics.error;
+  $("wmWarning").textContent = watchMetrics.error || "";
+  const days = Array.from({length:watchPeriod},(_,index)=>{
+    const date = shiftDate(state.today, index+1-watchPeriod);
+    const row = state.rowsByDate.get(date);
+    const record = watchMetrics.days[date];
+    return {date, scale:numeric(row?.[main]), watch:record?.body?.[key], score:record?.energy_score};
+  });
+  const pairs = days.filter(r=>r.scale!=null && r.watch!=null);
+  const latestPair = pairs.at(-1);
+  const deltaUnit = unit==="%"?" 个百分点":unit;
+  $("wmDiff").textContent = latestPair ? md(latestPair.date)+" 同日差 "+watchDelta(latestPair.watch-latestPair.scale)+deltaUnit : "暂无同日配对";
+  const series = [
+    {key:"scale",name:"主表 · S400 优先",color:teal,radius:4},
+    {key:"watch",name:"Galaxy Watch 6",color:violet,radius:2.8}
+  ];
+  $("wmValues").innerHTML = series.map(s=>{
+    const last = days.findLast(day=>day[s.key]!=null);
+    return "<div><b>"+s.name+"</b><strong>"+(last?last[s.key]+" "+unit:"—")+"</strong><small>"+(last?last.date:"时段内未记录")+"</small></div>";
+  }).join("");
+  drawWatchSeries("wmChart",days,series,unit,182);
+  $("wmSummary").textContent = pairs.length === 1 ? "仅有 1 天同日数据，暂不判断长期偏差。" : pairs.length ? pairs.length+" 天同日记录 · 手表相对主表的平均差 "+watchDelta(pairs.reduce((sum,r)=>sum+r.watch-r.scale,0)/pairs.length)+deltaUnit : "在同一天记录两台设备的"+label+"，即可对比差值。";
+  const pairedDays = days.filter(d => watchMetrics.days[d.date]?.body && state.rowsByDate.has(d.date));
+  const paired = latestPair ?? pairedDays.findLast(d => watchBodyFields.some(([k,,,m])=>
+    watchMetrics.days[d.date].body[k]!=null && numeric(state.rowsByDate.get(d.date)[m])!=null));
+  const table = $("wmPairs");
+  table.replaceChildren();
+  if (paired) {
+    const row = state.rowsByDate.get(paired.date);
+    const body = watchMetrics.days[paired.date].body;
+    table.innerHTML = "<div><span>"+md(paired.date)+" 同日</span><span>主表</span><span>手表</span><span>表 − 主</span></div>";
+    for (const [k,name,u,m] of watchBodyFields) {
+      const a = numeric(row[m]), b = body[k];
+      const difference = a!=null && b!=null ? watchDelta(b-a) : "—";
+      const button = document.createElement("button");
+      button.setAttribute("aria-pressed",String(key===k));
+      button.innerHTML = "<span>"+name+" "+u+"</span><span>"+(a??"—")+"</span><span>"+(b??"—")+"</span><span>"+difference+"</span>";
+      button.onclick = ()=>{
+        $("wmMetric").value = k;
+        renderWatchMetrics();
+      };
+      table.append(button);
+    }
+  }
+  const watchFat = days.findLast(d=>watchMetrics.days[d.date]?.body?.bodyfat_pct!=null);
+  const scaleFat = days.findLast(d=>numeric(state.rowsByDate.get(d.date)?.bodyfat_pct)!=null);
+  const upperRef = watchFat && {date:watchFat.date,value:watchMetrics.days[watchFat.date].body.bodyfat_pct};
+  const lowerRef = scaleFat && {date:scaleFat.date,value:numeric(state.rowsByDate.get(scaleFat.date).bodyfat_pct)};
+  $("wmRegion").innerHTML = watchRegion("上身","Watch 6 参考",[["胸围","chest_cm"],["左臂","arm_left_cm"],["右臂","arm_right_cm"],["左小臂","forearm_left_cm"],["右小臂","forearm_right_cm"]],upperRef)
+    + watchRegion("下肢","S400 优先",[["臀围","hip_cm"],["左大腿","thigh_left_cm"],["右大腿","thigh_right_cm"],["左小腿","calf_left_cm"],["右小腿","calf_right_cm"]],lowerRef);
+  const last = days.findLast(day=>day.score!=null);
+  $("wmRing").style.setProperty("--fill",(last?.score??0)+"%");
+  $("wmRing").innerHTML = "<b>"+(last?.score??"—")+"</b>";
+  $("wmGrade").textContent = last ? last.date+" "+watchMetrics.days[last.date].energy_grade : "等待手表截图或手动录入";
+  drawWatchSeries("wmEnergy",days,[{key:"score",name:"能量得分",color:teal,radius:3}]," 分",122);
+  const context = [];
+  if (last) {
+    const prev = shiftDate(last.date,-1);
+    const score = watchMetrics.days[prev]?.energy_score;
+    if (score!=null) context.push("较前日 "+watchDelta(last.score-score)+" 分");
+    const row = state.rowsByDate.get(last.date);
+    if (numeric(row?.sleep_actual_min)!=null) context.push("实睡 "+fmtMin(+row.sleep_actual_min));
+    if (numeric(row?.sleep_hr_avg_bpm)!=null) context.push("睡眠心率 "+row.sleep_hr_avg_bpm+" bpm");
+    if (numeric(row?.energy_subjective)!=null) context.push("精力 "+row.energy_subjective+"/5");
+    const workout = energyData.rows.find(r=>r.date===prev);
+    if (workout?.training) {
+      const minutes = Number(workout.minutes || 0)+Number(workout.tennis || 0);
+      context.push("前日 "+workout.training+(minutes ? " "+minutes+" 分钟" : ""));
+    }
+  }
+  $("wmContext").textContent = context.join(" · ");
+}
+$("wmMetric").innerHTML = watchBodyFields.map(([key,label,unit])=>'<option value="'+key+'">'+label+' '+unit+'</option>').join("");
+$("wmMetric").onchange = renderWatchMetrics;
+for (const button of $("wmRange").children) {
+  button.onclick = () => {
+    watchPeriod = Number(button.dataset.period);
+    for (const other of $("wmRange").children) other.setAttribute("aria-pressed",String(other===button));
+    renderWatchMetrics();
+  };
+}
+
+let watchDraft;
+function loadWatchDraft() {
+  const date = $("wmDate").value;
+  const entry = watchMetrics.days[date];
+  delete $("wmForm").dataset.dirty;
+  watchDraft = {date, version:entry?.version ?? 0};
+  $("wmInputs").innerHTML = [...watchBodyFields,["score","能量得分","分"]].map(([key,label,unit]) =>
+    '<label>'+label+' '+unit+'<input id="wm_'+key+'" type="number" step="any"></label>'
+  ).join("")+'<label>能量等级<input maxlength="40" id="wm_grade"></label>';
+  for (const [key] of watchBodyFields) $("wm_"+key).value = entry?.body?.[key] ?? "";
+  $("wm_score").value = entry?.energy_score ?? "";
+  $("wm_grade").value = entry?.energy_grade ?? "";
+  $("wmNotes").value = entry?.notes ?? "";
+  $("wmClear").hidden = !entry;
+  $("wmError").textContent = watchMetrics.error || "";
+}
+function openWatchForm(date) {
+  $("wmDate").value = date;
+  loadWatchDraft();
+  $("wmDialog").showModal();
+}
+$("wmDate").onchange = ()=>{
+  if ($("wmForm").dataset.dirty && !confirm("切换日期会放弃未保存的手表编辑，继续？")) {
+    $("wmDate").value = watchDraft.date;
+    return;
+  }
+  loadWatchDraft();
+};
+$("wmForm").oninput = event=>{
+  if (event.target !== $("wmDate")) $("wmForm").dataset.dirty = "1";
+};
+$("wmOpen").onclick = ()=>openWatchForm(state.today);
+$("wmEntry").onclick = ()=>openWatchForm(state.currentDate);
+$("wmForm").onsubmit = e=>{
+  e.preventDefault();
+  const body = Object.fromEntries(watchBodyFields.map(([key])=>[key,$("wm_"+key).value]));
+  saveWatchDraft({...watchDraft,body,energy_score:$("wm_score").value,energy_grade:$("wm_grade").value,notes:$("wmNotes").value,source:"manual"});
+};
+$("wmClear").onclick = ()=>{
+  if (confirm("清空 "+watchDraft.date+" 的手表身体成分、能量得分和备注？")) saveWatchDraft({...watchDraft,clear:true});
+};
+async function saveWatchDraft(input) {
+  const form = $("wmForm");
+  const controls = [...form.querySelectorAll("input,button")];
+  for (const control of controls) control.disabled = true;
+  try {
+    const response = await fetch("/api/watch-metrics",{
+      method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(input)
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw Error(result.error || "保存失败");
+    watchMetrics = result.watchMetrics;
+    $("wmDialog").close();
+    if (activePage==="overview") renderWatchMetrics();
+    showBanner("success","已更新 "+input.date+" 的手表记录");
+  } catch (error) {
+    $("wmError").textContent = error.message;
+  } finally {
+    for (const control of controls) control.disabled = false;
+  }
+}
+
 function renderPlots(){
   if(activePage!=='overview'||!state.today)return;
+  renderWatchMetrics();
   hideTip();
   const end=state.today;
   let start=rangeDays?shiftDate(end,1-rangeDays):rows[0]?.date??end;
@@ -5464,6 +5780,7 @@ function historyFieldColumns() {
       field("energy_status", "收支状态"),
     ];
   }
+  if (group === "watchMetrics") return [field("date"), ...watchColumns.map(([k,l])=>field(k,l))];
   if (group === "s400") {
     return ["date", ...S400_FIELDS].map((key) => field(key));
   }
@@ -5472,6 +5789,7 @@ function historyFieldColumns() {
       field("date"), field("fiber", "纤维 (g)"), field("sodium", "钠 (mg)"),
       field("ai_score", "AI 评分"), field("context", "情境"), field("completeness", "完整度"),
       ...Object.keys(spec).filter((key) => key !== "date").map((key) => field(key)),
+      ...watchColumns.map(([key,label])=>field(key,label)),
       ...SYNCED_GIRTHS.map((item) => field(item.key, item.label + " (训记)")),
     ];
   }
@@ -5497,6 +5815,14 @@ function buildHistoryEntries() {
   }
   for (const date of Object.keys(dayContext.days || {})) historyEntryFor(date, map);
   for (const date of Object.keys(scores.days || {})) historyEntryFor(date, map);
+  for (const day of Object.values(watchMetrics.days)) {
+    const entry = historyEntryFor(day.date,map);
+    for (const [key] of watchBodyFields) entry["wm_"+key] = day.body?.[key] ?? "";
+    entry.wm_score = day.energy_score;
+    entry.wm_grade = day.energy_grade;
+    entry.wm_notes = day.notes;
+    entry.wm_source = day.source;
+  }
   for (const date of Object.keys(watchWorkouts.days || {})) historyEntryFor(date, map);
   for (const [date, day] of Object.entries(measurements.days || {})) {
     const entry = historyEntryFor(date, map);
@@ -5600,10 +5926,11 @@ function renderHistory() {
   historyColumns = historyFieldColumns();
   $("historyHead").innerHTML = "<tr>" + historyColumns.map((column) => `<th>${escapeHtml(column.label)}</th>`).join("") + "</tr>";
   historyVisible = buildHistoryEntries().filter((entry) => {
+    if ($("historyFields").value === "watchMetrics" && !watchMetrics.days[entry.date]) return false;
     if (from && entry.date < from) return false;
     if (to && entry.date > to) return false;
     const searchable = [
-      entry.date, entry.notes || "", entry.__energy?.training || "", contextPlainText(entry.date),
+      entry.date, entry.notes || "", entry.wm_notes || "", entry.__energy?.training || "", contextPlainText(entry.date),
     ].join(" ").toLowerCase();
     if (term && !searchable.includes(term)) return false;
     if (status === "missing_core" && historyCoreComplete(entry)) return false;
@@ -5861,6 +6188,7 @@ async function checkLocalUpdates(){
       &&JSON.stringify(data.nutrition)===JSON.stringify(nutrition)&&JSON.stringify(data.hourly)===JSON.stringify(hourly)
       &&JSON.stringify(data.sleepSessions)===JSON.stringify(sleepSessions)
       &&JSON.stringify(data.scores)===JSON.stringify(scores)
+      &&JSON.stringify(data.watchMetrics)===JSON.stringify(watchMetrics)
       &&JSON.stringify(data.watchWorkouts)===JSON.stringify(watchWorkouts)
       &&JSON.stringify(data.measurements)===JSON.stringify(measurements)
       &&JSON.stringify(data.goals)===JSON.stringify(goals)

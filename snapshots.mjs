@@ -22,6 +22,7 @@ function dataFilesFor(csv) {
     { key: "nutrition", file: named("nutrition.json", ".nutrition.json") },
     { key: "scores", file: named("daily_scores.json", ".scores.json") },
     { key: "sleep", file: named("sleep_sessions.json", ".sleep_sessions.json") },
+    { key: "watchMetrics", file: named("watch_metrics.json", ".watch_metrics.json") },
     { key: "watch", file: named("watch_workouts.json", ".watch_workouts.json") },
     { key: "measurements", file: named("body_measurements.json", ".body_measurements.json") },
     { key: "hourly", file: named("activity_hourly.csv", ".hourly.csv") },

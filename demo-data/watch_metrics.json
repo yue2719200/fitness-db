@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "updated": "2025-06-14T10:00:00.000Z",
+  "days": {
+    "2025-06-01": {
+      "date": "2025-06-01",
+      "version": 1,
+      "source": "manual",
+      "body": {
+        "weight_kg": 72.6,
+        "bodyfat_pct": 23,
+        "skeletal_muscle_kg": 26.8,
+        "fat_mass_kg": 16.7,
+        "body_water_kg": 42.2,
+        "bmi": 23.7,
+        "bmr_kcal": 1624
+      },
+      "energy_score": 73,
+      "energy_grade": "",
+      "notes": "合成演示数据"
+    },
+    "2025-06-02": {
+      "date": "2025-06-02",
+      "version": 1,
+      "source": "manual",
+      "body": {
+        "weight_kg": 72.7,
+        "bodyfat_pct": 23.4,
+        "skeletal_muscle_kg": 26.8,
+        "fat_mass_kg": 17,
+        "body_water_kg": 42.3,
+        "bmi": 23.7,
+        "bmr_kcal": 1627
+      },
+      "energy_score": 80,
+      "energy_grade": "",
+      "notes": "合成演示数据"
+    },
+    "2025-06-03": {
+      "date": "2025-06-03",
+      "version": 1,
+      "source": "manual",
+      "body": {
+        "weight_kg": 72.6,
+        "bodyfat_pct": 23.4,
+        "skeletal_muscle_kg": 26.8,
+        "fat_mass_kg": 17,
+        "body_water_kg": 42.2,
+        "bmi": 23.7,
+        "bmr_kcal": 1630
+      },
+      "energy_score": 87,
+      "energy_grade": "",
+      "notes": "合成演示数据"
+    },
+    "2025-06-04": {
+      "date": "2025-06-04",
+      "version": 1,
+      "source": "manual",
+      "body": {
+        "weight_kg": 72.4,
+        "bodyfat_pct": 23,
+        "skeletal_muscle_kg": 26.7,
+        "fat_mass_kg": 16.7,
+        "body_water_kg": 42.1,
+        "bmi": 23.6,
+        "bmr_kcal": 1633
+      },
+      "energy_score": 73,
+      "energy_grade": "",
+      "notes": "合成演示数据"
+    },
+    "2025-06-05": {
+      "date": "2025-06-05",
+      "version": 1,
+      "source": "manual",
+      "body": {
+        "weight_kg": 72.3,
+        "bodyfat_pct": 22.7,
+        "skeletal_muscle_kg": 26.7,
+        "fat_mass_kg": 16.4,
+        "body_water_kg": 42.1,
+        "bmi": 23.6,
+        "bmr_kcal": 1624
+      },
+      "energy_score": 80,
+      "energy_grade": "",
+      "notes": "合成演示数据"
+    },
+    "2025-06-06": {
+      "date": "2025-06-06",
+      "version": 1,
+      "source": "manual",
+      "body": {
+        "weight_kg": 72.5,
+        "bodyfat_pct": 22.5,
+        "skeletal_muscle_kg": 26.8,
+        "fat_mass_kg": 16.3,
+        "body_water_kg": 42.2,
+        "bmi": 23.7,
+        "bmr_kcal": 1627
+      },
+      "energy_score": 87,
+      "energy_grade": "",
+      "notes": "合成演示数据"
+    },
+    "2025-06-07": {
+      "date": "2025-06-07",
+      "version": 1,
+      "source": "manual",
+      "body": {
+        "weight_kg": 72.6,
+        "bodyfat_pct": 22.6,
+        "skeletal_muscle_kg": 26.9,
+        "fat_mass_kg": 16.4,
+        "body_water_kg": 42.2,
+        "bmi": 23.7,
+        "bmr_kcal": 1630
+      },
+      "energy_score": 73,
+      "energy_grade": "",
+      "notes": "合成演示数据"
+    },
+    "2025-06-08": {
+      "date": "2025-06-08",
+      "version": 1,
+      "source": "manual",
+      "body": {
+        "weight_kg": 72.4,
+        "bodyfat_pct": 22.9,
+        "skeletal_muscle_kg": 26.8,
+        "fat_mass_kg": 16.6,
+        "body_water_kg": 42.1,
+        "bmi": 23.6,
+        "bmr_kcal": 1633
+      },
+      "energy_score": 80,
+      "energy_grade": "",
+      "notes": "合成演示数据"
+    },
+    "2025-06-09": {
+      "date": "2025-06-09",
+      "version": 1,
+      "source": "manual",
+      "body": {
+        "weight_kg": 72.2,
+        "bodyfat_pct": 23.1,
+        "skeletal_muscle_kg": 26.7,
+        "fat_mass_kg": 16.7,
+        "body_water_kg": 42,
+        "bmi": 23.6,
+        "bmr_kcal": 1624
+      },
+      "energy_score": 87,
+      "energy_grade": "",
+      "notes": "合成演示数据"
+    },
+    "2025-06-10": {
+      "date": "2025-06-10",
+      "version": 1,
+      "source": "manual",
+      "body": {
+        "weight_kg": 72.1,
+        "bodyfat_pct": 23,
+        "skeletal_muscle_kg": 26.7,
+        "fat_mass_kg": 16.6,
+        "body_water_kg": 41.9,
+        "bmi": 23.5,
+        "bmr_kcal": 1627
+      },
+      "energy_score": 73,
+      "energy_grade": "",
+      "notes": "合成演示数据"
+    },
+    "2025-06-11": {
+      "date": "2025-06-11",
+      "version": 1,
+      "source": "manual",
+      "body": {
+        "weight_kg": 72.3,
+        "bodyfat_pct": 22.7,
+        "skeletal_muscle_kg": 26.7,
+        "fat_mass_kg": 16.4,
+        "body_water_kg": 42.1,
+        "bmi": 23.6,
+        "bmr_kcal": 1630
+      },
+      "energy_score": 80,
+      "energy_grade": "",
+      "notes": "合成演示数据"
+    },
+    "2025-06-12": {
+      "date": "2025-06-12",
+      "version": 1,
+      "source": "manual",
+      "body": {
+        "weight_kg": 72.4,
+        "bodyfat_pct": 22.5,
+        "skeletal_muscle_kg": 26.8,
+        "fat_mass_kg": 16.3,
+        "body_water_kg": 42.1,
+        "bmi": 23.6,
+        "bmr_kcal": 1633
+      },
+      "energy_score": 87,
+      "energy_grade": "",
+      "notes": "合成演示数据"
+    },
+    "2025-06-13": {
+      "date": "2025-06-13",
+      "version": 1,
+      "source": "manual",
+      "body": {
+        "weight_kg": 72.2,
+        "bodyfat_pct": 22.5,
+        "skeletal_muscle_kg": 26.8,
+        "fat_mass_kg": 16.2,
+        "body_water_kg": 42,
+        "bmi": 23.6,
+        "bmr_kcal": 1624
+      },
+      "energy_score": 73,
+      "energy_grade": "",
+      "notes": "合成演示数据"
+    },
+    "2025-06-14": {
+      "date": "2025-06-14",
+      "version": 1,
+      "source": "manual",
+      "body": {
+        "weight_kg": 72,
+        "bodyfat_pct": 22.7,
+        "skeletal_muscle_kg": 26.7,
+        "fat_mass_kg": 16.3,
+        "body_water_kg": 41.9,
+        "bmi": 23.5,
+        "bmr_kcal": 1627
+      },
+      "energy_score": 80,
+      "energy_grade": "",
+      "notes": "合成演示数据"
+    }
+  }
+}

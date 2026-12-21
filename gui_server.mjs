@@ -13,6 +13,7 @@ import { readHourly } from './activity_hourly.mjs';
 import { readSleepSessions, saveSleepDay } from "./sleep_sessions.mjs";
 import { readScores } from "./scores.mjs";
 import { readMeasurements } from "./reconcile_xunji_body.mjs";
+import { readWatchMetrics, saveWatchMetricDay } from "./watch_metrics.mjs";
 import { readWatchWorkouts } from "./watch_workouts.mjs";
 import { readGoals, saveGoals } from "./goals.mjs";
 import { readDayContext, saveDayContext } from "./day_context.mjs";
@@ -147,6 +148,7 @@ function buildDataResponse({ csvPath, profile, pinnedToday, today }) {
     today,
     appVersion: APP_VERSION,
     measurements: readMeasurements(csvPath),
+    watchMetrics: readWatchMetrics(csvPath),
     profile: toClientProfile(profile),
     nutrition,
     hourly,
@@ -261,6 +263,23 @@ export function createGuiServer({ port = 4318, csvPath = CSV_PATH, profilePath =
         } catch (error) {
           const status = ["ECONFLICT", "EBUSY"].includes(error?.code) ? 409 : 400;
           sendJson(res, status, { ok: false, error: error?.message || "目标阶段保存失败" });
+        }
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/watch-metrics") {
+        if (!req.headers.origin || !isAllowedOrigin(req, port) || !req.headers["content-type"]?.startsWith("application/json")) {
+          sendJson(res, 403, { error: "仅接受本机页面的手表记录" });
+          return;
+        }
+        try {
+          const input = await readJsonBody(req);
+          if (!Number.isInteger(input?.version)) throw Error("请提供记录版本");
+          const result = saveWatchMetricDay(csvPath, input);
+          sendJson(res, 200, { ok: true, ...result });
+        } catch (error) {
+          const status = ["ECONFLICT", "EBUSY"].includes(error?.code) ? 409 : 400;
+          sendJson(res, status, { ok: false, error: error.message });
         }
         return;
       }
