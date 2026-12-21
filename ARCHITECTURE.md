@@ -160,6 +160,12 @@ energy_balance  nutrition   sleep_sessions  activity_hourly  watch_workouts  bod
 - 服务不监听公网，不发送遥测；外部同步仅在用户显式执行时发生。
 - `scripts/check-public.mjs` 在公共提交前检查数据文件、私人配置、路径和令牌模式。
 
+### v1.18.1 · 总览展示逻辑
+
+`renderWatchMetrics()` 按指标构建主表与手表序列。两张读数卡各用所选时段内该来源最近两次有效值。差值摘要取最近的同日同指标配对，表格优先用该日期，缺配对时可显示其他指标的最近配对日并标注日期。`drawWatchSeries()` 按连续日期分段，孤立测量只画点。`renderRecovery()` 使用独立的近七日窗口。
+
+`paintScene()` 将分区模式纳入画面缓存。总览用两色表示参考设备，试调和编辑使用原模型。`regionDetail()` 按字段和侧别找上次值，左右差须同日两侧都有记录。局部围度来自主表与围度侧表，设备的全身成分只进入双设备图。
+
 ### v1.18.0 · 手表身体成分与能量得分
 
 watch_metrics.mjs 按日期管理 watch_metrics.json（version、updated、days）。GET /api/data → watchMetrics，同源 POST /api/watch-metrics 提交 date、version（新建 0）、source、body、energy_score、energy_grade、notes。body 键为 weight_kg、bodyfat_pct、skeletal_muscle_kg、fat_mass_kg、body_water_kg、bmi、bmr_kcal。部分字段合并，显式 null 清字段，clear:true 清整日手表指标。CLI 数组在一个锁内校验、备份和原子提交，重复相同数据跳过。快照包含此侧表。

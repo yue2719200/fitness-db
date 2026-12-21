@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CSV_PATH, isValidDateStr, loadCsv, readDatabase } from './upsert_health.mjs';
 
-export const APP_VERSION = '1.18.0';
+export const APP_VERSION = '1.18.1';
 const sourceColumns = ['date','intake','protein','carbs','fat','meals','training','minutes','gross','tennis','synced','model'];
 const columns = [...sourceColumns,'steps','weight','net','burn','gap','status','times','strength'];
 const dateStamp = date => date.toISOString().slice(0,10);

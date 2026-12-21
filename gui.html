@@ -839,12 +839,6 @@ section.enter .fade{animation:fadeIn .6s ease both}
 .measure-card strong{display:block;font-size:13px}
 .measure-card span{display:block;font-size:11px;color:var(--muted);line-height:1.5}
 .measure-card button{margin-top:8px;border:0;background:var(--surface);border:1px solid var(--line);color:var(--accent);font-size:11px;padding:5px 8px;border-radius:8px}
-.synced-girths{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:9px;margin-top:12px}
-.synced-girth{padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:var(--soft);min-width:0}
-.synced-girth strong{display:block;font-size:12px;color:var(--muted);font-weight:600}
-.synced-girth b{display:block;font-size:20px;font-variant-numeric:tabular-nums;line-height:1.35;margin-top:2px}
-.synced-girth b small{font-size:11px;color:var(--muted);font-weight:500}
-.synced-girth span{display:block;font-size:11px;color:var(--muted)}
 .snapshot-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .snapshot-row strong{font-size:12.5px}
 .snapshot-row small{display:block;color:var(--muted);font-size:11px;margin-top:2px;line-height:1.45}
@@ -920,42 +914,165 @@ section.enter .fade{animation:fadeIn .6s ease both}
   .history-tools select{max-width:100%;width:100%}
 }
 
-#watchPanel{grid-column:1/-1}
-#wmMetric{border:1px solid var(--line);border-radius:9px;padding:6px 9px;background:var(--surface);color:var(--text);font:inherit}
-#wmPairs{font-size:13px;font-variant-numeric:tabular-nums}
-#wmPairs>*{width:100%;display:grid;align-items:center;grid-template-columns:1.45fr 1fr 1fr 1fr;gap:4px;text-align:right;padding:7px;border-bottom:1px solid var(--line)}
-#wmPairs span:first-child{text-align:left}
-#wmPairs button[aria-pressed=true]{background:var(--tint);border-radius:8px;color:var(--accent)}
+/* 身体成分、分区测量与能量 */
+.wm-row,#wmMetric,.device-label,.device-value,.wm-expand,.region-row,.arm-bars,#regionKey{display:flex;align-items:center;gap:8px}
+.wm-row{justify-content:space-between;flex-wrap:wrap}
+#watchPanel,#wmRecovery,.body-card{min-width:0;font-variant-numeric:tabular-nums}
+#watchPanel .actions{flex-wrap:wrap;gap:12px}
+#wmMetric{border-bottom:1px solid var(--line);margin:10px 0 18px;gap:clamp(10px,1.6vw,30px);overflow-x:auto;scrollbar-width:thin}
+#wmMetric button{padding:11px 2px;border:0;border-radius:0;border-bottom:3px solid transparent;background:none;color:var(--muted);font-size:13px;gap:5px}
+#wmMetric button[aria-pressed=true]{color:var(--accent);border-color:var(--teal);font-weight:700}
+#wmMetric button:hover{color:var(--accent)}
+#wmMetric .icon{width:16px;height:16px}
+.wm-layout{display:grid;grid-template-columns:minmax(240px,29%) minmax(0,1fr);gap:clamp(18px,3vw,44px)}
+#wmValues{display:grid;gap:10px}
+.wm-device{--ink:var(--teal);padding:13px 16px;background:linear-gradient(115deg,color-mix(in srgb,var(--ink) 10%,var(--surface)),color-mix(in srgb,var(--ink) 4%,var(--surface)));border-radius:14px;position:relative;overflow:hidden}
+.wm-device+.wm-device{--ink:var(--violet)}
+.wm-device .icon{width:22px;height:22px}
+.device-label{font-size:13px;font-weight:650;color:var(--ink)}
+.device-label small{margin-left:auto;font-weight:400}
+.device-value{margin-top:5px;align-items:baseline;gap:4px;flex-wrap:wrap}
+.device-value b{font-size:30px;line-height:1.2;letter-spacing:-1px}
+.device-value span,#watchPanel small,#wmRecovery small,#siteInfo small,#siteRows small{font-size:12px;color:var(--muted);font-weight:450}
+.device-value small{margin-left:auto}
+.wm-graph{align-self:center;min-width:0;font-size:13px}
+.wm-graph svg{display:block;font-size:11px;touch-action:pan-y;overflow:visible}
+.wm-graph .cursor{opacity:0;pointer-events:none;stroke:var(--muted);stroke-dasharray:3 4}
+.wm-graph circle:hover{stroke-width:5}
+#wmDetails,#siteDetails{border-top:1px solid var(--line);margin-top:14px}
+#wmDetails summary,#siteDetails summary{list-style:none;font-size:13px;padding:12px 0 0;justify-content:space-between;line-height:1.5}
+#wmDetails summary::-webkit-details-marker,#siteDetails summary::-webkit-details-marker{display:none}
+#wmDetails[open] summary svg,#siteDetails[open] summary svg{transform:rotate(180deg)}
+.wm-expand,#siteDetails summary{color:var(--accent);font-weight:600}
+.wm-expand{flex-shrink:0}
+#wmDetails summary span{margin:0;padding:0;background:none}
+#wmDiff{font-weight:500;color:var(--text)}
 #wmPairs button:hover{background:var(--soft)}
+#wmPairs span{white-space:normal}
+#wmMetric button{flex-shrink:0}
+#siteRows{max-height:255px;overflow:auto}
+#wmWarning{color:var(--err)}
+#wmSummary{margin:10px 0}
+#siteInfo small{font-size:11px}
+#siteInfo .wm-row{gap:3px}
+
+#wmPairs>*{width:100%;display:grid;align-items:center;grid-template-columns:1.4fr repeat(3,1fr);font-size:13px;text-align:right;padding:9px 12px;border:0;border-bottom:1px solid var(--line);border-radius:0;gap:4px}
+#wmPairs span:first-child{text-align:left}
+#wmPairs button[aria-pressed=true]{background:var(--tint);color:var(--accent);border-radius:9px}
 #wmPairs>div{color:var(--muted);font-size:12px}
-#wmEnergy svg{display:block;font-size:11px}
-.wm-region em{display:block;font-size:13px;font-style:normal;color:var(--accent);font-weight:650;margin:8px 0}
-#watchPanel .card-title,.wm-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
-.wm-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,1fr);gap:var(--pad);margin-top:14px}
-.wm-grid>div{min-width:0}
-.wm-side{background:var(--soft);border-radius:16px;padding:16px}
-.wm-side p,#watchPanel p{color:var(--muted);font-size:13px;line-height:1.6;margin:7px 0}
-.wm-devices,.wm-region,#wmInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
-.wm-devices>div{padding:12px;border-radius:14px;background:var(--tint);color:var(--accent)}
-.wm-devices>div+div{background:color-mix(in srgb,var(--violet) 11%,var(--surface));color:var(--violet)}
-.wm-devices strong,.wm-ring{font-size:24px;line-height:1.4;font-variant-numeric:tabular-nums}
-.wm-devices small,.wm-region small{display:block;color:var(--muted);font-size:12px}
-.wm-devices b,.wm-region b{display:block;font-size:13px}
-.wm-devices strong{display:block;color:var(--text)}
-.wm-ring{background:conic-gradient(var(--teal) var(--fill),var(--line) 0);border-radius:50%;padding:6px}
-.wm-ring b{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:var(--surface)}
-.wm-region>div{border-left:3px solid var(--teal);padding-left:10px}
-.wm-region>div:first-child{border-color:var(--violet)}
-.wm-region span{display:block;font-size:13px;margin-top:7px}
-#wmChart svg{font-size:11px;display:block}
+#wmRecoveryBody{display:grid;grid-template-columns:auto 1fr minmax(280px,41%);gap:var(--pad);align-items:center;margin-top:15px}
+#wmGrade{margin-right:auto}
+#wmRing{position:relative;display:grid;place-items:center}
+#wmRing svg{width:108px;transform:rotate(-90deg)}
+#wmRing strong{position:absolute;font-size:31px;line-height:1}
+#wmContext{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+#wmContext>div{display:grid;gap:4px}
+#wmContext small{display:flex;align-items:center;gap:5px}
+#wmContext .icon{width:15px;height:15px;color:var(--teal)}
+#wmContext b{font-size:15px;overflow-wrap:anywhere}
+#wmRecovery.compact{background:linear-gradient(100deg,var(--surface),var(--soft));padding-block:15px}
+#wmRecovery.compact h2 .icon{color:var(--accent)}
+#wmRecovery.compact #wmGrade{font-size:12px}
+.body-modes{margin:12px 0 3px}
+#bodyMap{min-height:326px;max-height:415px}
+#regionKey{font-size:11.5px;gap:5px}
+#regionKey button{color:var(--accent);font-size:inherit;min-height:30px;padding:0 2px;gap:0;border:none;background:transparent}
+#regionKey button:hover{text-decoration:underline}
+#regionKey button:first-child{color:var(--violet)}
+#regionKey button:before{content:"";width:7px;height:7px;display:inline-block;background:currentColor;border-radius:50%;margin-right:4px}
+#bodyMap .upper{--teal:var(--violet);--accent:var(--violet)}
+#bodyMap .map-label.selected{background:color-mix(in srgb,var(--teal) 10%,transparent)}
+#siteInfo{background:var(--soft);border-radius:12px;padding:11px 13px;margin-top:9px;font-size:13px}
+#siteInfo p,#siteRows p{margin:5px 0 0;line-height:1.5;font-size:12px}
+#siteDetails{margin-top:9px}
+#siteDetails summary{padding-top:9px}
+.region-row{width:100%;border:0;border-radius:0;justify-content:space-between;white-space:normal;text-align:left;border-bottom:1px solid var(--line);padding:8px 0;font-size:13px}
+.region-row>span:last-child{text-align:right}
+.arm-bars{font-size:12px;margin-top:8px;gap:5px}
+.arm-bars i{flex:1;display:flex;height:6px;border-radius:5px;background:var(--line);overflow:hidden}
+.arm-bars i:first-of-type{justify-content:flex-end}
+.arm-bars i:before{content:"";width:var(--fraction);background:var(--bar);border-radius:5px}
+#wmInputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(prefers-reduced-motion:no-preference){
+  .wm-trace{animation:wmTrace .55s ease-out}
+  .wm-device,.wm-graph svg{animation:wmFade .28s ease-out}
+  #wmRing .score-arc{animation:wmArc .65s ease-out}
+  @keyframes wmTrace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  @keyframes wmArc{from{stroke-dasharray:0 100}}
+  @keyframes wmFade{from{opacity:.4;transform:translateY(3px)}}
+}
+@media(max-width:840px){
+  .wm-layout{grid-template-columns:minmax(0,1fr)}
+  #wmValues{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #wmRecoveryBody{grid-template-columns:auto minmax(0,1fr)}
+  #wmRecovery .wm-graph{grid-column:1/-1}
+  #wmRecovery .wm-row{gap:8px}
+  #wmMetric{margin-bottom:12px}
+}
+@media(max-width:560px){
+  .wm-device{padding:11px}
+  .wm-device .icon{width:17px;height:17px}
+  .device-label{flex-wrap:wrap;gap:4px;font-size:12px}
+  .device-label small{flex-basis:100%}
+  .device-value b{font-size:25px}
+  .device-value small{flex-basis:100%}
+  #wmMetric{gap:15px}
+  #wmPairs>*{padding:9px 1px;font-size:12px}
+  .wm-expand{font-size:12px;gap:0}
+  #wmRing svg{width:76px}
+  #wmRing strong{font-size:24px}
+  #wmContext{gap:10px 5px}
+  #wmContext b{font-size:13px}
+  #wmRecoveryBody{gap:10px}
+  #wmGrade{order:3;flex-basis:100%}
+  #wmRecovery h2{font-size:15px}
+  #wmRecovery .text-btn{font-size:12px}
+  #wmDetails summary{font-size:12px}
+  #wmChart svg{font-size:10px}
+}
+
+@media(min-width:1031px){
+  #weightPlot.split,#fatPlot{flex:1 1 0;min-height:205px;contain:size}
+}
+@media(max-width:740px){
+  #wmMetric{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;background:var(--soft);border:0;border-radius:12px;padding:4px}
+  #wmMetric button{grid-column:span 3;padding:9px 0;border:0;border-radius:9px;font-size:12px}
+  #wmMetric button:nth-last-child(-n+3){grid-column:span 4}
+  #wmMetric button[aria-pressed=true]{background:var(--surface);box-shadow:var(--shadow)}
+  #wmMetric button:focus-visible{outline-offset:-2px}
+}
+@media(max-width:430px){
+  #wmMetric .icon{display:none}
+  #wmValues{gap:7px}
+  .wm-device{padding:10px 9px}
+  .device-label{font-size:11.5px}
+  #watchPanel .device-value small{font-size:11px;margin-left:0}
+}
+@media(max-width:355px){
+  .wm-device .icon{display:none}
+  #wmMetric button{font-size:11px}
+  #watchPanel .device-value small{font-size:10.5px}
+  .device-value b{font-size:23px}
+  #wmDetails summary{gap:6px;flex-wrap:wrap}
+}
+#wmDialog{width:min(440px,94vw)}
+#wmDialog .wm-row{gap:9px}
+#wmInputs label{min-width:0}
+#wmInputs input{width:100%}
+#wmInputs label:nth-last-child(-n+2){background:var(--soft);border-radius:10px;padding:9px;color:var(--accent)}
+#wmInputs label:has(#wm_weight_kg){grid-column:1/-1}
+#wmInputs label:nth-last-child(-n+2) input{background:var(--surface)}
 #wmForm label{display:block;color:var(--muted);font-size:13px}
-#wmForm input{display:block;width:100%;margin-top:4px;min-width:0}
+#wmForm input{display:block;width:100%;min-width:0;margin-top:5px;padding:8px 10px;font-size:16px;line-height:1.25;color:var(--text);border:1px solid var(--line);border-radius:9px;background:var(--soft)}
+#wmForm .wm-row:first-child{margin:0 0 12px}
+#wmForm [data-close],#wmClear{background:none;border:0;color:var(--muted);font-size:13px;padding:9px 4px}
+#wmClear{color:var(--err)}
+#wmSave{margin-left:auto}
+#wmError:empty{display:none}
 #wmForm input:focus{outline:2px solid var(--teal)}
 #wmDialog{max-height:90dvh;overflow:auto}
 #wmForm .wm-row{margin-top:12px}
 #wmError{color:var(--orange)}
-@media(max-width:840px){.wm-grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:480px){.wm-side{padding:11px}.wm-devices>div{padding:9px}.wm-devices strong{font-size:20px}.wm-region{gap:6px}.wm-region>div{padding-left:6px}}
 </style>
 </head>
 <body>
@@ -1049,48 +1166,67 @@ section.enter .fade{animation:fadeIn .6s ease both}
           <span id="overviewMass"></span>
           <span id="overviewRatio"></span>
         </div>
+        <div class="wm-row body-modes">
+          <div class="switch" id="regionMode" role="group" aria-label="人体显示模式">
+            <button data-mode="zones" aria-pressed="true">设备分区</button>
+            <button data-mode="measure" aria-pressed="false">围度</button>
+          </div>
+          <span id="regionKey"><button data-region="chest_cm">上身 · 手表</button><button data-region="thigh_cm">下肢 · 秤</button></span>
+        </div>
         <div id="bodyMap" class="anatomy"></div>
-        <div class="rotate-hint" title="按身高、体重和已测围度绘制，缺测处沿用基础轮廓"><i data-icon="rotate"></i>左右拖动旋转 · 体型仅供参考</div>
+        <div class="rotate-hint"><i data-icon="rotate"></i>拖动旋转，点选测点查看变化</div>
+        <div id="siteInfo" aria-live="polite"></div>
+        <details id="siteDetails">
+          <summary>围度明细与左右对比 <i data-icon="down"></i></summary>
+          <div id="siteRows"></div>
+        </details>
         <div class="body-tip">
           <span id="measureTip"></span>
           <button class="launch-lab" data-lab><i data-icon="compare"></i>试调对比</button>
           <button class="text-btn" id="goMeasure">录入围度<i data-icon="right"></i></button>
         </div>
       </section>
-      <section class="card" id="watchPanel">
-        <div class="card-title">
-          <h2><i data-icon="compare"></i>身体成分与能量</h2>
+      <section class="card full" id="watchPanel">
+        <div class="wm-row">
+          <h2><i data-icon="compare"></i>双设备身体成分</h2>
           <div class="actions">
-            <div id="wmRange" class="switch" aria-label="手表分析时段">
-              <button data-period="7">7 天</button><button data-period="30" aria-pressed="true">30 天</button><button data-period="90">90 天</button>
+            <div id="wmRange" class="switch" role="group" aria-label="身体成分对比时段">
+              <button data-period="7" aria-pressed="false">7 天</button><button data-period="30" aria-pressed="true">30 天</button><button data-period="90" aria-pressed="false">90 天</button>
             </div>
-            <button id="wmOpen" class="text-btn"><i data-icon="edit"></i>录入手表</button>
+            <button id="wmOpen" class="text-btn"><i data-icon="plus"></i>录入手表</button>
           </div>
         </div>
         <p id="wmWarning" role="alert" hidden></p>
-        <div class="wm-grid">
-          <div>
-            <div class="wm-row">
-              <select id="wmMetric" aria-label="身体成分对比指标"></select>
-              <span class="small" id="wmDiff"></span>
-            </div>
-            <div class="wm-devices" id="wmValues"></div>
+        <div id="wmMetric" role="group" aria-label="身体成分对比指标"></div>
+        <div class="wm-layout">
+          <div id="wmValues"></div>
+          <div class="wm-graph">
+            <div class="wm-row"><b id="wmAxis"></b><small id="wmDates"></small></div>
             <div id="wmChart"></div>
-            <p id="wmSummary"></p>
-            <div id="wmPairs"></div>
           </div>
-          <div class="wm-side">
-            <div class="wm-row">
-              <div><b>三星能量得分</b><p id="wmGrade"></p></div>
-              <div id="wmRing" class="wm-ring"></div>
-            </div>
+        </div>
+        <details id="wmDetails">
+          <summary><span id="wmDiff"></span><span class="wm-expand">同日明细<i data-icon="down"></i></span></summary>
+          <p id="wmSummary"></p>
+          <div id="wmPairs"></div>
+        </details>
+      </section>
+      <section class="card full" id="wmRecovery">
+        <div class="wm-row">
+          <h2><i data-icon="energy"></i>每日能量与恢复</h2>
+          <span class="small" id="wmGrade"></span>
+          <button class="text-btn" id="wmAddScore"><i data-icon="plus"></i>录入能量得分</button>
+        </div>
+        <div id="wmRecoveryBody" hidden>
+          <div id="wmRing"></div>
+          <div id="wmContext"></div>
+          <div class="wm-graph">
+            <div class="wm-row"><b>三星能量得分</b><small>最近 7 天</small></div>
             <div id="wmEnergy"></div>
-            <p id="wmContext"></p>
-            <div class="wm-region" id="wmRegion"></div>
-            <p>上身、下肢分别参考手表和秤的测量路径。两者均估算全身成分，局部变化看实测围度。</p>
           </div>
         </div>
       </section>
+
       <div class="pair">
         <section class="card">
           <div class="card-title"><h2 class="violet"><i data-icon="moon"></i>睡眠结构</h2><span class="small" id="sleepSample"></span></div>
@@ -1103,7 +1239,7 @@ section.enter .fade{animation:fadeIn .6s ease both}
         </section>
       </div>
       <section class="card compare">
-        <div class="card-title"><h2><i data-icon="scale"></i>身体成分对比</h2><span id="reportCount" class="small"></span></div>
+        <div class="card-title"><h2><i data-icon="scale"></i>体脂秤历史报告</h2><span id="reportCount" class="small"></span></div>
         <div class="tbl-wrap" id="reports"></div>
         <p class="small">体脂秤的肌肉量读数受体内水分影响，适合结合多次测量观察。</p>
       </section>
@@ -1111,11 +1247,6 @@ section.enter .fade{animation:fadeIn .6s ease both}
         <div class="card-title"><h2><i data-icon="ruler"></i>围度变化</h2><span class="small">单位 cm</span></div>
         <div class="legend" id="girthLegend"></div>
         <div class="plot" id="girthPlot"></div>
-      </section>
-      <section class="card full" id="syncedGirthsCard" hidden>
-        <div class="card-title"><h2><i data-icon="ruler"></i>其他围度</h2><span class="small" id="syncedGirthDate"></span></div>
-        <div class="synced-girths" id="syncedGirths"></div>
-        <p class="small" id="syncedGirthNote" style="margin:10px 0 0"></p>
       </section>
     </div>
   </section>
@@ -2563,6 +2694,10 @@ async function submitForm(dryRun) {
 
 
 const symbols = {
+  watch:'<rect x="5" y="5" width="14" height="14" rx="5"/><path d="m8 5 1-3h6l1 3m0 14-1 3H9l-1-3m4-11v4l2 1"/>',
+  pulse:'<path d="M2 12h5l3-8 4 16 3-8h5"/>',
+  muscle:'<path d="M5 18c-2-2-2-5-1-8l3-7h5l1 4-4 1-1 5c2-3 5-3 7-1 5-3 8 2 5 5-4 4-11 5-15 1Z"/>',
+  percent:'<path d="M5 19 19 5"/><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/>',
   spark:'<path d="m12 2 1.8 5.2L19 9l-5.2 1.8L12 16l-1.8-5.2L5 9l5.2-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
   leaf:'<path d="M20 4C11 4 5 8 5 15c0 2 1 4 3 5 3-6 6-8 10-10-4 3-7 6-9 10 5 2 11-1 11-16Z"/>',
   dumbbell:'<path d="M6 8v8M3 10v4M18 8v8M21 10v4M6 12h12M8 6v12M16 6v12"/>',
@@ -2766,6 +2901,7 @@ function makeMesh(shape) {
   ],'body',(x,y,u,v)=>v*(.5*bump(y-50,4)+.2*bump(y-65,4)),both,28,3);
   loft([[85,.6,.6,handX-.6,4],[88,1.13,1.16,handX-.7,5.6],[91,.8,1,handX-.5,6.7],[92,.35,.45,handX-.4,7]],'body',null,both,14,2);
 
+  region = 'torso';
   // 运动短裤包覆髋部，两侧裤腿跟随大腿的实际宽度。
   const belt=waist*.82+hip*.18;
   loft([[72,belt+.15,waist*.75+.35,0,.78],[74.8,belt+.6,waist*.75+.48,0,.6]],'belt');
@@ -2816,8 +2952,11 @@ function paletteFor([shadow,light]) {
 }
 const palettes=Object.fromEntries(Object.entries(materials).map(([name,colors])=>[name,paletteFor(colors)]));
 const accentPalette=paletteFor([[0,99,93],[99,235,209]]);
+const upperPalette=paletteFor([[90,84,145],[230,225,255]]);
+const lowerPalette=paletteFor([[43,120,112],[203,246,229]]);
+const upperAccent=paletteFor([[66,38,150],[180,152,255]]);
 
-function drawSurface(canvas, meshes, projection, highlight) {
+function drawSurface(canvas, meshes, projection, highlight, zones=false) {
   const {width,height,scale,base,angle}=projection;
   const cos=Math.cos(angle),sin=Math.sin(angle);
   const ratio=Math.min(2.5,Math.max(2,window.devicePixelRatio));
@@ -2884,8 +3023,12 @@ function drawSurface(canvas, meshes, projection, highlight) {
     for(let j=0;j<screen.length-stride;j+=4){
       const next=(j+4)%stride===0 ? j+4-stride : j+4;
       const y=vertices[j/4*6+1];
-      const active=highlight && material==='body' && Math.abs(y-highlight.y)<highlight.band && mesh.region===highlight.region;
-      const palette=active?accentPalette:palettes[material];
+      const active = highlight && (material==='body' || material==='fabric') &&
+        Math.abs(y-highlight.y)<highlight.band && mesh.region===highlight.region;
+      const upper = mesh.region==='arm' || (mesh.region==='torso' && y<72);
+      let palette = palettes[material];
+      if (zones && material==='body' && mesh.region!=='head') palette = upper ? upperPalette : lowerPalette;
+      if (active) palette = zones && upper ? upperAccent : accentPalette;
       triangle(screen,j,next,j+stride,palette);
       triangle(screen,next,next+stride,j+stride,palette);
     }
@@ -3005,25 +3148,23 @@ function setupScene(box, lab){
       label.className='map-label'+(s.left?'':' right');
       label.dataset.site=i;
       label.style.top=s.level+'%';
-      label.onclick=()=>focusMeasure(s);
-      const activate=()=>{
+      label.onclick=()=>selectSite(s);
+      label.onfocus=()=>{
         if(selectedSite===s)return;
         selectedSite=s;
         drawBody(box.id);
       };
-      label.onpointerenter=label.onfocus=activate;
       buttons.push(label);
       box.append(label);
     });
-    overlay.onclick=e=>{
-      const target=e.target.closest('[data-site]');
-      if(target)focusMeasure(sites[+target.dataset.site]);
-    };
-    overlay.onpointerover=e=>{
-      const target=e.target.closest('[data-site]');
-      if(!target)return;
-      const site=sites[+target.dataset.site];
-      if(site!==selectedSite){selectedSite=site;drawBody(box.id)}
+    function selectSite(site) {
+      selectedSite=site;
+      drawBody(box.id);
+      if (box.id==='editMap' && MEASURE_FIELDS.includes(site.field)) focusMeasure(site);
+    }
+    overlay.onclick=event=>{
+      const target=event.target.closest('[data-site]');
+      if (target) selectSite(sites[+target.dataset.site]);
     };
   }
   const scene={canvas,handle,overlay,buttons,lab,box};
@@ -3073,13 +3214,14 @@ function paintScene(scene){
   // 单人卡片给头顶留白，较高的身高逐渐贴近可用空间。双人对照始终使用同一比例尺。
   const heightFraction=stature<=172 ? stature/181 : 1-9/181*Math.exp((172-stature)/9);
   const scale=sharedScale??Math.min((height-14)/170*heightFraction,room/(2*(shape.handX+4)));
-  const frame=[scene.signature,width,height,scale,degrees,lab?'':selectedSite.field].join('|');
+  const zones=box.id==='bodyMap' && showBodyZones;
+  const frame=[scene.signature,width,height,scale,degrees,lab?'':selectedSite.field,zones].join('|');
   if(frame===scene.lastFrame)return;
   scene.lastFrame=frame;
   const base=height-9;
   handle.setAttribute('aria-valuenow',String(degrees));
   handle.setAttribute('aria-valuetext',degrees+' 度');
-  drawSurface(canvas,meshes,{width,height,angle,scale,base},lab?null:selectedSite);
+  drawSurface(canvas,meshes,{width,height,angle,scale,base},lab?null:selectedSite,zones);
   if(lab){
     if(box.id==='beforeModel' && $('showOutline').checked)drawOutline(canvas);
     return;
@@ -3095,7 +3237,7 @@ function paintScene(scene){
     const anchor=height*s.level/100;
     const end=s.left?62:width-62;
     const elbow=x+(end-x)*.48;
-    return `<g class="target ${s===selectedSite?'active':''}" data-site="${i}">
+    return `<g class="target ${zones && isUpperSite(s)?'upper ':''}${s===selectedSite?'active':''}" data-site="${i}">
       <path d="M${x} ${y} H${elbow} L${end-direction*11} ${anchor} H${end}" stroke="var(--model)" fill="none"/>
       <circle class="halo" cx="${x}" cy="${y}" r="10" fill="var(--teal)"/>
       <circle class="spot" cx="${x}" cy="${y}" r="4"/>
@@ -3112,7 +3254,7 @@ function syncedPairReading(keys,maxDate){
 }
 function siteReading(site,edit){
   if(edit && MEASURE_FIELDS.includes(site.field))return {name:site.name,value:formMeasurement(site.field),date:state.currentDate,source:'local',detail:''};
-  const row=edit?null:latest(site.field);
+  const row=edit?null:rows.findLast(r=>r.date<=state.today && numeric(r[site.field])!==null);
   const value=numeric(row?.[site.field]);
   if(value!==null)return {name:site.name,value,date:row.date,source:'local',detail:''};
   if(site.synced){
@@ -3134,6 +3276,8 @@ function drawBody(id){
     const reading=readings[i];
     const fromSynced=reading.source==='xunji';
     button.classList.toggle('selected',site===selectedSite);
+    button.classList.toggle('upper',!edit && showBodyZones && isUpperSite(site));
+    button.setAttribute('aria-pressed',String(site===selectedSite));
     button.title=(reading.date?reading.date+' · ':'')+(fromSynced
       ?('训记同步 '+reading.name+(reading.detail?' '+reading.detail+' cm':'')+(site.name!==reading.name?'（本地口径为'+site.name+'）':''))
       :site.hint);
@@ -3150,8 +3294,7 @@ function drawBody(id){
     $('editHeight').textContent=profileHeight+' cm';
     return;
   }
-  const selectedReading=readings[sites.indexOf(selectedSite)];
-  $('measureTip').textContent=selectedReading.name+' · '+(selectedReading.date?(selectedReading.date+(selectedReading.source==='xunji'?' 训记同步':' 测量')):'待首次测量');
+  renderSiteInfo();
   $('openHeight').textContent=profileHeight+' cm';
   $('overviewMass').textContent=values.weight_kg===null?'待称重':values.weight_kg+' kg';
   $('overviewMass').title=latest('weight_kg')?.date??'';
@@ -3503,7 +3646,7 @@ function rangePlot(id,data,start,end,series,body=false){
   const width=box.clientWidth;
   const fatOnly=body&&visible.every(s=>s.field==='bodyfat_pct');
   const dual=body&&!fatOnly&&visible.some(s=>s.field==='bodyfat_pct');
-  const height=id==='fatPlot'?165:box.classList.contains('split')?210:Math.max(240,Math.round(box.getBoundingClientRect().height));
+  const height = id==='fatPlot' ? box.clientHeight-10 : Math.max(210,box.clientHeight);
   const right=body?(dual?101:66):24;
   const leftDate=body?start:shown[0].date;
   const rightDate=body?end:shown.at(-1).date;
@@ -3712,33 +3855,55 @@ function drawWatchSeries(id, days, series, unit, height) {
   const width = box.clientWidth;
   const samples = days.filter(day => series.some(s => day[s.key] != null));
   if (!samples.length || !width) {
-    box.replaceChildren();
+    box.innerHTML = empty("所选时段暂无测量");
     return;
   }
-  const values = samples.flatMap(day => series.map(s => day[s.key])).filter(v => v != null);
-  const margin = Math.max(0.5, (Math.max(...values)-Math.min(...values)) * 0.12);
-  const scale = [Math.max(0, Math.min(...values)-margin), Math.max(...values)+margin];
-  if (id === "wmEnergy") scale.splice(0, 2, 0, 100);
-  const {x,y,line,text,bottomLabels} = frame(width,height,days[0].date,state.today,38,20);
+  const values = samples.flatMap(day=>series.map(s=>day[s.key])).filter(v=>v!=null);
+  const margin = Math.max(0.5,(Math.max(...values)-Math.min(...values))*0.16);
+  const scale = id==="wmEnergy" ? [0,100] : [Math.max(0,Math.min(...values)-margin),Math.max(...values)+margin];
+  const left = Math.max(...values)>999 ? 50 : 35;
+  const right = Math.max(...values)>999 ? 42 : 33;
+  const {x,y,line,text,bottomLabels,bottom} = frame(width,height,days[0].date,state.today,left,right);
   let svg = bottomLabels;
   for (const fraction of [0,0.5,1]) {
-    const val = scale[0]+(scale[1]-scale[0])*fraction;
-    const pos = y(val,scale);
-    svg += line(38,pos,width-20,pos,'stroke-dasharray="4 4"') + text(32,pos+4,Number(val.toFixed(1)),"end");
+    const value = scale[0]+(scale[1]-scale[0])*fraction;
+    const pos = y(value,scale);
+    svg += line(left,pos,width-right,pos,'stroke-dasharray="3 5"') + text(left-6,pos+4,Number(value.toFixed(1)),"end");
   }
+  const labels = [];
   for (const s of series) {
-    let previous;
+    const gradient = id+"-"+s.key;
+    svg += '<defs><linearGradient id="'+gradient+'" x2="0" y2="1"><stop stop-color="'+s.color+'" stop-opacity=".22"/><stop offset="1" stop-color="'+s.color+'" stop-opacity=".01"/></linearGradient></defs>';
+    const runs = [];
+    let last;
     for (const day of days) {
-      const val = day[s.key];
-      if (val == null) {
-        previous = null;
-        continue;
-      }
-      const px = x(day), py = y(val,scale);
-      if (previous) svg += line(previous.x,previous.y,px,py,'style="stroke:'+s.color+';stroke-width:2.4"');
-      svg += '<circle cx="'+px+'" cy="'+py+'" r="'+s.radius+'" fill="'+s.color+'"/>';
-      previous = {x:px, y:py};
+      if (day[s.key]==null) continue;
+      if (!last || daysBetween(last.date,day.date)!==1) runs.push([]);
+      last = {date:day.date,x:x(day),y:y(day[s.key],scale),value:day[s.key]};
+      runs.at(-1).push(last);
     }
+    if (!last) continue;
+    for (const run of runs) {
+      const path = "M"+run.map(p=>p.x+","+p.y).join(" L");
+      if (run.length>1) {
+        svg += '<path d="'+path+' V'+bottom+' H'+run[0].x+' Z" fill="url(#'+gradient+')"/>';
+        svg += '<path class="wm-trace" d="'+path+'" stroke="'+s.color+'" stroke-width="2.4" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" fill="none"/>';
+      }
+      for (const p of run) {
+        const radius = p===last ? s.radius+1 : days.length>45 ? 2 : s.radius;
+        svg += '<circle cx="'+p.x+'" cy="'+p.y+'" r="'+radius+'" fill="'+s.color+'" stroke="var(--surface)" stroke-width="1.2"/>';
+      }
+    }
+    const atEnd = last.date===state.today;
+    const labelX = atEnd ? last.x+7 : Math.max(left+13,last.x);
+    let labelY = atEnd ? last.y+4 : last.y-11;
+    if (labels.some(p=>Math.abs(p.x-labelX)<40 && Math.abs(p.y-labelY)<15)) {
+      labelY += labelY>bottom-15 ? -17 : 17;
+    }
+    labels.push({x:labelX,y:labelY,value:last.value,color:s.color,anchor:atEnd?"start":"middle"});
+  }
+  for(const label of labels) {
+    svg += text(label.x,label.y,label.value,label.anchor,label.color);
   }
   chartFrame(box,height,svg,samples.map(day => ({
     x:x(day),
@@ -3746,56 +3911,124 @@ function drawWatchSeries(id, days, series, unit, height) {
   })));
 }
 
-function watchRegion(label,device,items,reference) {
-  let html = "<div><b>"+label+"</b><small>"+device+"</small>";
-  if (reference) html += "<em>全身体脂 "+reference.value+"%<small>"+md(reference.date)+" · 全身估算</small></em>";
-  for (const [name,key] of items) {
-    const samples = [];
-    for (const day of Object.values(measurements.days)) {
-      if (day.date > state.today) continue;
-      const value = numeric(day.metrics?.[key]?.value);
-      if (value !== null) samples.push({date:day.date,value});
-    }
-    if (key === "chest_cm") {
-      for (const row of rows) {
-        const value = numeric(row.chest_cm);
-        if (value !== null && row.date <= state.today) samples.push({date:row.date,value});
-      }
-    }
-    samples.sort((a,b)=>a.date.localeCompare(b.date));
-    const last = samples.at(-1), prev = samples.at(-2);
-    const detail = prev ? " · 较 "+md(prev.date)+" "+watchDelta(last.value-prev.value)+" cm" : "";
-    html += "<span>"+name+" "+(last ? last.value+" cm<small>"+md(last.date)+detail+"</small>" : "—")+"</span>";
-  }
-  return html+"</div>";
-}
 function watchDelta(n) {
   const rounded = Number(n.toFixed(2));
   return (rounded>0?"+":"")+rounded;
 }
+
+function renderRecovery() {
+  const days = Array.from({length:7},(_,i)=>{
+    const date=shiftDate(state.today,i-6);
+    return {date,score:watchMetrics.days[date]?.energy_score};
+  });
+  const last = days.findLast(d=>d.score!=null);
+  $("wmRecovery").classList.toggle("compact",!last);
+  $("wmRecoveryBody").hidden = !last;
+  if (!last) {
+    $("wmGrade").textContent = watchMetrics.error ? "记录读取失败" : "近 7 天暂无三星能量得分";
+    return;
+  }
+  const previous = shiftDate(last.date,-1);
+  const priorScore = watchMetrics.days[previous]?.energy_score;
+  const grade = watchMetrics.days[last.date].energy_grade;
+  const change = priorScore==null ? "" : "较前日 "+watchDelta(last.score-priorScore)+" 分";
+  $("wmGrade").textContent = [last.date,grade,change].filter(Boolean).join(" · ");
+  const ring = $("wmRing");
+  if (ring.dataset.score!==String(last.score)) {
+    ring.dataset.score=String(last.score);
+    ring.innerHTML = '<svg aria-hidden="true" viewBox="0 0 110 110" fill="none" stroke-width="9"><circle cx="55" cy="55" r="48" stroke="var(--line)"/>'+
+      '<circle class="score-arc" cx="55" cy="55" r="48" stroke="var(--teal)" pathLength="100" stroke-dasharray="'+last.score+' 100" stroke-linecap="'+(last.score?'round':'butt')+'"/></svg><strong>'+last.score+'</strong>';
+  }
+  const row = state.rowsByDate.get(last.date);
+  const workout = energyData.rows.find(r=>r.date===previous);
+  const minutes = Number(workout?.minutes||0)+Number(workout?.tennis||0);
+  const cells = [
+    ["moon","实睡", numeric(row?.sleep_actual_min)!=null ? fmtMin(+row.sleep_actual_min) : null],
+    ["pulse","睡眠心率", numeric(row?.sleep_hr_avg_bpm)!=null ? row.sleep_hr_avg_bpm+" bpm" : null],
+    ["energy","主观精力", numeric(row?.energy_subjective)!=null ? row.energy_subjective+"/5" : null],
+    ["dumbbell","前日训练", workout?.training && workout.training+(minutes ? " "+minutes+" 分" : "")]
+  ];
+  $("wmContext").innerHTML = cells.map(([image,label,value])=>'<div><small>'+icon(image)+label+'</small><b>'+escapeHtml(value||"—")+'</b></div>').join("");
+  drawWatchSeries("wmEnergy",days,[{key:"score",name:"能量得分",color:teal,radius:3.3}]," 分",119);
+}
+$("wmAddScore").onclick = ()=>{
+  openWatchForm(state.today);
+  $("wm_score").focus();
+};
+
+let watchMetricKey = "bodyfat_pct";
+const watchIcons = ["percent","muscle","leaf","drop","ruler","energy","scale"];
+for (const [index,[key,label]] of watchBodyFields.entries()) {
+  const button = document.createElement("button");
+  button.dataset.metric=key;
+  button.innerHTML = icon(watchIcons[index])+label;
+  button.onclick = ()=>selectWatchMetric(key);
+  $("wmMetric").append(button);
+}
+function selectWatchMetric(key) {
+  watchMetricKey = key;
+  renderWatchMetrics();
+  const active = $("wmMetric").querySelector('[aria-pressed="true"]');
+  const strip = $("wmMetric");
+  if (strip.scrollWidth>strip.clientWidth) {
+    const dx = active.getBoundingClientRect().left-strip.getBoundingClientRect().left;
+    strip.scrollBy({left:dx+(active.offsetWidth-strip.clientWidth)/2,behavior:reducedMotion.matches?"instant":"smooth"});
+  }
+}
+function renderDeviceCards(days,series,unit) {
+  const cards = $("wmValues");
+  const content = series.map(s=>{
+    const samples = days.filter(day=>day[s.key]!=null);
+    const last = samples.at(-1);
+    const previous = samples.at(-2);
+    const change = previous ? Number((last[s.key]-previous[s.key]).toFixed(2)) : null;
+    const delta = change ? watchDelta(change)+(unit==="%"?" 个百分点":" "+unit) : "持平";
+    const hint = previous ? "较 "+previous.date : "";
+    return '<div class="wm-device"><div class="device-label">'+icon(s.icon)+s.name+'<small>'+(last?last.date:"")+'</small></div>'+
+      '<div class="device-value"><b>'+(last?last[s.key]:"—")+'</b>'+(last?'<span>'+unit+'</span>':'')+
+      '<small title="'+hint+'">'+(last ? (previous ? "较上次 "+delta : "单次记录") : "暂无记录")+'</small></div></div>';
+  }).join("");
+  if (cards.dataset.current===content) return;
+  cards.dataset.current=content;
+  cards.innerHTML = content;
+  if (!reducedMotion.matches) {
+    for (const number of cards.querySelectorAll("b")) {
+      number.animate([{opacity:0,transform:"translateY(6px)"},{opacity:1,transform:"translateY(0)"}],{duration:310,easing:"ease-out"});
+    }
+  }
+}
+
 function renderWatchMetrics() {
-  const [key,label,unit,main] = watchBodyFields[$("wmMetric").selectedIndex];
+  const [key,label,unit,main] = watchBodyFields.find(([field])=>field===watchMetricKey);
+  for (const button of $("wmMetric").children) {
+    button.setAttribute("aria-pressed",String(button.dataset.metric===key));
+  }
+  $("wmAxis").textContent = label+(unit?" · "+unit:"");
   $("wmWarning").hidden = !watchMetrics.error;
   $("wmWarning").textContent = watchMetrics.error || "";
   const days = Array.from({length:watchPeriod},(_,index)=>{
     const date = shiftDate(state.today, index+1-watchPeriod);
     const row = state.rowsByDate.get(date);
     const record = watchMetrics.days[date];
-    return {date, scale:numeric(row?.[main]), watch:record?.body?.[key], score:record?.energy_score};
+    return {date, scale:numeric(row?.[main]), watch:record?.body?.[key]};
   });
   const pairs = days.filter(r=>r.scale!=null && r.watch!=null);
   const latestPair = pairs.at(-1);
   const deltaUnit = unit==="%"?" 个百分点":unit;
-  $("wmDiff").textContent = latestPair ? md(latestPair.date)+" 同日差 "+watchDelta(latestPair.watch-latestPair.scale)+deltaUnit : "暂无同日配对";
+  $("wmDates").textContent = md(days[0].date)+" – "+md(state.today);
+  let diff = "暂无同日配对";
+  if (latestPair) {
+    const delta = Number((latestPair.watch-latestPair.scale).toFixed(2));
+    const comparison = delta===0 ? "与主表持平" : "比主表"+(delta>0?"高 ":"低 ")+Math.abs(delta)+deltaUnit;
+    diff = md(latestPair.date)+" 手表"+comparison;
+  }
+  $("wmDiff").textContent = diff;
   const series = [
-    {key:"scale",name:"主表 · S400 优先",color:teal,radius:4},
-    {key:"watch",name:"Galaxy Watch 6",color:violet,radius:2.8}
+    {key:"scale",name:"主表 · S400 优先",color:teal,radius:3.6,icon:"scale"},
+    {key:"watch",name:"Galaxy Watch 6",color:violet,radius:2.8,icon:"watch"}
   ];
-  $("wmValues").innerHTML = series.map(s=>{
-    const last = days.findLast(day=>day[s.key]!=null);
-    return "<div><b>"+s.name+"</b><strong>"+(last?last[s.key]+" "+unit:"—")+"</strong><small>"+(last?last.date:"时段内未记录")+"</small></div>";
-  }).join("");
-  drawWatchSeries("wmChart",days,series,unit,182);
+  renderDeviceCards(days,series,unit);
+  drawWatchSeries("wmChart",days,series,unit,178);
   $("wmSummary").textContent = pairs.length === 1 ? "仅有 1 天同日数据，暂不判断长期偏差。" : pairs.length ? pairs.length+" 天同日记录 · 手表相对主表的平均差 "+watchDelta(pairs.reduce((sum,r)=>sum+r.watch-r.scale,0)/pairs.length)+deltaUnit : "在同一天记录两台设备的"+label+"，即可对比差值。";
   const pairedDays = days.filter(d => watchMetrics.days[d.date]?.body && state.rowsByDate.has(d.date));
   const paired = latestPair ?? pairedDays.findLast(d => watchBodyFields.some(([k,,,m])=>
@@ -3812,43 +4045,12 @@ function renderWatchMetrics() {
       const button = document.createElement("button");
       button.setAttribute("aria-pressed",String(key===k));
       button.innerHTML = "<span>"+name+" "+u+"</span><span>"+(a??"—")+"</span><span>"+(b??"—")+"</span><span>"+difference+"</span>";
-      button.onclick = ()=>{
-        $("wmMetric").value = k;
-        renderWatchMetrics();
-      };
+      button.onclick = ()=>selectWatchMetric(k);
       table.append(button);
     }
   }
-  const watchFat = days.findLast(d=>watchMetrics.days[d.date]?.body?.bodyfat_pct!=null);
-  const scaleFat = days.findLast(d=>numeric(state.rowsByDate.get(d.date)?.bodyfat_pct)!=null);
-  const upperRef = watchFat && {date:watchFat.date,value:watchMetrics.days[watchFat.date].body.bodyfat_pct};
-  const lowerRef = scaleFat && {date:scaleFat.date,value:numeric(state.rowsByDate.get(scaleFat.date).bodyfat_pct)};
-  $("wmRegion").innerHTML = watchRegion("上身","Watch 6 参考",[["胸围","chest_cm"],["左臂","arm_left_cm"],["右臂","arm_right_cm"],["左小臂","forearm_left_cm"],["右小臂","forearm_right_cm"]],upperRef)
-    + watchRegion("下肢","S400 优先",[["臀围","hip_cm"],["左大腿","thigh_left_cm"],["右大腿","thigh_right_cm"],["左小腿","calf_left_cm"],["右小腿","calf_right_cm"]],lowerRef);
-  const last = days.findLast(day=>day.score!=null);
-  $("wmRing").style.setProperty("--fill",(last?.score??0)+"%");
-  $("wmRing").innerHTML = "<b>"+(last?.score??"—")+"</b>";
-  $("wmGrade").textContent = last ? last.date+" "+watchMetrics.days[last.date].energy_grade : "等待手表截图或手动录入";
-  drawWatchSeries("wmEnergy",days,[{key:"score",name:"能量得分",color:teal,radius:3}]," 分",122);
-  const context = [];
-  if (last) {
-    const prev = shiftDate(last.date,-1);
-    const score = watchMetrics.days[prev]?.energy_score;
-    if (score!=null) context.push("较前日 "+watchDelta(last.score-score)+" 分");
-    const row = state.rowsByDate.get(last.date);
-    if (numeric(row?.sleep_actual_min)!=null) context.push("实睡 "+fmtMin(+row.sleep_actual_min));
-    if (numeric(row?.sleep_hr_avg_bpm)!=null) context.push("睡眠心率 "+row.sleep_hr_avg_bpm+" bpm");
-    if (numeric(row?.energy_subjective)!=null) context.push("精力 "+row.energy_subjective+"/5");
-    const workout = energyData.rows.find(r=>r.date===prev);
-    if (workout?.training) {
-      const minutes = Number(workout.minutes || 0)+Number(workout.tennis || 0);
-      context.push("前日 "+workout.training+(minutes ? " "+minutes+" 分钟" : ""));
-    }
-  }
-  $("wmContext").textContent = context.join(" · ");
+  renderRecovery();
 }
-$("wmMetric").innerHTML = watchBodyFields.map(([key,label,unit])=>'<option value="'+key+'">'+label+' '+unit+'</option>').join("");
-$("wmMetric").onchange = renderWatchMetrics;
 for (const button of $("wmRange").children) {
   button.onclick = () => {
     watchPeriod = Number(button.dataset.period);
@@ -3958,7 +4160,7 @@ function renderPlots(){
   $('activeSummary').textContent=activitySummary(data);
   $('girthCard').hidden=!girthSeries.some(s=>count(s.field)>0);
   if(!$('girthCard').hidden)rangePlot('girthPlot',data,start,end,girthSeries);
-  renderSyncedMeasurements();
+  if ($("siteDetails").open) renderSiteRows();
   const reports=data.filter(r=>S400_FIELDS.every(f=>String(r[f]??'').trim())&&numeric(r.weight_kg)!==null&&numeric(r.bodyfat_pct)!==null).slice(-4).reverse();
   $('reportCount').textContent='最近 '+reports.length+' 份完整报告';
   $('reports').innerHTML=reports.length?`<table><thead><tr><th>测量日期</th><th>体重 kg</th><th>体脂率 %</th><th>去脂体重 kg</th><th>骨骼肌 kg</th><th>水分率 %</th><th>身体评分</th></tr></thead>
@@ -4460,28 +4662,116 @@ function syncedGirthLatest(key, maxDate = state.today) {
   return latestRecord;
 }
 
-function renderSyncedMeasurements() {
-  const card = $("syncedGirthsCard");
-  const body = $("syncedGirths");
-  if (!card || !body) return;
-  if (measurements.error) {
-    card.hidden = false;
-    $("syncedGirthDate").textContent = "";
-    $("syncedGirthNote").textContent = "";
-    body.innerHTML = empty(measurements.error);
-    return;
+let showBodyZones = true;
+const isUpperSite = site => site.region === 'arm' || site.y < 72;
+
+function regionSamples(site) {
+  const synced = site.synced;
+  const samples = [];
+  for (const day of Object.values(measurements.days)) {
+    if (day.date > state.today) continue;
+    const sides = synced.map(key => numeric(day.metrics?.[key]?.value));
+    if (sides.some(v => v !== null)) samples.push({date:day.date, sides});
   }
-  const items = SYNCED_GIRTHS.map((item) => ({ ...item, record: syncedGirthLatest(item.key) })).filter((item) => item.record);
-  card.hidden = !items.length;
-  if (!items.length) return;
-  const dates = [...new Set(items.map((item) => item.record.date))];
-  $("syncedGirthDate").textContent = dates.length === 1 ? "最近记录 " + md(dates[0]) : "各项最近一次记录";
-  body.innerHTML = items.map((item) => `<div class="synced-girth">
-    <strong>${escapeHtml(item.label)}</strong>
-    <b>${dec(item.record.value)}<small> cm</small></b>
-    <span>${md(item.record.date)}</span>
-  </div>`).join("");
-  $("syncedGirthNote").textContent = "从训记同步的围度按原始记录分侧保存。臂围、腿围与本地屈臂围、大腿围口径不同，分别显示；肩宽指双肩峰距离，与肩围分开。";
+  return samples.sort((a,b)=>b.date.localeCompare(a.date));
+}
+
+function measureChange(value,previous,date) {
+  if (value == null || previous == null) return "";
+  return "较 "+md(date)+(value===previous?" 持平":" "+changeText(value,previous)+" cm");
+}
+
+function regionDetail(site) {
+  const main = rows.filter(row => row.date<=state.today && numeric(row[site.field])!==null);
+  const last = main.at(-1);
+  const previous = main.at(-2);
+  const result = [];
+  if (last) {
+    const delta = previous ? measureChange(numeric(last[site.field]),numeric(previous[site.field]),previous.date) : "";
+    result.push("<p>"+site.name+" "+numeric(last[site.field])+" cm · "+md(last.date)+(delta?" · "+delta:"")+"</p>");
+  }
+  if (!site.synced) return result.join("");
+  const records = regionSamples(site);
+  const latest = records[0];
+  if (!latest) return result.join("");
+  const pair = latest.sides.length===2;
+  const parts = latest.sides.map((v,i)=>{
+    const side = pair ? (i===0?"左 ":"右 ") : "";
+    const prior = records.slice(1).find(day=>day.sides[i]!=null);
+    if (v==null && prior) return side+prior.sides[i]+" cm（"+md(prior.date)+"）";
+    const delta = prior ? measureChange(v,prior.sides[i],prior.date) : "";
+    return side+(v==null?"—":v+" cm")+(delta?"（"+delta+"）":"");
+  });
+  result.push("<p>"+site.syncedName+" · "+md(latest.date)+"<br>"+parts.join("　")+"</p>");
+  const [left,right] = latest.sides;
+  if (pair && left!=null && right!=null) {
+    const maximum = Math.max(left,right,1);
+    const bar = value => '<i style="--fraction:'+100*value/maximum+'%"></i>';
+    const color = isUpperSite(site) ? violet : teal;
+    result.push('<div class="arm-bars" style="--bar:'+color+'">左'+bar(left)+
+      '<b>相差 '+Number(Math.abs(left-right).toFixed(2))+' cm</b>'+bar(right)+'右</div>');
+  }
+  return result.join("");
+}
+
+function renderSiteInfo() {
+  const site = selectedSite;
+  const device = isUpperSite(site) ? "上身 · Watch 6 参考" : "下肢 · S400 优先";
+  const name = siteReading(site,false).name;
+  $("siteInfo").innerHTML = '<div class="wm-row"><b>'+name+'</b><small>'+
+    (showBodyZones ? device : "围度变化")+'</small></div>'+
+    (regionDetail(site)||'<p>'+site.hint+'</p>');
+  $("goMeasure").hidden = !MEASURE_FIELDS.includes(site.field);
+  $("measureTip").textContent = $("goMeasure").hidden ? "扩展围度由训记同步" : "设备均估算全身成分";
+}
+
+function renderSiteRows() {
+  const box = $("siteRows");
+  box.replaceChildren();
+  if (measurements.error) {
+    const warning = document.createElement("p");
+    warning.textContent = measurements.error;
+    box.append(warning);
+  }
+  for (const site of [...sites].sort((a,b)=>a.y-b.y)) {
+    const details = regionDetail(site);
+    if (!details) continue;
+    const row = document.createElement("div");
+    row.className = "region-row";
+    const button = document.createElement("button");
+    button.className = "text-btn";
+    button.textContent = siteReading(site,false).name;
+    button.onclick = ()=>{
+      selectedSite = site;
+      $("siteDetails").open = false;
+      drawBody("bodyMap");
+      scenes.get("bodyMap").buttons[sites.indexOf(site)].focus();
+    };
+    row.append(button);
+    const content = document.createElement("span");
+    content.innerHTML = details;
+    row.append(content);
+    box.append(row);
+  }
+  if (!box.childElementCount) box.textContent = "记录围度后可查看左右对比";
+}
+$("siteDetails").ontoggle = ()=>{
+  if ($("siteDetails").open) renderSiteRows();
+};
+for (const button of $("regionMode").children) {
+  button.onclick = ()=>{
+    showBodyZones = button.dataset.mode==="zones";
+    $("regionKey").hidden = !showBodyZones;
+    for (const option of $("regionMode").children) option.setAttribute("aria-pressed",String(option===button));
+    drawBody("bodyMap");
+  };
+}
+
+for (const button of $("regionKey").children) {
+  button.onclick = ()=>{
+    selectedSite = sites.find(site=>site.field===button.dataset.region);
+    drawBody("bodyMap");
+  };
 }
 
 function renderGoals() {
