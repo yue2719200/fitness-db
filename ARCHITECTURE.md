@@ -160,6 +160,10 @@ energy_balance  nutrition   sleep_sessions  activity_hourly  watch_workouts  bod
 - 服务不监听公网，不发送遥测；外部同步仅在用户显式执行时发生。
 - `scripts/check-public.mjs` 在公共提交前检查数据文件、私人配置、路径和令牌模式。
 
+### v1.19.0 · 双设备趋势图与恢复区交互优化
+
+`renderWatchMetrics()` 支持 30 天 / 90 天 / 全部时段，左侧常驻双设备摘要卡、同日差值胶囊及 7 项同日横评表；`drawWatchSeries()` 主表连续日实线绘制、跨日缺测用淡虚线桥接，手表使用紫罗兰虚线串联低频测点，单日样本自动叠加水平参考线与同日垂直差值标尺。`renderRecovery()` 在近 7 天无能量分且无错误时隐藏 `#wmRecovery` 并在睡眠卡标题栏显示 `#wmSleepAddScore` 快捷按钮，有数据时自动展开完整恢复面板。`paintScene()` 移除人体图设备双色分区，保持统一雕塑渲染与 9 项测点高亮，`renderWatchEntryCard()` 随录入页日期切换同步展示当前日手表摘要芯片。
+
 ### v1.18.1 · 总览展示逻辑
 
 `renderWatchMetrics()` 按指标构建主表与手表序列。两张读数卡各用所选时段内该来源最近两次有效值。差值摘要取最近的同日同指标配对，表格优先用该日期，缺配对时可显示其他指标的最近配对日并标注日期。`drawWatchSeries()` 按连续日期分段，孤立测量只画点。`renderRecovery()` 使用独立的近七日窗口。
