@@ -9,10 +9,11 @@
 
 import http from "node:http";
 import {readNutrition,saveNutrition} from './nutrition.mjs';
+import { readFoodRefs, saveFoodRef } from "./food_refs.mjs";
 import { readHourly } from './activity_hourly.mjs';
 import { readSleepSessions, saveSleepDay } from "./sleep_sessions.mjs";
 import { readScores } from "./scores.mjs";
-import { readMeasurements } from "./reconcile_xunji_body.mjs";
+import { readMeasurements, syncXunjiBody } from "./reconcile_xunji_body.mjs";
 import { readWatchMetrics, saveWatchMetricDay } from "./watch_metrics.mjs";
 import { readWatchWorkouts } from "./watch_workouts.mjs";
 import { readGoals, saveGoals } from "./goals.mjs";
@@ -151,6 +152,7 @@ function buildDataResponse({ csvPath, profile, pinnedToday, today }) {
     watchMetrics: readWatchMetrics(csvPath),
     profile: toClientProfile(profile),
     nutrition,
+    foodRefs: readFoodRefs(csvPath),
     hourly,
     sleepSessions,
     scores,
@@ -354,6 +356,75 @@ export function createGuiServer({ port = 4318, csvPath = CSV_PATH, profilePath =
           sendJson(res,200,{nutrition,scores:data.scores,insights:data.insights});
         }catch(err){
           sendJson(res,400,{error:err.code?'营养文件暂时不可写，请重试':err.message});
+        }
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/food-refs") {
+        if (!req.headers.origin || !isAllowedOrigin(req, port) || !req.headers["content-type"]?.startsWith("application/json")) {
+          sendJson(res, 403, { error: "仅接受本机页面的食材标签保存请求" });
+          return;
+        }
+        try {
+          const input = await readJsonBody(req);
+          const result = saveFoodRef(csvPath, input);
+          const data = buildDataResponse({ csvPath, profile, pinnedToday, today: currentToday() });
+          sendJson(res, 200, {
+            ok: true,
+            changed: result.changed,
+            foodRefs: result.foodRefs,
+            nutrition: data.nutrition,
+            insights: data.insights,
+          });
+        } catch (err) {
+          const status = ["ECONFLICT", "EBUSY"].includes(err?.code) ? 409 : 400;
+          sendJson(res, status, { ok: false, error: err?.message || "食材标签保存失败" });
+        }
+        return;
+      }
+
+      if (req.method === "POST" && pathname === "/api/body/sync") {
+        if (!req.headers.origin || !isAllowedOrigin(req, port) || !req.headers["content-type"]?.startsWith("application/json")) {
+          sendJson(res, 403, { error: "仅接受本机页面的身体同步请求" });
+          return;
+        }
+        try {
+          const input = await readJsonBody(req);
+          const summary = await syncXunjiBody({
+            csvPath,
+            profile,
+            days: input?.days ?? 7,
+            today: currentToday(),
+            writeMissing: true,
+          });
+          if (summary.writeResult?.wrote) {
+            try {
+              refreshEnergy(csvPath, new Map(), null, profile);
+            } catch {
+              // 主表已保存，收支在读取时仍会按主表重算
+            }
+          }
+          const data = buildDataResponse({ csvPath, profile, pinnedToday, today: currentToday() });
+          sendJson(res, 200, {
+            ok: true,
+            summary: {
+              dateRange: summary.dateRange,
+              remoteRecordCount: summary.remoteRecordCount,
+              wroteMainCount: summary.writeResult?.changeCount || 0,
+              wroteMeasurementCount: summary.measurementWriteResult?.added || 0,
+              conflicts: summary.conflicts,
+              multiPerDay: summary.multiPerDay,
+            },
+            rows: data.rows,
+            measurements: data.measurements,
+            energy: data.energy,
+            scores: data.scores,
+            insights: data.insights,
+            backupCount: data.backupCount,
+            latestBackup: data.latestBackup,
+          });
+        } catch (err) {
+          sendJson(res, 400, { ok: false, error: err?.message || "身体同步失败" });
         }
         return;
       }

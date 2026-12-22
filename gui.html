@@ -1056,6 +1056,59 @@ section.enter .fade{animation:fadeIn .6s ease both}
 #wmForm input:focus{outline:2px solid var(--teal)}
 #wmForm .wm-row:last-child{margin-top:14px}
 #wmError{color:var(--orange);font-size:12.5px;margin-top:8px}
+/* v1.20.0 · 3 秒快捷打卡、睡眠均心率恢复预警、体脂秤展开明细、自定义食品标签弹窗 */
+#quickCheckin{margin-bottom:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-left:3px solid var(--teal)}
+#quickCheckin.done{padding:9px 14px;border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 6%,var(--surface))}
+.qc-head{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text)}
+.qc-head small{font-weight:500;color:var(--muted)}
+.qc-groups{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.qc-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.qc-group>span{font-size:12px;font-weight:600;color:var(--muted)}
+.qc-pills{display:inline-flex;gap:4px;flex-wrap:wrap}
+.qc-pills button{padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--text);font-size:12px;line-height:1.25;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.qc-pills button:hover{border-color:var(--teal);color:var(--teal)}
+.qc-pills button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600}
+.qc-done-text{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text);flex-wrap:wrap}
+.qc-done-text b{color:var(--teal);font-variant-numeric:tabular-nums}
+.sleep-hr-alert{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.sleep-hr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12.5px}
+.sleep-hr-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sleep-hr-left b{font-size:15px;font-variant-numeric:tabular-nums;color:var(--text)}
+.sleep-hr-badge{padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.sleep-hr-badge.good{background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal)}
+.sleep-hr-badge.warn-mid{background:color-mix(in srgb,var(--orange) 15%,transparent);color:var(--orange)}
+.sleep-hr-badge.warn-high{background:color-mix(in srgb,var(--err) 15%,transparent);color:var(--err)}
+.sleep-hr-spark{width:100%;height:46px;display:block}
+#reports tbody tr.report-row{cursor:pointer}
+#reports tbody tr.report-row.expanded{background:color-mix(in srgb,var(--teal) 8%,transparent)}
+#reports tbody tr.report-detail-row td{padding:12px 14px;background:var(--soft);border-bottom:1px solid var(--line)}
+.s400-detail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px 12px;margin-bottom:8px}
+.s400-detail-item{display:flex;flex-direction:column;gap:2px;padding:6px 8px;border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.s400-detail-item small{font-size:11px;color:var(--muted)}
+.s400-detail-item b{font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--text)}
+.s400-detail-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.food-miss-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.food-miss-chip{padding:3px 9px;border-radius:999px;border:1px dashed var(--teal);background:color-mix(in srgb,var(--teal) 7%,transparent);color:var(--teal);font-size:12px;cursor:pointer}
+.food-miss-chip:hover{background:var(--teal);color:#fff}
+#foodRefDialog{width:min(560px,95vw);max-height:90dvh;overflow:auto}
+#foodRefForm .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+#foodRefForm .span-2{grid-column:1 / -1}
+#foodRefForm label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+#foodRefForm input{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;border:1px solid var(--line);background:var(--soft);color:var(--text);font-size:14px}
+#foodRefError{color:var(--err);font-size:12.5px;margin:6px 0 0}
+#foodRefError:empty{display:none}
+.food-ref-list{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.food-ref-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:9px;background:var(--soft);border:1px solid var(--line);flex-wrap:wrap}
+.food-ref-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.food-ref-meta b{font-size:13.5px;color:var(--text)}
+.food-ref-meta small{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.food-ref-actions{display:flex;gap:6px}
+.food-ref-actions button{padding:4px 9px;font-size:12px;border-radius:7px}
+#foodRefsCount{margin-left:4px;font-size:11.5px;opacity:.8;font-variant-numeric:tabular-nums}
+@media(max-width:640px){
+  #foodRefForm .grid{grid-template-columns:1fr}
+  .qc-groups{gap:8px}
+}
 </style>
 </head>
 <body>
@@ -1091,6 +1144,7 @@ section.enter .fade{animation:fadeIn .6s ease both}
     </div>
     <div class="actions">
       <span id="todayTag"><i data-icon="calendar"></i><span id="calendarLabel"></span></span>
+      <button id="quickSyncBody" title="从训记只读同步近 7 天体重、体脂与围度（仅补本地空缺）"><i data-icon="refresh"></i>同步身体</button>
       <button id="newEntry" class="primary"><i data-icon="plus"></i>记录数据</button>
     </div>
   </div>
@@ -1098,6 +1152,7 @@ section.enter .fade{animation:fadeIn .6s ease both}
   <div id="extraTip" hidden></div>
   <section id="overview" hidden>
     <section class="card score-hero" id="scoreCard" aria-label="每日 AI 评分"></section>
+    <section class="card" id="quickCheckin" aria-label="今日主观精力与饥饿快捷打卡" hidden></section>
     <div id="overviewSummary"></div>
     <div id="pulse">
       <section class="card" id="weekBalance">
@@ -1225,6 +1280,7 @@ section.enter .fade{animation:fadeIn .6s ease both}
             </div>
           </div>
           <div id="sleepPlot" class="plot"></div>
+          <div id="sleepHrAlert" class="sleep-hr-alert" hidden></div>
         </section>
         <section class="card">
           <div class="card-title"><h2 class="blue"><i data-icon="steps"></i>每日步数</h2><span class="small" id="stepSample"></span></div>
@@ -1259,6 +1315,7 @@ section.enter .fade{animation:fadeIn .6s ease both}
       <div class="actions">
         <label><input type="checkbox" id="onlySteps">仅计实录步数日</label>
         <button id="syncRange">重拉所选时段</button>
+        <button id="syncBody" title="从训记只读同步近 7 天体重、体脂与围度（仅补本地空缺）"><i data-icon="scale"></i>同步身体</button>
         <button class="primary" id="syncWeek"><i data-icon="refresh"></i>同步训记</button>
       </div>
       <label><input type="checkbox" id="autoEnergy">每日首次打开时同步训记</label>
@@ -1286,7 +1343,7 @@ section.enter .fade{animation:fadeIn .6s ease both}
     </div>
     <section id="nutritionHeader">
       <div><h2>膳食纤维与钠</h2><p>深色为全天值，浅色仅为部分食材小计。近 7 天有至少 4 个全天值时显示均线，缺测留空。</p></div>
-      <div class="actions"><input id="foodDate" type="date" aria-label="营养记录日期"><button id="foodPick">查看或补录</button></div>
+      <div class="actions"><input id="foodDate" type="date" aria-label="营养记录日期"><button id="foodPick">查看或补录</button><button id="manageFoodRefs" title="维护个人常吃品牌食品的每 100g 纤维/钠包装标签"><i data-icon="database"></i>常用食品标签<span id="foodRefsCount"></span></button></div>
     </section>
     <div class="pair" id="nutritionCharts">
       <section class="card"><h2 style="color:var(--teal)">膳食纤维 · g</h2><div class="small" id="fiberStat"></div><div class="plot" id="fiberChart"></div></section>
@@ -1747,6 +1804,29 @@ section.enter .fade{animation:fadeIn .6s ease both}
     </div>
   </form>
 </dialog>
+<dialog id="foodRefDialog" aria-labelledby="foodRefTitle">
+  <form id="foodRefForm">
+    <div class="card-title">
+      <h2 id="foodRefTitle"><i data-icon="database"></i>常用食品包装标签库</h2>
+      <button type="button" class="square" id="foodRefClose" aria-label="关闭"><i data-icon="close"></i></button>
+    </div>
+    <p class="small">按每 100 g 维护个人常吃食品的实拍纤维与钠值（保存在本地 <code>food_refs.json</code>，优先级高于内置表）。保存后立即用于餐次分析，并在下次同步时自动匹配。</p>
+    <div class="grid">
+      <div class="field span-2"><label for="frName">食材名称</label><input id="frName" required maxlength="80" placeholder="如：示例希腊酸奶"></div>
+      <div class="field"><label for="frSodium">每 100 g 钠 (mg)</label><input id="frSodium" type="number" min="0" max="100000" step="any" placeholder="如：55"></div>
+      <div class="field"><label for="frFiber">每 100 g 膳食纤维 (g)</label><input id="frFiber" type="number" min="0" max="100" step="any" placeholder="如：0 或 6.5"></div>
+      <div class="field"><label for="frCal">每 100 g 热量匹配 (kcal，选填)</label><input id="frCal" maxlength="40" placeholder="留空不限；多个用逗号，如 427,430"></div>
+      <div class="field"><label for="frSource">来源标注</label><input id="frSource" maxlength="80" placeholder="如：包装实拍标签"></div>
+      <div class="field span-2"><label for="frNote">换算或规格备注（选填）</label><input id="frNote" maxlength="160" placeholder="如：每份 30 g 含钠 100 mg"></div>
+    </div>
+    <p id="foodRefError" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="foodRefReset">清空表单</button>
+      <button type="submit" class="primary" id="foodRefSave">保存标签</button>
+    </div>
+  </form>
+  <div class="food-ref-list" id="foodRefList"></div>
+</dialog>
 <script type="module">
 const MEASURE_FIELDS = ["waist_navel_cm", "shoulder_cm", "chest_cm", "arm_flexed_cm", "thigh_cm"];
 const SYNCED_GIRTHS = [
@@ -1800,6 +1880,7 @@ const PHASE_TYPES = [
 let sleepSessions = { days: {} };
 let scores = { version: 1, updated: null, days: {} };
 let watchMetrics = {days:{}};
+let foodRefs = { version: 1, revision: 0, updated: null, items: {} };
 let watchWorkouts = { version: 1, updated: null, days: {} };
 let measurements = { version: 1, updated: null, days: {} };
 let goals = { version: 1, revision: 0, updated: null, phases: [] };
@@ -2613,6 +2694,11 @@ async function loadData(keepDate = false) {
 function applyLocalData(data,keepDate){
   applyProfile(data.profile);
   nutrition=data.nutrition??{days:{}};
+  foodRefs=data.foodRefs??{version:1,revision:0,updated:null,items:{}};
+  if ($("foodRefsCount")) {
+    const cnt = Object.keys(foodRefs.items || {}).length;
+    $("foodRefsCount").textContent = cnt ? `(${cnt})` : "";
+  }
   hourly=data.hourly??{days:{}};
   sleepSessions=data.sleepSessions??{days:{}};
   scores=data.scores??{version:1,updated:null,days:{}};
@@ -2957,7 +3043,6 @@ function paletteFor([shadow,light]) {
 }
 const palettes=Object.fromEntries(Object.entries(materials).map(([name,colors])=>[name,paletteFor(colors)]));
 const accentPalette=paletteFor([[0,99,93],[99,235,209]]);
-
 function drawSurface(canvas, meshes, projection, highlight) {
   const {width,height,scale,base,angle}=projection;
   const cos=Math.cos(angle),sin=Math.sin(angle);
@@ -4200,6 +4285,200 @@ async function saveWatchDraft(input) {
   }
 }
 
+let expandedReportDate = null;
+let quickCheckinEditing = false;
+
+function renderQuickCheckin() {
+  const box = $("quickCheckin");
+  if (!box || !state.today) return;
+  const row = state.rowsByDate.get(state.today) || {};
+  const energy = String(row.energy_subjective || "").trim();
+  const hunger = String(row.hunger_subjective || "").trim();
+  const bothDone = Boolean(energy && hunger);
+  box.hidden = false;
+  box.classList.toggle("done", bothDone && !quickCheckinEditing);
+  if (bothDone && !quickCheckinEditing) {
+    box.onclick = null;
+    const eLabel = SEG_LABELS.energy_subjective[Number(energy) - 1] || energy;
+    const hLabel = SEG_LABELS.hunger_subjective[Number(hunger) - 1] || hunger;
+    box.innerHTML = `<div class="qc-done-text"><span>✓ 今日（${md(state.today)}）已打卡：精力 <b>${energy} · ${eLabel}</b>　饥饿 <b>${hunger} · ${hLabel}</b></span></div><button type="button" class="text-btn" id="qcEditBtn">修改</button>`;
+    $("qcEditBtn").onclick = () => {
+      quickCheckinEditing = true;
+      renderQuickCheckin();
+    };
+    return;
+  }
+  const pillGroup = (field, title, current) =>
+    `<div class="qc-group"><span>${title}</span><div class="qc-pills">${SEG_LABELS[field]
+      .map(
+        (lbl, idx) =>
+          `<button type="button" data-qc-field="${field}" data-qc-val="${idx + 1}" aria-pressed="${String(current === String(idx + 1))}">${idx + 1} ${lbl}</button>`
+      )
+      .join("")}</div></div>`;
+  box.innerHTML = `<div class="qc-head"><span>今日 3 秒打卡</span><small>${md(state.today)} · 点选即存</small></div><div class="qc-groups">${pillGroup("energy_subjective", "精力", energy)}${pillGroup("hunger_subjective", "饥饿", hunger)}${bothDone ? '<button type="button" class="text-btn" id="qcCollapseBtn">收起</button>' : ""}</div>`;
+  if ($("qcCollapseBtn")) {
+    $("qcCollapseBtn").onclick = () => {
+      quickCheckinEditing = false;
+      renderQuickCheckin();
+    };
+  }
+  box.onclick = async (e) => {
+    const btn = e.target.closest("button[data-qc-field]");
+    if (!btn || btn.disabled) return;
+    const field = btn.dataset.qcField;
+    const val = Number(btn.dataset.qcVal);
+    box.querySelectorAll("button").forEach((b) => (b.disabled = true));
+    try {
+      const resp = await fetch("/api/save", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ record: { date: state.today, [field]: val }, dryRun: false }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) throw Error(data.error || "保存失败");
+      state.rowsByDate = new Map(data.rows.map((r) => [r.date, r]));
+      rows = data.rows;
+      if (state.currentDate === state.today && !hasPending()) selectDate(state.today, { force: true });
+      if (data.energy) energyData = data.energy;
+      if (data.scores) scores = data.scores;
+      if (data.insights) insights = data.insights;
+      updateHeaderStats(data.backupCount);
+      const updated = state.rowsByDate.get(state.today) || {};
+      if (updated.energy_subjective && updated.hunger_subjective) quickCheckinEditing = false;
+      renderQuickCheckin();
+      renderScores();
+      renderOverviewSummary();
+      renderKPIs();
+      showBanner("ok", `已记录今日${field === "energy_subjective" ? "精力" : "饥饿"}：${val}（${SEG_LABELS[field][val - 1]}）`);
+    } catch (err) {
+      showBanner("err", err.message || "快捷打卡保存失败");
+      renderQuickCheckin();
+    }
+  };
+}
+
+function renderSleepHrAlert() {
+  const box = $("sleepHrAlert");
+  if (!box) return;
+  const hrRows = rows
+    .filter((r) => r.date <= state.today && numeric(r.sleep_hr_avg_bpm) !== null)
+    .map((r) => ({ date: r.date, hr: Number(r.sleep_hr_avg_bpm) }));
+  if (hrRows.length < 2) {
+    box.hidden = true;
+    return;
+  }
+  const latest = hrRows.at(-1);
+  const cutoff = shiftDate(latest.date, -14);
+  const window14 = hrRows.filter((r) => r.date >= cutoff && r.date <= latest.date);
+  const basePool = window14.length >= 4 ? window14.slice(0, -1) : window14;
+  const sorted = basePool.map((r) => r.hr).sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  const baseline = Number(
+    (sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2).toFixed(1)
+  );
+  const delta = Number((latest.hr - baseline).toFixed(1));
+  let cls = "good";
+  let statusText = "已回稳";
+  if (delta >= 3) {
+    cls = "warn-high";
+    statusText = "偏疲劳";
+  } else if (delta >= 1.5) {
+    cls = "warn-mid";
+    statusText = "略偏高";
+  } else if (delta <= -1.5) {
+    cls = "good";
+    statusText = "恢复佳";
+  }
+  const sign = delta > 0 ? "+" : "";
+  const recent = hrRows.slice(-7);
+  const vals = recent.map((r) => r.hr).concat(baseline);
+  const lo = Math.floor(Math.min(...vals) - 1);
+  const hi = Math.ceil(Math.max(...vals) + 1);
+  const span = Math.max(2, hi - lo);
+  const W = 540, H = 48, padX = 18, padY = 9;
+  const sx = (i) => recent.length === 1 ? W / 2 : padX + (i / (recent.length - 1)) * (W - padX * 2);
+  const sy = (v) => padY + ((hi - v) / span) * (H - padY * 2);
+  const baseY = sy(baseline).toFixed(1);
+  const pts = recent.map((r, i) => [sx(i), sy(r.hr)]);
+  const pathD = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
+  const dots = recent
+    .map((r, i) => {
+      const d = r.hr - baseline;
+      const color = d >= 3 ? "var(--err)" : d >= 1.5 ? "var(--orange)" : "var(--teal)";
+      return `<circle cx="${pts[i][0].toFixed(1)}" cy="${pts[i][1].toFixed(1)}" r="${i === recent.length - 1 ? 4.4 : 3.3}" fill="${color}" stroke="var(--surface)" stroke-width="1.6"><title>${r.date}：${r.hr} bpm（较基线 ${d >= 0 ? "+" : ""}${d.toFixed(1)}）</title></circle>`;
+    })
+    .join("");
+  box.hidden = false;
+  box.innerHTML = `<div class="sleep-hr-top">
+    <div class="sleep-hr-left">
+      <span>睡眠均心率</span>
+      <b>${latest.hr} bpm</b>
+      <span class="sleep-hr-badge ${cls}">${statusText}（${sign}${delta} bpm）</span>
+    </div>
+    <span class="small">${md(latest.date)} · 基线 ${baseline} bpm（${basePool.length} 天中位）</span>
+  </div>
+  <svg class="sleep-hr-spark" viewBox="0 0 ${W} ${H}" aria-label="近 7 次睡眠均心率趋势">
+    <line x1="${padX}" y1="${baseY}" x2="${W - padX}" y2="${baseY}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0.65"/>
+    <path d="${pathD}" fill="none" stroke="var(--violet)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}
+  </svg>`;
+}
+
+function renderS400Reports(data) {
+  const reports = data
+    .filter((r) => S400_FIELDS.every((f) => String(r[f] ?? "").trim()) && numeric(r.weight_kg) !== null && numeric(r.bodyfat_pct) !== null)
+    .slice(-5)
+    .reverse();
+  $("reportCount").textContent = `最近 ${reports.length} 份完整报告 · 点击展开全部 16 项`;
+  if (!reports.length) {
+    $("reports").innerHTML = empty("所选时间内暂无完整报告");
+    return;
+  }
+  const detailItems = (r) => {
+    const w = numeric(r.weight_kg);
+    const bone = numeric(r.s400_bone_kg);
+    const bonePct = w && bone ? `${((bone / w) * 100).toFixed(1)}%` : "—";
+    const list = [
+      ["BMI", r.s400_bmi],
+      ["身体得分", `${r.s400_score} 分`],
+      ["脂肪量", `${r.s400_fat_kg} kg`],
+      ["去脂体重", `${r.s400_lbm_kg} kg`],
+      ["肌肉量 / 率", `${r.s400_muscle_kg} kg · ${r.s400_muscle_pct}%`],
+      ["骨骼肌量", `${r.s400_skeletal_muscle_kg} kg`],
+      ["体水分 / 率", `${r.s400_water_kg} kg · ${r.s400_water_pct}%`],
+      ["蛋白质量 / 率", `${r.s400_protein_kg} kg · ${r.s400_protein_pct}%`],
+      ["骨盐量 / 推算率", `${r.s400_bone_kg} kg · ${bonePct}`],
+      ["内脏脂肪等级", `${r.s400_visceral_fat} 级`],
+      ["基础代谢", `${r.s400_bmr_kcal} kcal`],
+      ["推测腰臀比", r.s400_whr],
+      ["体型分类", r.s400_body_type],
+    ];
+    return `<div class="s400-detail-grid">${list
+      .map(([k, v]) => `<div class="s400-detail-item"><small>${k}</small><b>${escapeHtml(v)}</b></div>`)
+      .join("")}</div><div class="s400-detail-foot"><span>${r.notes ? "备注：" + escapeHtml(r.notes) : "点击表格行可收起详情"}</span><button type="button" class="text-btn" data-edit-report="${r.date}">在录入页编辑 →</button></div>`;
+  };
+  const bodyHtml = reports
+    .map((r) => {
+      const open = expandedReportDate === r.date;
+      const mainRow = `<tr class="report-row${open ? " expanded" : ""}" tabindex="0" data-report-date="${r.date}" aria-expanded="${open}"><td>${r.date}</td>${[
+        "weight_kg",
+        "bodyfat_pct",
+        "s400_lbm_kg",
+        "s400_skeletal_muscle_kg",
+        "s400_water_pct",
+        "s400_visceral_fat",
+        "s400_score",
+      ]
+        .map((f) => "<td>" + escapeHtml(r[f]) + "</td>")
+        .join("")}</tr>`;
+      return open
+        ? mainRow + `<tr class="report-detail-row"><td colspan="8">${detailItems(r)}</td></tr>`
+        : mainRow;
+    })
+    .join("");
+  $("reports").innerHTML = `<table><thead><tr><th>测量日期</th><th>体重 kg</th><th>体脂率 %</th><th>去脂体重 kg</th><th>骨骼肌 kg</th><th>水分率 %</th><th>内脏脂肪</th><th>身体评分</th></tr></thead><tbody>${bodyHtml}</tbody></table>`;
+}
+
 function renderPlots(){
   if(activePage!=='overview'||!state.today)return;
   renderWatchMetrics();
@@ -4235,15 +4514,13 @@ function renderPlots(){
   rangePlot('weightPlot',data,start,end,split?weightSeries:massSeries,true);
   if(split)rangePlot('fatPlot',data,start,end,[massSeries[1]],true);
   activityPlot(data,true);
+  renderSleepHrAlert();
   activityPlot(data,false);
   $('activeSummary').textContent=activitySummary(data);
   $('girthCard').hidden=!girthSeries.some(s=>count(s.field)>0);
   if(!$('girthCard').hidden)rangePlot('girthPlot',data,start,end,girthSeries);
   if ($("siteDetails").open) renderSiteRows();
-  const reports=data.filter(r=>S400_FIELDS.every(f=>String(r[f]??'').trim())&&numeric(r.weight_kg)!==null&&numeric(r.bodyfat_pct)!==null).slice(-4).reverse();
-  $('reportCount').textContent='最近 '+reports.length+' 份完整报告';
-  $('reports').innerHTML=reports.length?`<table><thead><tr><th>测量日期</th><th>体重 kg</th><th>体脂率 %</th><th>去脂体重 kg</th><th>骨骼肌 kg</th><th>水分率 %</th><th>身体评分</th></tr></thead>
-    <tbody>${reports.map(r=>'<tr tabindex="0" data-date="'+r.date+'"><td>'+r.date+'</td>'+['weight_kg','bodyfat_pct','s400_lbm_kg','s400_skeletal_muscle_kg','s400_water_pct','s400_score'].map(f=>'<td>'+escapeHtml(r[f])+'</td>').join('')+'</tr>').join('')}</tbody></table>`:empty('所选时间内暂无完整报告');
+  renderS400Reports(data);
 }
 
 
@@ -5546,7 +5823,8 @@ function openNutrition(date){
   $('foodFields').innerHTML=nutrients.map(({key,label,unit})=>{
     const auto=row?.auto?.[key];
     const manual=row?.manual?.[key];
-    const info=auto?'<details><summary>自动'+auto.source+' '+(auto.value??'—')+' '+unit+' · 展开食材</summary><p>已计入 '+(auto.matched.map(escapeHtml).join('<br>')||'无')+'</p><p>缺项 '+escapeHtml(auto.missing.join('、')||'无')+'</p></details>':'';
+    const missChips=auto?.missing?.length?'<div class="food-miss-chips">'+[...new Set(auto.missing)].map(name=>'<button type="button" class="food-miss-chip" data-add-ref="'+escapeHtml(name)+'">+ 补标签 · '+escapeHtml(name)+'</button>').join('')+'</div>':'';
+    const info=auto?'<details><summary>自动'+auto.source+' '+(auto.value??'—')+' '+unit+' · 展开食材</summary><p>已计入 '+(auto.matched.map(escapeHtml).join('<br>')||'无')+'</p><p>缺项 '+escapeHtml(auto.missing.join('、')||'无')+'</p>'+missChips+'</details>':'';
     return '<fieldset><legend>'+label+'（'+unit+'）</legend>'+info+
       '<div class="actions"><input type="number" id="'+key+'Value" aria-label="'+label+'" min="0" step="any" placeholder="全天数值" value="'+(manual?.value??'')+'">'+
       '<select id="'+key+'Source" aria-label="'+label+'来源">'+['手填','标签','估算','部分小计'].map(s=>'<option '+(s===manual?.source?'selected':'')+'>'+s+'</option>').join('')+'</select></div>'+
@@ -5556,6 +5834,105 @@ function openNutrition(date){
   }).join('');
   $('foodDialog').showModal();
 }
+$('foodFields').onclick=e=>{
+  const chip=e.target.closest('button[data-add-ref]');
+  if(chip)openFoodRefDialog(chip.dataset.addRef);
+};
+function renderFoodRefList(){
+  const items=Object.entries(foodRefs.items||{});
+  if($('foodRefsCount'))$('foodRefsCount').textContent=items.length?`(${items.length})`:'';
+  if(!items.length){
+    $('foodRefList').innerHTML='<p class="small">暂无自定义食品标签。可在上方录入，或在「查看或补录」的缺项食材中一键补录。</p>';
+    return;
+  }
+  $('foodRefList').innerHTML=items.map(([name,it])=>{
+    const parts=[];
+    if(it.sodium!=null)parts.push('钠 '+it.sodium+' mg');
+    if(it.fiber!=null)parts.push('纤维 '+it.fiber+' g');
+    if(it.cal!=null)parts.push('热量匹配 '+(Array.isArray(it.cal)?it.cal.join('/'):it.cal)+' kcal');
+    if(it.source)parts.push(it.source);
+    if(it.note)parts.push(it.note);
+    return `<div class="food-ref-item"><div class="food-ref-meta"><b>${escapeHtml(name)}</b><small>${escapeHtml(parts.join(' · '))}</small></div><div class="food-ref-actions"><button type="button" data-fr-edit="${escapeHtml(name)}">编辑</button><button type="button" data-fr-del="${escapeHtml(name)}">删除</button></div></div>`;
+  }).join('');
+}
+function openFoodRefDialog(prefillName=''){
+  $('foodRefForm').reset();
+  $('foodRefError').textContent=foodRefs.error||'';
+  if(prefillName){
+    $('frName').value=prefillName;
+    const existing=foodRefs.items?.[prefillName];
+    if(existing){
+      $('frSodium').value=existing.sodium??'';
+      $('frFiber').value=existing.fiber??'';
+      $('frCal').value=existing.cal==null?'':(Array.isArray(existing.cal)?existing.cal.join(','):String(existing.cal));
+      $('frSource').value=existing.source||'';
+      $('frNote').value=existing.note||'';
+    }else{
+      $('frSource').value='包装实拍标签';
+    }
+  }
+  renderFoodRefList();
+  if(!$('foodRefDialog').open)$('foodRefDialog').showModal();
+  $('frSodium').focus();
+}
+$('manageFoodRefs').onclick=()=>openFoodRefDialog('');
+$('foodRefClose').onclick=()=>$('foodRefDialog').close();
+$('foodRefReset').onclick=()=>{$('foodRefForm').reset();$('foodRefError').textContent='';};
+$('foodRefList').onclick=async e=>{
+  const editBtn=e.target.closest('button[data-fr-edit]');
+  if(editBtn)return openFoodRefDialog(editBtn.dataset.frEdit);
+  const delBtn=e.target.closest('button[data-fr-del]');
+  if(!delBtn)return;
+  const name=delBtn.dataset.frDel;
+  if(!confirm(`删除「${name}」的自定义包装标签？`))return;
+  $('foodRefError').textContent='';
+  try{
+    const resp=await fetch('/api/food-refs',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({version:foodRefs.revision??0,name,remove:true})});
+    const data=await resp.json();
+    if(!resp.ok||!data.ok)throw Error(data.error||'删除失败');
+    foodRefs=data.foodRefs;
+    if(data.nutrition)nutrition=data.nutrition;
+    if(data.insights)insights=data.insights;
+    renderFoodRefList();
+    if(activePage==='insights')renderInsights();
+    showBanner('ok',`已删除自定义标签：${name}`);
+  }catch(err){$('foodRefError').textContent=err.message}
+};
+$('foodRefForm').onsubmit=async e=>{
+  e.preventDefault();
+  $('foodRefError').textContent='';
+  const name=$('frName').value.trim();
+  const sodium=$('frSodium').value.trim();
+  const fiber=$('frFiber').value.trim();
+  const cal=$('frCal').value.trim();
+  const source=$('frSource').value.trim();
+  const note=$('frNote').value.trim();
+  if(!name){$('foodRefError').textContent='请填写食材名称';return;}
+  if(sodium===''&&fiber===''){ $('foodRefError').textContent='钠和膳食纤维至少填写一项';return; }
+  $('foodRefSave').disabled=true;
+  try{
+    const resp=await fetch('/api/food-refs',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        version:foodRefs.revision??0,
+        name,
+        sodium:sodium===''?null:Number(sodium),
+        fiber:fiber===''?null:Number(fiber),
+        cal:cal===''?null:cal,
+        source:source||'包装实拍标签',
+        note
+      })});
+    const data=await resp.json();
+    if(!resp.ok||!data.ok)throw Error(data.error||'保存失败');
+    foodRefs=data.foodRefs;
+    if(data.nutrition)nutrition=data.nutrition;
+    if(data.insights)insights=data.insights;
+    renderFoodRefList();
+    if(activePage==='insights')renderInsights();
+    showBanner('ok',`已保存「${name}」包装标签（下次同步后自动按标签重算）`);
+  }catch(err){$('foodRefError').textContent=err.message}
+  finally{$('foodRefSave').disabled=false}
+};
 $('foodClose').onclick=()=>$('foodDialog').close();
 $('foodForm').onsubmit=async e=>{
   e.preventDefault();
@@ -5836,6 +6213,46 @@ autoEnergy.checked=localStorage.getItem('energyAuto')==='on';
 autoEnergy.onchange=()=>localStorage.setItem('energyAuto',autoEnergy.checked?'on':'off');
 $('syncWeek').onclick=()=>syncPeriod(7,0);
 $('syncRange').onclick=()=>syncPeriod(period,offsetDays);
+let bodySyncing=false;
+async function syncBodyFromXunji(){
+  if(bodySyncing)return;
+  bodySyncing=true;
+  const btns=[$('syncBody'),$('quickSyncBody')].filter(Boolean);
+  for(const b of btns)b.disabled=true;
+  if($('syncHint'))$('syncHint').textContent='正在只读同步近 7 天体重、体脂与围度…';
+  try{
+    const resp=await fetch('/api/body/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({days:7})});
+    const data=await resp.json();
+    if(!resp.ok||!data.ok)throw Error(data.error||'身体同步失败');
+    rows=data.rows;
+    state.rowsByDate=new Map(rows.map(r=>[r.date,r]));
+    if(state.currentDate&&!hasPending())selectDate(state.currentDate,{force:true});
+    if(data.measurements)measurements=data.measurements;
+    if(data.energy)energyData=data.energy;
+    if(data.scores)scores=data.scores;
+    if(data.insights)insights=data.insights;
+    updateHeaderStats(data.backupCount);
+    const s=data.summary||{};
+    const parts=[];
+    if(s.wroteMainCount)parts.push(`补录主表 ${s.wroteMainCount} 项`);
+    if(s.wroteMeasurementCount)parts.push(`补录围度 ${s.wroteMeasurementCount} 项`);
+    if(!parts.length)parts.push('近 7 天身体数据已全部对齐');
+    if(s.conflicts?.length)parts.push(`冲突保留本地 ${s.conflicts.length} 项`);
+    const msg='身体同步完成：'+parts.join(' · ');
+    if($('syncHint'))$('syncHint').textContent=msg;
+    showBanner('ok',msg);
+    displayPage();
+  }catch(err){
+    const msg='身体同步失败：'+(err.message||'请检查凭据或稍后重试');
+    if($('syncHint'))$('syncHint').textContent=msg;
+    showBanner('err',msg);
+  }finally{
+    bodySyncing=false;
+    for(const b of btns)b.disabled=false;
+  }
+}
+if($('syncBody'))$('syncBody').onclick=syncBodyFromXunji;
+if($('quickSyncBody'))$('quickSyncBody').onclick=syncBodyFromXunji;
 
 let reviewSpan=30,reviewOffset=0,reviewMode='diet',reviewMove='';
 const reviewColors=[teal,blue,orange,violet];
@@ -6030,6 +6447,7 @@ function displayPage(){
   playPageIntro(activePage);
   if(activePage==='overview'){
     renderScores();
+    renderQuickCheckin();
     renderOverviewSummary();
     renderEnergyBrief();
     renderWatchOverview();
@@ -6462,14 +6880,22 @@ for(const id of ['historyFrom','historyTo','historyStatus','historyFields']){
 $('historyFrom').oninput=renderHistory;
 $('historyTo').oninput=renderHistory;
 $('historyExport').onclick=exportHistoryCsv;
-for(const box of [$('historyBody'),$('reports')]){
-  box.onclick=e=>{
-    if(box.id==='historyBody'&&e.target.closest('td[data-nutrition]'))return openNutrition(e.target.closest('tr').dataset.date);
-    const tr=e.target.closest('tr[data-date]');
-    if(tr)editDate(tr.dataset.date);
-  };
-  box.onkeydown=e=>{if(e.key==='Enter')e.target.click()};
-}
+$('historyBody').onclick=e=>{
+  if(e.target.closest('td[data-nutrition]'))return openNutrition(e.target.closest('tr').dataset.date);
+  const tr=e.target.closest('tr[data-date]');
+  if(tr)editDate(tr.dataset.date);
+};
+$('historyBody').onkeydown=e=>{if(e.key==='Enter')e.target.click()};
+$('reports').onclick=e=>{
+  const editBtn=e.target.closest('button[data-edit-report]');
+  if(editBtn)return editDate(editBtn.dataset.editReport);
+  const tr=e.target.closest('tr[data-report-date]');
+  if(!tr)return;
+  const d=tr.dataset.reportDate;
+  expandedReportDate=expandedReportDate===d?null:d;
+  renderPlots();
+};
+$('reports').onkeydown=e=>{if(e.key==='Enter')e.target.click()};
 $('statBackups').onclick=async()=>{
   $('backups').showModal();
   $('backupList').textContent='正在读取…';
@@ -6534,7 +6960,7 @@ async function checkLocalUpdates(){
     if(!canRefreshOverview()||original!==state.rowsByDate)return;
     $('status').textContent='本地已连接';
     if(data.today===state.today&&JSON.stringify(data.rows)===JSON.stringify(rows)
-      &&JSON.stringify(data.nutrition)===JSON.stringify(nutrition)&&JSON.stringify(data.hourly)===JSON.stringify(hourly)
+      &&JSON.stringify(data.nutrition)===JSON.stringify(nutrition)&&JSON.stringify(data.foodRefs)===JSON.stringify(foodRefs)&&JSON.stringify(data.hourly)===JSON.stringify(hourly)
       &&JSON.stringify(data.sleepSessions)===JSON.stringify(sleepSessions)
       &&JSON.stringify(data.scores)===JSON.stringify(scores)
       &&JSON.stringify(data.watchMetrics)===JSON.stringify(watchMetrics)
@@ -6562,7 +6988,6 @@ refresh(false).then(()=>{
     syncPeriod(7,0);
   }
 });
-
 </script>
 </body>
 </html>

@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {isValidDateStr} from './upsert_health.mjs';
+import {readFoodRefs} from './food_refs.mjs';
 
 // 通用示例食物参考表，每 100 g 的膳食纤维 g、钠 mg。
 // 真实使用时应按自己的食材与包装标签扩展，不应把本表当作完整营养数据库。
@@ -18,12 +19,17 @@ const sodiumRefs={
   熟蛋清:[170,'示例参考','熟蛋清近似'],
   示例包装食品:[500,'示例标签','按示例份量 100 g',300]
 };
+function calMatches(cal,record){
+  if(cal==null)return true;
+  const actual=Number(record?.ntr?.cal);
+  if(!Number.isFinite(actual))return false;
+  return Array.isArray(cal)?cal.some(c=>Math.abs(actual-c)<=0.5):Math.abs(actual-cal)<=0.5;
+}
 function sodiumReference(name,record){
   const entry=sodiumRefs[name];
   if(!Array.isArray(entry))return null;
   const [value,id,description,cal]=entry;
-  const actual=Number(record.ntr?.cal);
-  if(cal!=null&&(!Number.isFinite(actual)||Math.abs(actual-cal)>0.5))return null;
+  if(!calMatches(cal,record))return null;
   const source=typeof id==='number'?'参考编号 '+id:id;
   return {value,source:description?source+' · '+description:source};
 }
@@ -40,9 +46,10 @@ function simpleSodiumReference(name){
 }
 
 /** 餐次蛋白/热量来自训记确认快照；纤维与钠仅使用无需配方校验的通用参考值，覆盖不足时标记 partial。 */
-export function mealBreakdown(row){
+export function mealBreakdown(row,customRefs=null){
   const meals=row?.confirmedMeals;
   if(!meals||typeof meals!=='object'||Array.isArray(meals))return null;
+  const customItems=customRefs?.items&&typeof customRefs.items==='object'?customRefs.items:{};
   const result={};
   for(const [type,meal] of Object.entries(meals)){
     if(!Array.isArray(meal?.items))continue;
@@ -52,12 +59,14 @@ export function mealBreakdown(row){
       const amount=Number(item?.amount);
       const grams=item?.unit==='g'||item?.unit==='克';
       if(!grams||!Number.isFinite(amount)||amount<=0)continue;
-      const fiberRef=foods[name]?.[0];
+      const custom=customItems[name];
+      const simpleCustom=custom&&custom.cal==null?custom:null;
+      const fiberRef=simpleCustom?.fiber!=null?simpleCustom.fiber:foods[name]?.[0];
       if(fiberRef!=null&&Number.isFinite(Number(fiberRef))){
         fiber+=amount*Number(fiberRef)/100;
         fiberMatched++;
       }
-      const sodiumRef=simpleSodiumReference(name);
+      const sodiumRef=simpleCustom?.sodium!=null?simpleCustom.sodium:simpleSodiumReference(name);
       if(sodiumRef!=null){
         sodium+=amount*sodiumRef/100;
         sodiumMatched++;
@@ -77,16 +86,18 @@ export function mealBreakdown(row){
   return Object.keys(result).length?result:null;
 }
 
-function present(data){
+function present(data,csv=null){
+  const customRefs=csv?readFoodRefs(csv):null;
   for(const row of Object.values(data)){
-    if(row&&typeof row==='object')row.mealBreakdown=mealBreakdown(row);
+    if(row&&typeof row==='object')row.mealBreakdown=mealBreakdown(row,customRefs);
   }
   return data;
 }
 
-export function estimate(day){
+export function estimate(day,customRefs=null){
   const records=day?.foods?.records;
   if(!Array.isArray(records)||!records.length||records.length!==Number(day.item_count))return null;
+  const customItems=customRefs?.items&&typeof customRefs.items==='object'?customRefs.items:{};
   const signature=records.map(r=>[r.name,r.amount,r.unit,r.ntr?.fiber,r.ntr?.sodium]);
   const result={signature:createHash('sha256').update(JSON.stringify(signature)).digest('hex')};
   for(const [i,key] of metrics.entries()){
@@ -98,8 +109,13 @@ export function estimate(day){
       const unit=r.unit==='g'||r.unit==='克';
       const listed=Number(r.ntr?.fiber);
       const useListed=key==='fiber'&&listed>0&&listed<=100;
-      const ref=key==='sodium'?sodiumReference(name,r):null;
-      const per100=useListed?listed:ref?.value??foods[name]?.[i];
+      const custom=customItems[name];
+      const customOk=Boolean(custom&&calMatches(custom.cal,r));
+      const customLabel=customOk?(custom.note?`${custom.source||'自定义标签'} · ${custom.note}`:(custom.source||'自定义标签')):null;
+      const customFiber=key==='fiber'&&customOk&&custom.fiber!=null?custom.fiber:null;
+      const customSodium=key==='sodium'&&customOk&&custom.sodium!=null?{value:custom.sodium,source:customLabel}:null;
+      const ref=key==='sodium'?(customSodium??sodiumReference(name,r)):null;
+      const per100=useListed?listed:customFiber??ref?.value??foods[name]?.[i];
       if(!unit||!Number.isFinite(grams)||grams<=0||per100==null){
         missing.push(name);
         continue;
@@ -109,7 +125,7 @@ export function estimate(day){
         const basis=ref?.source??'示例参考';
         matched.push(`${name} · ${grams} g × ${Number(per100.toFixed(2))} mg/100 g ≈ ${Number((grams*per100/100).toFixed(1))} mg（${basis}）`);
       }else{
-        matched.push(name+(useListed?'（记录值）':'（参考）'));
+        matched.push(name+(useListed?'（记录值）':customFiber!=null?`（${custom.source||'自定义标签'}）`:'（参考）'));
       }
     }
     result[key]={value:matched.length?Number(total.toFixed(i===0?1:0)):null,
@@ -137,7 +153,7 @@ function load(csv){
   return data;
 }
 export function readNutrition(csv){
-  try{return {days:present(load(csv))}}
+  try{return {days:present(load(csv),csv)}}
   catch{return {days:{},error:'营养文件异常，请检查 nutrition.json 与备份'}}
 }
 function update(csv,change){
@@ -154,7 +170,7 @@ function update(csv,change){
       if(fs.existsSync(file))fs.copyFileSync(file,file+'.bak');
       fs.renameSync(tmp,file);
     }
-    return {days:present(data)};
+    return {days:present(data,csv)};
   }finally{
     fs.closeSync(fd);
     fs.rmSync(lock,{force:true});
@@ -185,7 +201,7 @@ export function confirmMeals(csv,day,types,complete=false){
     selected.push(...items);
     confirmedMeals[type]={items:items.map(({name,amount,unit})=>({name,amount,unit})),totals};
   }
-  const auto=estimate({item_count:selected.length,foods:{records:selected}});
+  const auto=estimate({item_count:selected.length,foods:{records:selected}},readFoodRefs(csv));
   if(!complete){
     for(const key of metrics)auto[key].source='部分小计';
   }
@@ -199,11 +215,12 @@ export function confirmMeals(csv,day,types,complete=false){
   });
 }
 export function importNutrition(csv,days){
+  const customRefs=readFoodRefs(csv);
   return update(csv,data=>{
     for(const day of days){
       const date=day.date??day.datestr;
       if(!isValidDateStr(date))throw Error('日期无效');
-      const auto=estimate(day);
+      const auto=estimate(day,customRefs);
       const row=data[date]??{version:0};
       if(row.confirmedMeals||!auto||JSON.stringify(row.auto)===JSON.stringify(auto))continue;
       const manual={...row.manual};

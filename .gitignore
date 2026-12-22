@@ -6,6 +6,7 @@ profile.json
 backups/
 outputs/
 snapshots/
+work/
 node_modules/
 *.lock
 *.tmp
@@ -26,3 +27,4 @@ node_modules/
 !demo-data/*.csv
 !demo-data/*.json
 !profile.example.json
+!food_refs.example.json

@@ -7,11 +7,12 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const root = path.resolve(process.argv.includes('--root') ? process.argv[process.argv.indexOf('--root') + 1] : process.cwd());
-const TEXT_EXTENSIONS = new Set(['.md', '.mjs', '.html', '.json', '.yml', '.yaml', '.bat', '.txt', '.gitignore', '.example']);
+const TEXT_EXTENSIONS = new Set(['.md', '.mjs', '.js', '.css', '.html', '.json', '.yml', '.yaml', '.bat', '.txt', '.gitignore', '.example']);
 const DATA_FILES = new Set([
   'health_metrics.csv',
   'energy_balance.csv',
   'nutrition.json',
+  'food_refs.json',
   'daily_scores.json',
   'sleep_sessions.json',
   'watch_workouts.json',
@@ -22,7 +23,7 @@ const DATA_FILES = new Set([
   'goals.json',
   'day_context.json',
 ]);
-const ALLOWED_ROOT_JSON = new Set(['profile.example.json']);
+const ALLOWED_ROOT_JSON = new Set(['profile.example.json', 'food_refs.example.json']);
 const FORBIDDEN_PATTERNS = [
   { label: '本地用户目录路径', re: /(?:[A-Za-z]:[\\/]+Users[\\/]+|\/Users\/[^/\s]+\/)/i },
   { label: '疑似 GitHub 令牌', re: /gh[pousr]_[A-Za-z0-9]{20,}/ },

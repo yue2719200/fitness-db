@@ -27,6 +27,8 @@ energy_balance  nutrition   sleep_sessions  activity_hourly  watch_workouts  bod
 - 其余文件均为按日期关联的派生或明细数据，不改变主表列数。
 - `body_measurements.json` 保存训记同步的分侧围度与肩宽；胸围 `chest_cm`、体重、体脂与腰围仍写入主表对应列。
 - `profile.json` 提供目标与模型参数；浏览器只接收脱敏后的目标参数。
+- `food_refs.json`（可选，Git 忽略）保存个人常吃食品的每 100 g 纤维/钠标签，优先级高于 `nutrition.mjs` 内置示例表，并通过 `POST /api/food-refs` 在线维护。
+- 前端源码位于 `src/`，通过零依赖 `node build_gui.mjs` 拼装为单文件离线 `gui.html` 并校验内联 JS 语法与静态 ID 唯一性。
 - 浏览器只访问同源 `127.0.0.1` 服务，不直接访问外部分析服务。
 
 ## 2. 模块职责

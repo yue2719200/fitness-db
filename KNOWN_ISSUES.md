@@ -32,7 +32,7 @@
 
 ## 开发与发布
 
-- 提交前必须运行全部 Node 测试（含 `goals`、`day_context`、`insights`、`snapshots`）、`node --check` 和 `node scripts/check-public.mjs`。
+- 提交前必须运行全部 Node 测试（含 `food_refs`、`goals`、`day_context`、`insights`、`snapshots`）、`node build_gui.mjs --check`、`node --check` 和 `node scripts/check-public.mjs`。
 - 公共仓库不得包含真实健康数据、`profile.json`、截图、备份、`.env` 或任何 API Key。
 - 不要将私人 Git 历史推送到公共仓库；公共仓库使用独立历史。
 

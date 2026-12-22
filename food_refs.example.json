@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "revision": 1,
+  "updated": "2026-01-01T00:00:00.000Z",
+  "items": {
+    "示例希腊酸奶": {
+      "fiber": 0,
+      "sodium": 55,
+      "cal": null,
+      "source": "包装营养表示例",
+      "note": "每 100 g 含钠 55 mg，按实际包装填写",
+      "updatedAt": "2026-01-01T00:00:00.000Z"
+    }
+  }
+}

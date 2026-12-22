@@ -345,6 +345,60 @@ export function reconcile(apiData, csvPath, startDate, endDate) {
   };
 }
 
+let lastBodyFetchAt = 0;
+
+function shiftDateLocal(dateStr, delta) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + delta));
+  return dt.toISOString().slice(0, 10);
+}
+
+/** 供本地服务一键只读同步近 N 天身体与围度（仅补本地空缺，冲突绝不覆盖）。 */
+export async function syncXunjiBody({
+  csvPath = CSV_PATH,
+  profile = loadProfile(),
+  days = 7,
+  today = todayLocalStr(),
+  writeMissing = true,
+  keyDoc = "",
+} = {}) {
+  const span = Math.max(1, Math.min(31, Number.isInteger(Number(days)) ? Number(days) : 7));
+  const endDate = isValidDateStr(today) ? today : todayLocalStr();
+  const startDate = shiftDateLocal(endDate, 1 - span);
+  const now = Date.now();
+  const waitMs = 15000 - (now - lastBodyFetchAt);
+  if (lastBodyFetchAt > 0 && waitMs > 0) {
+    throw new Error(`身体同步限频中，请 ${Math.ceil(waitMs / 1000)} 秒后重试`);
+  }
+  const effectiveKeyDoc = keyDoc || profile?.xunji?.bodyKeyDoc || "";
+  lastBodyFetchAt = now;
+  let apiData;
+  try {
+    apiData = await fetchXunjiBody(startDate, endDate, effectiveKeyDoc);
+  } catch (err) {
+    lastBodyFetchAt = 0;
+    throw err;
+  }
+  const effectiveStart = apiData.res?.date_range?.start_date || startDate;
+  const effectiveEnd = apiData.res?.date_range?.end_date || endDate;
+  const report = reconcile(apiData, csvPath, effectiveStart, effectiveEnd);
+  let writeResult = { wrote: false, changeCount: 0, updatedDates: [], createdDates: [] };
+  let measurementWriteResult = { wrote: false, added: 0 };
+  if (writeMissing) {
+    if (report.missingInLocal.length > 0) {
+      writeResult = upsertMany(report.missingInLocal, { csvPath, migrate: false, onlyMissing: true });
+    }
+    if (report.missingMeasurements.length > 0) {
+      measurementWriteResult = saveMeasurements(csvPath, report.missingMeasurements);
+    }
+  }
+  return {
+    ...report,
+    writeResult,
+    measurementWriteResult,
+  };
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2);
   const getArg = (flag) => {

@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>身体日志 · 本地健康记录</title>
+<link rel="icon" href="data:,">
+<style>
+/*__INLINE_CSS__*/
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="shell">
+    <div class="brand"><svg viewBox="0 0 40 40" width="37" height="37" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="#008c7d"/>
+      <path d="M6 21H12L16 11L22 30L26 18L29 21H34" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>身体日志</div>
+    <nav aria-label="健康数据">
+      <button data-page="overview"><i data-icon="dashboard"></i>趋势总览</button>
+      <button data-page="energy"><i data-icon="energy"></i>热量收支</button>
+      <button data-page="review"><i data-icon="trend"></i>复盘</button>
+      <button data-page="insights"><i data-icon="spark"></i>洞察</button>
+      <button data-page="entry"><i data-icon="edit"></i>数据录入<span id="dirtyDot" hidden></span></button>
+      <button data-page="history"><i data-icon="history"></i>历史明细</button>
+    </nav>
+    <div class="tools">
+      <span id="status">连接中</span>
+      <button id="btnReload" title="刷新数据" aria-label="刷新数据"><i data-icon="refresh"></i></button>
+      <button id="btnTheme" title="切换主题" aria-label="切换主题"></button>
+    </div>
+  </div>
+</header>
+<main class="shell">
+  <div class="heading">
+    <div>
+      <h1 id="pageTitle">健康总览</h1>
+      <div class="info">
+        <span id="statRows"></span><span id="statWeight"></span>
+        <button id="statBackups" title="查看最近备份"><i data-icon="database"></i><span id="backupCount"></span></button>
+      </div>
+    </div>
+    <div class="actions">
+      <span id="todayTag"><i data-icon="calendar"></i><span id="calendarLabel"></span></span>
+      <button id="quickSyncBody" title="从训记只读同步近 7 天体重、体脂与围度（仅补本地空缺）"><i data-icon="refresh"></i>同步身体</button>
+      <button id="newEntry" class="primary"><i data-icon="plus"></i>记录数据</button>
+    </div>
+  </div>
+  <div class="banner" id="banner" role="status"></div>
+  <div id="extraTip" hidden></div>
+  <section id="overview" hidden>
+    <section class="card score-hero" id="scoreCard" aria-label="每日 AI 评分"></section>
+    <section class="card" id="quickCheckin" aria-label="今日主观精力与饥饿快捷打卡" hidden></section>
+    <div id="overviewSummary"></div>
+    <div id="pulse">
+      <section class="card" id="weekBalance">
+        <div class="card-title"><h2><i data-icon="energy"></i><span id="balanceCaption"></span></h2><button id="openEnergy">热量收支<i data-icon="right"></i></button></div>
+        <div id="balanceHero"></div>
+        <div id="balanceFoot"></div>
+      </section>
+      <section class="card" id="weekHabits">
+        <div class="card-title"><h2>饮食与力量</h2><span id="pulseDates"></span></div>
+        <button id="dietJump"></button>
+        <button id="strengthJump"></button>
+      </section>
+    </div>
+    <section class="card" id="watchOverview" hidden></section>
+    <div id="briefText" role="status"></div>
+    <div id="kpis"></div>
+    <div class="dashboard">
+      <section class="card wide trend">
+        <div class="card-title">
+          <h2><i data-icon="trend"></i>体重与体脂</h2>
+          <div class="switch" id="ranges" aria-label="所有趋势图的日期范围">
+            <button data-days="30" aria-pressed="true">30 天</button>
+            <button data-days="90" aria-pressed="false">90 天</button>
+            <button data-days="0" aria-pressed="false">全部</button>
+          </div>
+        </div>
+        <div id="massTools">
+          <div class="legend" id="massLegend"></div>
+          <div class="switch" id="massMode" aria-label="曲线布局">
+            <button data-mode="split">分图</button><button data-mode="combined">合并</button>
+          </div>
+        </div>
+        <div class="small" id="massLatest"></div>
+        <div class="plot" id="weightPlot"></div>
+        <div class="plot" id="fatPlot" hidden></div>
+        <div class="chart-foot"><span id="massSummary"></span><span id="massBand"><b class="swatch"></b><span id="massBandText"></span></span></div>
+      </section>
+      <section class="card body-card">
+        <div class="card-title">
+          <h2><i data-icon="scan"></i>体型与围度</h2>
+          <div class="switch angles" role="group" aria-label="体型视角">
+            <button data-view="front" aria-pressed="true">正面</button>
+            <button data-view="side" aria-pressed="false">侧面</button>
+            <button data-view="back" aria-pressed="false">背面</button>
+          </div>
+        </div>
+        <div class="body-stats">
+          <button class="text-btn" data-height title="修改模型身高"><i data-icon="ruler"></i><span id="openHeight"></span><i data-icon="edit"></i></button>
+          <span id="overviewMass"></span>
+          <span id="overviewRatio"></span>
+        </div>
+        <div id="bodyMap" class="anatomy"></div>
+        <div class="rotate-hint"><i data-icon="rotate"></i>拖动旋转，点选测点查看变化</div>
+        <div id="siteInfo" aria-live="polite"></div>
+        <details id="siteDetails">
+          <summary>围度明细与左右对比 <i data-icon="down"></i></summary>
+          <div id="siteRows"></div>
+        </details>
+        <div class="body-tip">
+          <span id="measureTip"></span>
+          <button class="launch-lab" data-lab><i data-icon="compare"></i>试调对比</button>
+          <button class="text-btn" id="goMeasure">录入围度<i data-icon="right"></i></button>
+        </div>
+      </section>
+      <section class="card full" id="watchPanel">
+        <div class="wm-row">
+          <div>
+            <h2><i data-icon="compare"></i>双设备身体成分</h2>
+            <p class="wm-sub">体脂秤主表（脚对脚）与手表（手对手）独立成线，仅同日配对计算差值</p>
+          </div>
+          <div class="actions">
+            <div id="wmRange" class="switch" role="group" aria-label="身体成分对比时段">
+              <button data-period="30" aria-pressed="true">30 天</button><button data-period="90" aria-pressed="false">90 天</button><button data-period="0" aria-pressed="false">全部</button>
+            </div>
+            <button id="wmOpen" class="text-btn"><i data-icon="plus"></i>录入手表</button>
+          </div>
+        </div>
+        <p id="wmWarning" role="alert" hidden></p>
+        <div id="wmMetric" role="group" aria-label="身体成分对比指标"></div>
+        <div class="wm-layout">
+          <div class="wm-side">
+            <div id="wmValues"></div>
+            <div class="wm-diff-pill"><b id="wmDiff"></b><small id="wmPairTag"></small></div>
+            <div class="wm-table-box" id="wmTableBox" hidden>
+              <div id="wmPairs"></div>
+            </div>
+            <p id="wmSummary"></p>
+          </div>
+          <div class="wm-graph">
+            <div class="wm-graph-head">
+              <b id="wmAxis"></b>
+              <div class="wm-legend">
+                <span><i></i>主表 · 体脂秤</span>
+                <span><i class="dashed"></i>手表</span>
+              </div>
+              <small id="wmDates"></small>
+            </div>
+            <div id="wmChart"></div>
+          </div>
+        </div>
+      </section>
+      <section class="card full" id="wmRecovery" hidden>
+        <div class="wm-row">
+          <h2><i data-icon="energy"></i>每日能量与恢复</h2>
+          <span class="small" id="wmGrade"></span>
+          <button class="text-btn" id="wmAddScore"><i data-icon="plus"></i>录入能量得分</button>
+        </div>
+        <div id="wmRecoveryBody">
+          <div id="wmRing"></div>
+          <div id="wmContext"></div>
+          <div class="wm-graph">
+            <div class="wm-graph-head"><b>手表能量得分</b><small>最近 7 天</small></div>
+            <div id="wmEnergy"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="pair">
+        <section class="card">
+          <div class="card-title">
+            <h2 class="violet"><i data-icon="moon"></i>睡眠结构</h2>
+            <div class="sleep-head-tools">
+              <span class="small" id="sleepSample"></span>
+              <button type="button" class="wm-pill-btn" id="wmSleepAddScore" hidden><i data-icon="energy"></i>+ 能量得分</button>
+            </div>
+          </div>
+          <div id="sleepPlot" class="plot"></div>
+          <div id="sleepHrAlert" class="sleep-hr-alert" hidden></div>
+        </section>
+        <section class="card">
+          <div class="card-title"><h2 class="blue"><i data-icon="steps"></i>每日步数</h2><span class="small" id="stepSample"></span></div>
+          <div id="stepPlot" class="plot"></div>
+          <div class="small" id="activeSummary"></div>
+        </section>
+      </div>
+      <section class="card compare">
+        <div class="card-title"><h2><i data-icon="scale"></i>体脂秤历史报告</h2><span id="reportCount" class="small"></span></div>
+        <div class="tbl-wrap" id="reports"></div>
+        <p class="small">体脂秤的肌肉量读数受体内水分影响，适合结合多次测量观察。</p>
+      </section>
+      <section class="card full" id="girthCard" hidden>
+        <div class="card-title"><h2><i data-icon="ruler"></i>围度变化</h2><span class="small">单位 cm</span></div>
+        <div class="legend" id="girthLegend"></div>
+        <div class="plot" id="girthPlot"></div>
+      </section>
+    </div>
+  </section>
+  <section id="energy" hidden>
+    <div class="card energy-tools">
+      <div class="actions">
+        <div class="switch" id="periods">
+          <button data-window="7" aria-pressed="true">7 天</button>
+          <button data-window="30" aria-pressed="false">30 天</button>
+          <button data-window="90" aria-pressed="false">90 天</button>
+        </div>
+        <button id="energyPrev" aria-label="上一期"><i data-icon="left"></i></button>
+        <span id="energyDates"></span>
+        <button id="energyNext" aria-label="下一期"><i data-icon="right"></i></button>
+      </div>
+      <div class="actions">
+        <label><input type="checkbox" id="onlySteps">仅计实录步数日</label>
+        <button id="syncRange">重拉所选时段</button>
+        <button id="syncBody" title="从训记只读同步近 7 天体重、体脂与围度（仅补本地空缺）"><i data-icon="scale"></i>同步身体</button>
+        <button class="primary" id="syncWeek"><i data-icon="refresh"></i>同步训记</button>
+      </div>
+      <label><input type="checkbox" id="autoEnergy">每日首次打开时同步训记</label>
+      <div id="syncHint" class="small" role="status"></div>
+    </div>
+    <nav class="section-nav" id="energyNav" aria-label="热量收支页内导航">
+      <span>跳至</span>
+      <a href="#energyKpis">概览</a>
+      <a href="#energyCharts">收支图表</a>
+      <a href="#nutritionHeader">纤维与钠</a>
+      <a href="#hourCard">活动分布</a>
+      <a href="#energyDetail">每日明细</a>
+      <a href="#energyRunning">累计与校准</a>
+    </nav>
+    <div id="energyKpis"></div>
+    <div class="pair" id="energyCharts">
+      <section class="card"><h2><i data-icon="trend"></i>摄入与消耗</h2>
+        <div class="legend"><span class="key" style="--color:var(--blue)">饮食记录</span><span class="key" style="--color:var(--teal)">估算消耗</span></div>
+        <div class="plot" id="balanceLines"></div>
+      </section>
+      <section class="card"><h2><i data-icon="energy"></i>每日热量差</h2>
+        <div class="legend"><span class="key" style="--color:var(--teal)">缺口</span><span class="key" style="--color:var(--orange)">盈余</span><span class="small">浅色柱为步数估算</span></div>
+        <div class="plot" id="gapBars"></div>
+      </section>
+    </div>
+    <section id="nutritionHeader">
+      <div><h2>膳食纤维与钠</h2><p>深色为全天值，浅色仅为部分食材小计。近 7 天有至少 4 个全天值时显示均线，缺测留空。</p></div>
+      <div class="actions"><input id="foodDate" type="date" aria-label="营养记录日期"><button id="foodPick">查看或补录</button><button id="manageFoodRefs" title="维护个人常吃品牌食品的每 100g 纤维/钠包装标签"><i data-icon="database"></i>常用食品标签<span id="foodRefsCount"></span></button></div>
+    </section>
+    <div class="pair" id="nutritionCharts">
+      <section class="card"><h2 style="color:var(--teal)">膳食纤维 · g</h2><div class="small" id="fiberStat"></div><div class="plot" id="fiberChart"></div></section>
+      <section class="card"><h2 style="color:var(--blue)">钠 · mg</h2><div class="small" id="sodiumStat"></div><div class="plot" id="sodiumChart"></div></section>
+    </div>
+    <section class="card" id="hourCard">
+      <div class="card-title">
+        <h2><i data-icon="steps"></i>全天活动分布</h2>
+        <div class="actions">
+          <button id="hourBack" aria-label="前一天">‹</button>
+          <input type="date" id="hourDate" aria-label="活动日期">
+          <button id="hourNext" aria-label="后一天">›</button>
+          <button id="hourLast">最近有记录</button>
+        </div>
+      </div>
+      <div id="hourInfo"></div>
+      <div id="hourBars"></div>
+      <div id="hourTip" class="small" role="status"></div>
+      <div id="hourSessions"></div>
+      <div id="hourQuiet" class="small"></div>
+      <div class="card-title weekTitle">
+        <h2>七天活动热力图</h2>
+        <div class="actions"><button id="weekBack">上周</button><span id="weekSpan" class="small"></span><button id="weekNext">下周</button></div>
+      </div>
+      <div id="hourWeek"></div>
+      <p>颜色越深，时段内活动越多。斜纹表示缺记录，浅灰表示零值或截图未见柱。紫线标出训记时段。截图仅比较当日各小时的相对高低。</p>
+      <p>手表活动热量是设备估算，仅供对照，不额外计入热量差。低活动时段也可能受佩戴情况影响。</p>
+    </section>
+    <section class="card" id="energyDetail">
+      <div class="card-title"><h2><i data-icon="history"></i>每日明细</h2><span class="small">点击纤维或钠补录营养，点击活动分钟补时长</span></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>日期</th><th>摄入</th><th>蛋白 / 碳水 / 脂肪 (g)</th><th>步数</th><th>活动 (分)</th><th>纤维 (g)</th><th>钠 (mg)</th><th>距离 (km)</th><th>手表估算 (kcal)</th><th>训练</th><th>非网球 (分 / kcal)</th><th>网球 (分)</th><th>估算消耗</th><th>热量差</th><th>状态</th></tr></thead>
+        <tbody id="energyRows"></tbody>
+      </table></div>
+    </section>
+    <section class="card" id="energyActive">
+      <div class="card-title"><h2><i data-icon="steps"></i>手表活动时长 · 分钟</h2><span id="activeStats" class="small"></span></div>
+      <div class="plot" id="activePlot"></div>
+      <p>统计本期所有已记录活动时长的日期。手表活动可能包含步行和训练，热量差计算中只作参考。</p>
+    </section>
+    <section class="card" id="energyRunning">
+      <h2><i data-icon="scale"></i>累计热量差与晨重</h2>
+      <div class="legend"><span class="key" style="--color:var(--teal)">已计入日累计 · kcal</span><span class="key" style="--color:var(--violet)">7 日均重 · kg</span></div>
+      <div class="plot" id="runningPlot"></div>
+      <p id="calibration"></p>
+      <details id="energyMethod"><summary>估算方法与校准历史<i data-icon="down"></i></summary>
+        <p id="energyMethodBase"></p>
+        <p id="energyMethodTraining"></p>
+        <p>热量差 = 估算消耗 − 记录摄入。当天、隔夜待复核、少于两类餐次、缺饮食或训练状态不明的日期暂缓计算。仅按已计入日汇总，缺测处断线。</p>
+        <p>每次用间隔 28 天的两组 7 日均重（各至少 4 次称重），取两个中心日之间 28 天的日均摄入，加上均重下降量 × 7,700 ÷ 28。需 28 天都有至少两类餐次。仅作回顾参考，水分变化会影响结果。</p>
+        <div id="calibrationList" class="small"></div>
+      </details>
+    </section>
+  </section>
+  <section id="review" hidden>
+    <div class="card energy-tools">
+      <div class="switch" id="reviewMode">
+        <button data-view="diet" aria-pressed="true">饮食</button>
+        <button data-view="strength" aria-pressed="false">力量训练</button>
+        <button data-view="tennis" aria-pressed="false">网球</button>
+      </div>
+      <div class="switch" id="reviewPeriod">
+        <button data-span="7">7 天</button><button data-span="30" aria-pressed="true">30 天</button><button data-span="90">90 天</button>
+      </div>
+      <div class="actions">
+        <button id="reviewPrev" aria-label="上一期"><i data-icon="left"></i></button>
+        <span id="reviewDates"></span>
+        <button id="reviewNext" aria-label="下一期"><i data-icon="right"></i></button>
+      </div>
+    </div>
+    <div id="reviewNote" class="small" role="status"></div>
+    <div id="reviewKpis"></div>
+    <div class="pair">
+      <section class="card"><h2 id="reviewTitle"></h2><div class="legend" id="reviewLegend"></div><div class="plot" id="reviewPlot"></div></section>
+      <section class="card">
+        <div class="actions"><h2 id="detailTitle"></h2><select id="reviewMetric" aria-label="动作指标"><option value="load">重量</option><option value="reps">总次数</option><option value="rpe">平均 RPE</option></select><select id="reviewMove" aria-label="选择动作"></select></div>
+        <div class="legend" id="detailLegend"></div><div class="plot" id="detailPlot"></div>
+      </section>
+    </div>
+    <section class="card" id="periodVisual"></section>
+    <section class="card" id="watchReview" hidden></section>
+    <section class="card" id="sodiumReview">
+      <h2>每日钠摄入 · mg</h2>
+      <div class="small" id="sodiumReviewStat"></div>
+      <div id="sodiumReviewDays"></div>
+    </section>
+    <section class="card"><h2 id="reviewSummary"></h2><div class="tbl-wrap" id="reviewTable"></div></section>
+    <section class="card"><h2 id="weekTitle"></h2><div class="tbl-wrap" id="weekTable"></div></section>
+  </section>
+  <section id="insights" hidden>
+    <div class="card insights-tools">
+      <div>
+        <h2><i data-icon="spark"></i>洞察与数据体检</h2>
+        <span class="small" id="insightScope"></span>
+      </div>
+      <div class="actions">
+        <button id="insightRefresh"><i data-icon="refresh"></i>重新计算</button>
+        <button id="goalAdd" class="primary"><i data-icon="plus"></i>新增目标阶段</button>
+      </div>
+    </div>
+    <nav class="section-nav" id="insightNav" aria-label="洞察页内导航">
+      <span>跳至</span>
+      <a href="#auditCard">数据体检</a>
+      <a href="#weeklyCard">周报</a>
+      <a href="#goalCard">目标阶段</a>
+      <a href="#trainingInsightCard">训练进步</a>
+      <a href="#sleepInsightCard">睡眠规律</a>
+      <a href="#mealInsightCard">餐次营养</a>
+      <a href="#measureCard">围度提醒</a>
+      <a href="#snapshotCard">本地快照</a>
+      <a href="#scoreAuditCard">评分审计</a>
+    </nav>
+    <div id="insightHeadline" class="insights-overview"></div>
+    <div class="insight-grid">
+      <section class="card" id="auditCard"><div id="auditBody"></div></section>
+      <div class="insight-side">
+        <section class="card" id="weeklyCard"><div id="weeklyBody"></div></section>
+        <section class="card" id="measureCard"><div id="measureBody"></div></section>
+      </div>
+    </div>
+    <section class="card" id="goalCard"><div id="goalBody"></div></section>
+    <section class="card" id="trainingInsightCard"><div id="trainingInsightBody"></div></section>
+    <div class="pair">
+      <section class="card" id="sleepInsightCard"><div id="sleepInsightBody"></div></section>
+      <section class="card" id="mealInsightCard"><div id="mealInsightBody"></div></section>
+    </div>
+    <div class="pair">
+      <section class="card" id="snapshotCard"><div id="snapshotBody"></div></section>
+      <section class="card" id="scoreAuditCard"><div id="scoreAuditBody"></div></section>
+    </div>
+  </section>
+  <section id="entry" hidden>
+    <div class="toolbar">
+      <div class="actions date-actions">
+        <div class="date-box">
+          <button id="btnPrevDay" title="前一天" aria-label="前一天"><i data-icon="left"></i></button>
+          <input type="date" id="datePicker" aria-label="选择日期" min="2000-01-01" max="2100-12-31">
+          <button id="btnNextDay" title="后一天" aria-label="后一天"><i data-icon="right"></i></button>
+        </div>
+        <button id="btnToday">今天</button><button id="btnYesterday">昨天</button>
+        <span id="rowStatus" class="pill"></span>
+      </div>
+      <div class="actions save-actions">
+        <span id="dirtyBadge" class="warn"></span>
+        <button id="btnReset" title="还原未保存"><i data-icon="undo"></i>还原未保存</button>
+        <button id="btnDryRun"><i data-icon="check"></i>先校验</button>
+        <button class="primary" id="btnSave" title="Ctrl + S"><i data-icon="save"></i>保存更新</button>
+      </div>
+    </div>
+    <div class="edit-layout">
+      <div id="mainFields">
+        <details class="card" id="contextCard" open>
+          <summary><i data-icon="info"></i>今日情境与称重条件<span id="cntContext"></span><i data-icon="down"></i></summary>
+          <div class="card-body">
+            <p>独立保存，只用于解释趋势、数据体检和评分，不写入 47 列健康主表。</p>
+            <div class="grid context-grid">
+              <div class="field">
+                <label for="ctxWeighing">称重条件</label>
+                <select id="ctxWeighing"></select>
+              </div>
+              <div class="field">
+                <label>趋势处理</label>
+                <label class="check-row"><input type="checkbox" id="ctxExclude"> 不纳入 7 日均重</label>
+              </div>
+              <div class="field full">
+                <label>情境标签</label>
+                <div class="tag-picker" id="ctxTags"></div>
+              </div>
+              <div class="field full">
+                <label for="ctxNote">情境备注</label>
+                <input id="ctxNote" type="text" maxlength="200" placeholder="如：天气冷穿了长裤称重、聚餐、减载周">
+              </div>
+            </div>
+            <div class="actions" style="justify-content:space-between;margin-top:14px;gap:10px;flex-wrap:wrap">
+              <span id="ctxStatus" class="context-status"></span>
+              <button type="button" id="ctxSave"><i data-icon="save"></i>保存情境</button>
+            </div>
+          </div>
+        </details>
+        <details class="card" open>
+          <summary><i data-icon="edit"></i>每日速填<span id="cntQuick"></span><i data-icon="down"></i></summary>
+          <div class="card-body">
+            <div class="grid quick">
+              <div class="field" data-field="weight_kg"></div>
+              <div class="field" data-field="bodyfat_pct"></div>
+              <div class="field" data-field="resting_hr_bpm"></div>
+              <div class="field" data-alias="prev_day_steps">
+                <label for="f_prev_day_steps">昨日总步数<span class="unit">步</span></label>
+                <input id="f_prev_day_steps" type="number" min="0" max="200000" step="1" placeholder="自动回填前一日">
+                <div class="meta-hint" id="h_prev_day_steps"></div>
+              </div>
+              <div class="field span-2" data-seg="energy_subjective"></div>
+              <div class="field span-2" data-seg="hunger_subjective"></div>
+              <div class="field full" data-field="notes"></div>
+            </div>
+            <label class="check-row"><input type="checkbox" id="chkAppendNotes">追加到原有备注</label>
+            <div class="footnote"><b class="dot-saved"></b>已入库　留空保留原值，删除已有数据需点「标记清空」。</div>
+          </div>
+        </details>
+        <details class="card">
+          <summary class="violet"><i data-icon="moon"></i>多段睡眠<span id="cntSleep"></span><i data-icon="down"></i></summary>
+          <div class="card-body">
+            <p>按醒来日期归档，同一天可记录主睡、午睡或多段补觉；明细保存在独立文件中，主表 14 个睡眠字段保存当日汇总。</p>
+            <div class="sleep-list" id="sleepList"></div>
+            <div class="sleep-actions">
+              <button type="button" class="text-btn" id="addSleep"><i data-icon="plus"></i>添加睡眠段</button>
+              <span class="small" id="sleepSummary"></span>
+            </div>
+            <div class="sleep-live" id="sleepLive"></div>
+          </div>
+        </details>
+        <details class="card">
+          <summary><i data-icon="energy"></i>膳食纤维与钠<i data-icon="down"></i></summary>
+          <div class="card-body"><button type="button" id="editNutrition">查看食材与单独保存营养记录</button></div>
+        </details>
+        <details class="card">
+          <summary class="blue"><i data-icon="steps"></i>当日完整活动<span id="cntActivity"></span><i data-icon="down"></i></summary>
+          <div class="card-body"><p>记录当天完整活动。手表估算消耗仅供参考。</p><div class="grid" id="gridActivity"></div></div>
+        </details>
+        <details class="card">
+          <summary class="orange"><i data-icon="scale"></i>体脂秤身体成分<span id="cntS400"></span><i data-icon="down"></i></summary>
+          <div class="card-body"><p>体重和体脂率在每日速填中录入，其余读数按报告选填。</p><div class="grid" id="gridS400"></div></div>
+        </details>
+        <details class="card" id="watchEntryCard">
+          <summary class="violet"><i data-icon="watch"></i>手表身体成分与能量<span id="cntWatchEntry"></span><i data-icon="down"></i></summary>
+          <div class="card-body">
+            <p>独立保存至 watch_metrics.json，与体脂秤主表和收支模型严格隔离；可手填或导入截图记录。</p>
+            <div id="watchEntrySummary"></div>
+            <button type="button" id="wmEntry"><i data-icon="edit"></i>录入 / 编辑该日手表数据</button>
+          </div>
+        </details>
+      </div>
+      <details class="card measures" id="measureDetails" open>
+        <summary><i data-icon="ruler"></i>身体围度<span id="cntMeasure"></span><i data-icon="down"></i></summary>
+        <div class="card-body">
+          <div class="model-pane">
+            <div class="shape-toolbar"><div class="switch angles" role="group" aria-label="体型视角">
+            <button data-view="front" aria-pressed="true">正面</button>
+            <button data-view="side" aria-pressed="false">侧面</button>
+            <button data-view="back" aria-pressed="false">背面</button>
+          </div><button class="launch-lab" data-lab><i data-icon="compare"></i>试调对比</button></div>
+            <div class="body-stats">
+          <button class="text-btn" data-height title="修改模型身高"><i data-icon="ruler"></i><span id="editHeight"></span><i data-icon="edit"></i></button>
+          <span id="editMass"></span>
+          <span id="editRatio"></span>
+        </div>
+            <div class="anatomy" id="editMap"></div>
+            <div class="rotate-hint" title="按身高、体重和已测围度绘制，缺测处沿用基础轮廓"><i data-icon="rotate"></i>左右拖动旋转 · 体型仅供参考</div>
+          </div>
+          <div>
+            <p id="editTip"></p>
+            <div class="grid" id="gridMeasure"></div>
+            <p>每两周在晨起空腹、肌肉放松时测量。点击部位或输入框查看量法。</p>
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+  <section id="history" hidden class="card">
+    <div class="card-title">
+      <h2><i data-icon="history"></i>记录明细</h2>
+      <input id="filter" type="search" aria-label="按日期或备注搜索" placeholder="搜索日期或备注">
+    </div>
+    <div class="history-tools" aria-label="历史筛选">
+      <label>从 <input id="historyFrom" type="date" min="2000-01-01" max="2100-12-31"></label>
+      <label>到 <input id="historyTo" type="date" min="2000-01-01" max="2100-12-31"></label>
+      <select id="historyStatus" aria-label="记录状态筛选">
+        <option value="all">全部状态</option>
+        <option value="missing_core">仅缺核心项</option>
+        <option value="prefill">仅预填/待核对</option>
+        <option value="tagged">仅有情境标签</option>
+        <option value="stale">仅评分待复核</option>
+        <option value="scored">仅有 AI 评分</option>
+      </select>
+      <select id="historyFields" aria-label="字段显示分组">
+        <option value="core">核心字段</option>
+        <option value="body">身体与围度</option>
+        <option value="sleep">睡眠</option>
+        <option value="activity">活动与恢复</option>
+        <option value="diet">饮食与营养</option>
+        <option value="watchMetrics">手表成分与能量</option>
+        <option value="s400">体脂秤</option>
+        <option value="all">全部主表字段</option>
+      </select>
+      <button id="historyExport"><i data-icon="save"></i>导出当前筛选 CSV</button>
+    </div>
+    <p id="tblHint"></p>
+    <div class="tbl-wrap">
+      <table>
+        <thead id="historyHead"></thead>
+        <tbody id="historyBody"></tbody>
+      </table>
+    </div>
+  </section>
+  <footer><span id="subInfo"></span><span id="rangeInfo"></span></footer>
+</main>
+<button id="toTop" type="button" aria-label="回到顶部"><i data-icon="up"></i></button>
+<div id="tip" role="tooltip" hidden></div>
+<dialog id="wmDialog" aria-labelledby="wmTitle">
+  <form id="wmForm">
+    <div class="wm-row"><h2 id="wmTitle">手表成分与能量记录</h2><button type="button" data-close>取消</button></div>
+    <label>测量日期<input type="date" id="wmDate" required></label>
+    <div class="wm-sec-title"><span>身体成分（手对手 BIA）</span><small>按截图选填，留空保持原值</small></div>
+    <div id="wmBodyInputs"></div>
+    <div class="wm-sec-title"><span>每日能量得分（Energy Score）</span><small>0–100 整数，选填</small></div>
+    <div id="wmEnergyInputs"></div>
+    <label style="margin-top:12px">备注<input id="wmNotes" maxlength="300" placeholder="如：智能手表晨起实测"></label>
+    <p id="wmError" role="alert"></p>
+    <div class="wm-row">
+      <button id="wmClear" type="button">清空该日手表指标</button>
+      <button class="primary" id="wmSave" type="submit">保存手表数据</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="sleepDialog" aria-labelledby="sleepDialogTitle">
+  <form id="sleepSessionForm">
+    <div class="card-title">
+      <h2 id="sleepDialogTitle"><i data-icon="moon"></i><span id="sleepDialogTitleText">添加睡眠段</span></h2>
+      <button type="button" class="square" id="sleepDialogClose" aria-label="关闭"><i data-icon="close"></i></button>
+    </div>
+    <p>同一醒来日期可以保存多段。时间支持跨午夜，分期之和与实睡、实睡加清醒与总窗口各允许 ±3 分钟舍入差。</p>
+    <div class="grid sleep-form-grid">
+      <div class="field">
+        <label for="sl_kind">睡眠类型</label>
+        <select id="sl_kind" required>
+          <option value="night">主睡</option>
+          <option value="nap">午睡</option>
+          <option value="other">其他补觉</option>
+        </select>
+      </div>
+      <div class="field"><label for="sl_start">入睡时间</label><input id="sl_start" type="time" required></div>
+      <div class="field"><label for="sl_end">醒来时间</label><input id="sl_end" type="time" required></div>
+      <div class="field"><label for="sl_score">睡眠评分 <span class="unit">分</span></label><input id="sl_score" type="number" min="0" max="100" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="sl_total_min">总窗口 <span class="unit">min</span></label><input id="sl_total_min" type="number" min="1" max="1440" step="1" inputmode="numeric" required></div>
+      <div class="field"><label for="sl_actual_min">实际睡眠 <span class="unit">min</span></label><input id="sl_actual_min" type="number" min="0" max="1440" step="1" inputmode="numeric" required></div>
+      <div class="field"><label for="sl_latency_min">入睡潜伏 <span class="unit">min</span></label><input id="sl_latency_min" type="number" min="0" max="600" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="sl_awake_min">清醒 <span class="unit">min</span></label><input id="sl_awake_min" type="number" min="0" max="1440" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="sl_rem_min">REM <span class="unit">min</span></label><input id="sl_rem_min" type="number" min="0" max="1440" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="sl_light_min">浅睡 <span class="unit">min</span></label><input id="sl_light_min" type="number" min="0" max="1440" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="sl_deep_min">深睡 <span class="unit">min</span></label><input id="sl_deep_min" type="number" min="0" max="1440" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="sl_spo2_avg_pct">平均血氧 <span class="unit">%</span></label><input id="sl_spo2_avg_pct" type="number" min="50" max="100" step="0.1" inputmode="decimal"></div>
+      <div class="field"><label for="sl_skin_temp_diff_c">皮温较基线 <span class="unit">°C</span></label><input id="sl_skin_temp_diff_c" type="number" min="-5" max="5" step="0.1" inputmode="decimal"></div>
+      <div class="field"><label for="sl_hr_avg_bpm">平均心率 <span class="unit">bpm</span></label><input id="sl_hr_avg_bpm" type="number" min="25" max="220" step="0.1" inputmode="decimal"></div>
+      <div class="field"><label for="sl_resp_avg">平均呼吸 <span class="unit">次/分</span></label><input id="sl_resp_avg" type="number" min="4" max="60" step="0.1" inputmode="decimal"></div>
+    </div>
+    <div class="sleep-live" id="sleepDialogLive"></div>
+    <p id="sleepError" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="sleepCancel">取消</button>
+      <button type="submit" class="primary" id="sleepSubmit">保存睡眠段</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="foodDialog" aria-label="营养录入">
+  <form id="foodForm">
+    <h2>营养记录 · <span id="foodDay"></span></h2>
+    <p>填全天总量可覆盖自动小计。留空保留原值，外卖用盐未知时可选择部分小计。</p>
+    <div id="foodFields"></div>
+    <p role="alert" id="foodError"></p>
+    <div class="actions"><button type="button" id="foodClose">关闭</button><button class="primary" id="foodSave" type="submit">保存营养记录</button></div>
+  </form>
+</dialog>
+<dialog id="heightDialog" aria-labelledby="heightTitle">
+  <form id="heightForm">
+    <div class="card-title">
+      <h2 id="heightTitle"><i data-icon="ruler"></i>模型身高</h2>
+      <button type="button" class="square" aria-label="关闭" data-close><i data-icon="close"></i></button>
+    </div>
+    <p>身高用于所有日期的体型示意，保存在当前浏览器。档案身高为 <span id="defaultHeight"></span> cm。</p>
+    <div class="field">
+      <label for="heightValue">身高 <span class="unit">cm</span></label>
+      <input type="number" min="100" max="240" step="0.1" id="heightValue" inputmode="decimal" required autofocus>
+    </div>
+    <div class="actions">
+      <button type="button" id="restoreHeight" class="text-btn">填入档案身高</button>
+      <button type="button" data-close>取消</button>
+      <button type="submit" class="primary">应用身高</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="shapeLab" aria-labelledby="labTitle">
+  <div class="card-title lab-header">
+    <h2 id="labTitle"><i data-icon="compare"></i>体型对比</h2>
+    <div class="switch angles" role="group" aria-label="同时切换两侧视角">
+      <button data-lab-view="front">正面</button>
+      <button data-lab-view="side">侧面</button>
+      <button data-lab-view="back">背面</button>
+    </div>
+    <button class="square" aria-label="关闭对比" data-close><i data-icon="close"></i></button>
+  </div>
+  <div class="lab-layout">
+    <div class="model-pair">
+      <div class="compare-side">
+        <label for="baselineDate">基准</label>
+        <select id="baselineDate" aria-label="基准记录"></select>
+        <div class="anatomy" id="beforeModel"></div>
+        <div class="shape-ratio" id="beforeRatio"></div>
+      </div>
+      <div class="compare-side trial">
+        <label for="trialDate">试调</label>
+        <select id="trialDate" aria-label="试调起点"></select>
+        <div class="anatomy" id="afterModel"></div>
+        <div class="shape-ratio" id="afterRatio"></div>
+      </div>
+      <div class="pair-options">
+        <span class="rotate-hint"><i data-icon="rotate"></i>拖动同步旋转</span>
+        <label><input id="showOutline" type="checkbox">叠加基准轮廓<span></span></label>
+      </div>
+    </div>
+    <div class="trial-panel">
+      <div class="trial-row trial-head"><span>指标</span><span>基准</span><span>试调值</span><span>差值</span></div>
+      <div id="trialInputs"></div>
+      <div class="trial-actions">
+        <span id="trialStatus" role="status"></span>
+        <button id="resetTrial" class="text-btn"><i data-icon="undo"></i>还原为基准</button>
+      </div>
+    </div>
+  </div>
+  <div class="lab-info"><i data-icon="info"></i>体型按单日读数示意，缺测处沿用基础轮廓。试调仅供预览，关闭后自动丢弃。</div>
+</dialog>
+
+<dialog id="backups">
+  <div class="card-title"><h2><i data-icon="database"></i>最近备份</h2><button aria-label="关闭" id="closeDialog"><i data-icon="close"></i></button></div>
+  <div id="backupList"></div>
+</dialog>
+<dialog id="goalDialog" aria-labelledby="goalDialogTitle">
+  <form id="goalForm">
+    <div class="card-title">
+      <h2 id="goalDialogTitle"><i data-icon="spark"></i>目标阶段</h2>
+      <button type="button" class="square" id="goalClose" aria-label="关闭"><i data-icon="close"></i></button>
+    </div>
+    <p>阶段按开始日期生效，日期不能重叠。留空表示沿用档案默认值；减载周从所列日期起连续 7 天。</p>
+    <input type="hidden" id="goalId">
+    <div class="grid">
+      <div class="field"><label for="goalName">阶段名称</label><input id="goalName" required maxlength="40" placeholder="如：减脂二阶段"></div>
+      <div class="field"><label for="goalType">类型</label><select id="goalType"></select></div>
+      <div class="field"><label for="goalStart">开始日期</label><input id="goalStart" type="date" required></div>
+      <div class="field"><label for="goalEnd">结束日期</label><input id="goalEnd" type="date"></div>
+      <div class="field"><label for="goalWeight">目标体重 <span class="unit">kg</span></label><input id="goalWeight" type="number" step="0.1" min="30" max="250"></div>
+      <div class="field"><label for="goalBodyfat">目标体脂率 <span class="unit">%</span></label><input id="goalBodyfat" type="number" step="0.1" min="3" max="60"></div>
+      <div class="field"><label for="goalWaist">目标腰围 <span class="unit">cm</span></label><input id="goalWaist" type="number" step="0.1" min="40" max="200"></div>
+      <div class="field"><label for="goalRangeLow">评估区间下限 <span class="unit">kg</span></label><input id="goalRangeLow" type="number" step="0.1" min="30" max="250"></div>
+      <div class="field"><label for="goalRangeHigh">评估区间上限 <span class="unit">kg</span></label><input id="goalRangeHigh" type="number" step="0.1" min="30" max="250"></div>
+      <div class="field"><label for="goalProtein">蛋白质目标 <span class="unit">g</span></label><input id="goalProtein" type="number" step="1" min="0" max="500"></div>
+      <div class="field"><label for="goalTrainDays">每周力量训练 <span class="unit">天</span></label><input id="goalTrainDays" type="number" step="1" min="0" max="14"></div>
+      <div class="field"><label for="goalTennisDays">每周网球 <span class="unit">天</span></label><input id="goalTennisDays" type="number" step="1" min="0" max="14"></div>
+      <div class="field"><label for="goalTrainLow">训练日热量下限 <span class="unit">kcal</span></label><input id="goalTrainLow" type="number" step="1" min="0" max="20000"></div>
+      <div class="field"><label for="goalTrainHigh">训练日热量上限 <span class="unit">kcal</span></label><input id="goalTrainHigh" type="number" step="1" min="0" max="20000"></div>
+      <div class="field"><label for="goalRestLow">休息日热量下限 <span class="unit">kcal</span></label><input id="goalRestLow" type="number" step="1" min="0" max="20000"></div>
+      <div class="field"><label for="goalRestHigh">休息日热量上限 <span class="unit">kcal</span></label><input id="goalRestHigh" type="number" step="1" min="0" max="20000"></div>
+      <div class="field span-3"><label for="goalDeload">减载周开始日期 <span class="unit">每行或逗号分隔 YYYY-MM-DD</span></label><textarea id="goalDeload" placeholder="2025-06-10"></textarea></div>
+      <div class="field span-3"><label for="goalNotes">备注</label><textarea id="goalNotes" maxlength="300"></textarea></div>
+    </div>
+    <p id="goalError" class="goal-error" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="goalCancel">取消</button>
+      <button type="submit" class="primary" id="goalSubmit">保存阶段</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="foodRefDialog" aria-labelledby="foodRefTitle">
+  <form id="foodRefForm">
+    <div class="card-title">
+      <h2 id="foodRefTitle"><i data-icon="database"></i>常用食品包装标签库</h2>
+      <button type="button" class="square" id="foodRefClose" aria-label="关闭"><i data-icon="close"></i></button>
+    </div>
+    <p class="small">按每 100 g 维护个人常吃食品的实拍纤维与钠值（保存在本地 <code>food_refs.json</code>，优先级高于内置表）。保存后立即用于餐次分析，并在下次同步时自动匹配。</p>
+    <div class="grid">
+      <div class="field span-2"><label for="frName">食材名称</label><input id="frName" required maxlength="80" placeholder="如：示例希腊酸奶"></div>
+      <div class="field"><label for="frSodium">每 100 g 钠 (mg)</label><input id="frSodium" type="number" min="0" max="100000" step="any" placeholder="如：55"></div>
+      <div class="field"><label for="frFiber">每 100 g 膳食纤维 (g)</label><input id="frFiber" type="number" min="0" max="100" step="any" placeholder="如：0 或 6.5"></div>
+      <div class="field"><label for="frCal">每 100 g 热量匹配 (kcal，选填)</label><input id="frCal" maxlength="40" placeholder="留空不限；多个用逗号，如 427,430"></div>
+      <div class="field"><label for="frSource">来源标注</label><input id="frSource" maxlength="80" placeholder="如：包装实拍标签"></div>
+      <div class="field span-2"><label for="frNote">换算或规格备注（选填）</label><input id="frNote" maxlength="160" placeholder="如：每份 30 g 含钠 100 mg"></div>
+    </div>
+    <p id="foodRefError" role="alert"></p>
+    <div class="actions">
+      <button type="button" id="foodRefReset">清空表单</button>
+      <button type="submit" class="primary" id="foodRefSave">保存标签</button>
+    </div>
+  </form>
+  <div class="food-ref-list" id="foodRefList"></div>
+</dialog>
+<script type="module">
+/*__INLINE_JS__*/
+</script>
+</body>
+</html>

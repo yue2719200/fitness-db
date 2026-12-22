@@ -20,6 +20,7 @@ function dataFilesFor(csv) {
     { key: "energy", file: named("energy_balance.csv", ".energy.csv") },
     { key: "overrides", file: named("energy_time_overrides.json", ".energy_overrides.json") },
     { key: "nutrition", file: named("nutrition.json", ".nutrition.json") },
+    { key: "foodRefs", file: named("food_refs.json", ".food_refs.json") },
     { key: "scores", file: named("daily_scores.json", ".scores.json") },
     { key: "sleep", file: named("sleep_sessions.json", ".sleep_sessions.json") },
     { key: "watchMetrics", file: named("watch_metrics.json", ".watch_metrics.json") },
